@@ -18,6 +18,8 @@ function chk(id,fl,up,b){n.plans++;n.rooms+=fl.rooms.length;n.doors+=fl.doors.le
  R.forEach(r=>{if(!seen.has(r))err(id,"cannot reach "+r[0])});if(up)q.D.forEach(o=>{if(o.wall&&(!o.A||!o.B))err(id,"upper door to nowhere "+[o.x,o.z])})}
 for(const k in S.B){const b=S.B[k];b.floors.forEach((f,i)=>chk(k+"/"+i,f,i?b.floors[i-1]:null,b))}
 S.LAYOUTS.forEach(l=>{chk("mod:"+l.name,l,null,null);l.rooms.forEach(r=>{if(r[1]+l.off[0]<1.2||r[2]+l.off[1]<1.2||r[1]+r[3]+l.off[0]>70.8||r[2]+r[4]+l.off[1]>42.8)err(l.name,"no walk space "+r[0])})});
+// roof columns (same grid as scene.js) must not stand in a doorway or on stairs
+for(const k in S.B){const b=S.B[k];b.roofs.filter(r=>r[7]&&r[6]!=="hangar").forEach(([x,z,w,d,,,ax])=>{const nx=Math.max(1,Math.round(w/9)),nz=ax==="slab"?Math.max(1,Math.round(d/12)):1;for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const u=x+.5+(w-1)*i/nx,v=z+.5+(d-1)*j/nz;b.floors.forEach(f=>{S.solve(f).D.forEach(o=>{const r=(o.w||1)/2+.4;if(o.ax==="x"?Math.abs(v-o.z)<r&&Math.abs(u-o.x)<1.3:Math.abs(u-o.x)<r&&Math.abs(v-o.z)<1.3)err(k,"column in doorway "+[o.x,o.z])});(f.stairs||[]).forEach(q=>{if(u>q[0]-.4&&u<q[0]+3&&v>q[1]-.4&&v<q[1]+5.2)err(k,"column on stairs")})})}})}
 // site: rotated footprints stay in the plot and do not touch each other or the roads
 const foot=[];for(const k in S.B){const b=S.B[k];if(b.in)continue;foot.push([k,b.at,b.turn,(b.yard||[b.w,b.d])[0],(b.yard||[b.w,b.d])[1]])}foot.push(["raid",S.SITE.raid.at,S.SITE.raid.turn,62,56]);
 const cor=([k,[x,z],t,w,d],m=0)=>{t*=Math.PI/180;return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const u=a*(w/2+m),v=b*(d/2+m);return[x+u*Math.cos(t)+v*Math.sin(t),z-u*Math.sin(t)+v*Math.cos(t)]})};
