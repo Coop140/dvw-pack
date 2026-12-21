@@ -1,0 +1,3603 @@
+{
+ "units": "metres, x = east, z = south from the plot's north-west corner, plot 272 x 617; Blender: X = x, Y = -z",
+ "approved": true,
+ "approved_by": "Cooper, 21 Dec 2026 (go ahead and make this in Blender)",
+ "roads": {
+  "surface": "gravel",
+  "main": {
+   "width": 9,
+   "pts": [
+    [
+     136,
+     160
+    ],
+    [
+     136,
+     606
+    ]
+   ]
+  },
+  "from_hq": {
+   "width": 9,
+   "pts": [
+    [
+     310,
+     282
+    ],
+    [
+     292.14,
+     282.24
+    ],
+    [
+     274.28,
+     282.1
+    ],
+    [
+     256.59,
+     279.85
+    ],
+    [
+     238.9,
+     277.47
+    ],
+    [
+     221.46,
+     280.55
+    ],
+    [
+     205.57,
+     288.68
+    ],
+    [
+     189.41,
+     296.17
+    ],
+    [
+     171.72,
+     298.12
+    ],
+    [
+     153.86,
+     298.14
+    ],
+    [
+     136,
+     298
+    ]
+   ]
+  },
+  "town_road": {
+   "width": 8,
+   "pts": [
+    [
+     52,
+     160
+    ],
+    [
+     68.41,
+     159.85
+    ],
+    [
+     84.81,
+     160.15
+    ],
+    [
+     101.2,
+     160.89
+    ],
+    [
+     117.6,
+     161.6
+    ],
+    [
+     134,
+     161.99
+    ],
+    [
+     150.41,
+     161.75
+    ],
+    [
+     166.8,
+     161.09
+    ],
+    [
+     183.19,
+     160.32
+    ],
+    [
+     199.59,
+     159.86
+    ],
+    [
+     216,
+     160
+    ]
+   ]
+  },
+  "driveways": {
+   "width": 5,
+   "list": [
+    {
+     "lane": 1,
+     "gate": "entry",
+     "pts": [
+      [
+       72.17,
+       153.58
+      ],
+      [
+       72.13,
+       154.63
+      ],
+      [
+       72.08,
+       155.68
+      ],
+      [
+       72.04,
+       156.73
+      ],
+      [
+       72,
+       157.78
+      ],
+      [
+       71.96,
+       158.83
+      ],
+      [
+       71.93,
+       159.86
+      ]
+     ]
+    },
+    {
+     "lane": 1,
+     "gate": "exit",
+     "pts": [
+      [
+       190.07,
+       158.3
+      ],
+      [
+       190.01,
+       160
+      ],
+      [
+       189.94,
+       161.7
+      ],
+      [
+       189.87,
+       163.4
+      ],
+      [
+       189.83,
+       163.5
+      ],
+      [
+       189.83,
+       161.8
+      ],
+      [
+       189.83,
+       160.1
+      ]
+     ]
+    },
+    {
+     "lane": 2,
+     "gate": "entry",
+     "pts": [
+      [
+       85.9,
+       197.6
+      ],
+      [
+       93.82,
+       196.51
+      ],
+      [
+       101.85,
+       196.5
+      ],
+      [
+       109.89,
+       196.5
+      ],
+      [
+       117.93,
+       196.51
+      ],
+      [
+       125.97,
+       196.53
+      ],
+      [
+       134,
+       196.53
+      ]
+     ]
+    },
+    {
+     "lane": 2,
+     "gate": "exit",
+     "pts": [
+      [
+       90.91,
+       225.15
+      ],
+      [
+       98,
+       224.06
+      ],
+      [
+       105.2,
+       224.04
+      ],
+      [
+       112.4,
+       224.05
+      ],
+      [
+       119.6,
+       224.06
+      ],
+      [
+       126.8,
+       224.08
+      ],
+      [
+       134,
+       224.08
+      ]
+     ]
+    },
+    {
+     "lane": 3,
+     "gate": "entry",
+     "pts": [
+      [
+       168.34,
+       227.21
+      ],
+      [
+       163.34,
+       226.34
+      ],
+      [
+       158.28,
+       226.23
+      ],
+      [
+       153.21,
+       226.23
+      ],
+      [
+       148.14,
+       226.25
+      ],
+      [
+       143.07,
+       226.26
+      ],
+      [
+       138,
+       226.26
+      ]
+     ]
+    },
+    {
+     "lane": 3,
+     "gate": "exit",
+     "pts": [
+      [
+       174.71,
+       187.72
+      ],
+      [
+       168.66,
+       186.76
+      ],
+      [
+       162.53,
+       186.74
+      ],
+      [
+       156.4,
+       186.74
+      ],
+      [
+       150.26,
+       186.76
+      ],
+      [
+       144.13,
+       186.77
+      ],
+      [
+       138,
+       186.77
+      ]
+     ]
+    },
+    {
+     "lane": 4,
+     "gate": "entry",
+     "pts": [
+      [
+       117.82,
+       292.6
+      ],
+      [
+       120.51,
+       292.38
+      ],
+      [
+       123.2,
+       292.17
+      ],
+      [
+       125.9,
+       292.12
+      ],
+      [
+       128.6,
+       292.13
+      ],
+      [
+       131.3,
+       292.13
+      ],
+      [
+       134,
+       292.13
+      ]
+     ]
+    },
+    {
+     "lane": 4,
+     "gate": "exit",
+     "pts": [
+      [
+       121.82,
+       342.44
+      ],
+      [
+       124.15,
+       342.26
+      ],
+      [
+       126.49,
+       342.07
+      ],
+      [
+       126.98,
+       341.97
+      ],
+      [
+       129.32,
+       341.97
+      ],
+      [
+       131.66,
+       341.97
+      ],
+      [
+       134,
+       341.97
+      ]
+     ]
+    },
+    {
+     "lane": 5,
+     "gate": "entry",
+     "pts": [
+      [
+       170.58,
+       334.39
+      ],
+      [
+       165.27,
+       333.13
+      ],
+      [
+       159.82,
+       333.04
+      ],
+      [
+       154.36,
+       333.05
+      ],
+      [
+       148.91,
+       333.07
+      ],
+      [
+       143.46,
+       333.08
+      ],
+      [
+       138,
+       333.08
+      ]
+     ]
+    },
+    {
+     "lane": 5,
+     "gate": "exit",
+     "pts": [
+      [
+       175.16,
+       313.9
+      ],
+      [
+       169.1,
+       312.58
+      ],
+      [
+       162.88,
+       312.55
+      ],
+      [
+       156.66,
+       312.56
+      ],
+      [
+       150.44,
+       312.57
+      ],
+      [
+       144.22,
+       312.59
+      ],
+      [
+       138,
+       312.59
+      ]
+     ]
+    },
+    {
+     "lane": 6,
+     "gate": "entry",
+     "pts": [
+      [
+       175.9,
+       421.43
+      ],
+      [
+       169.7,
+       422.63
+      ],
+      [
+       163.36,
+       422.66
+      ],
+      [
+       157.02,
+       422.65
+      ],
+      [
+       150.68,
+       422.64
+      ],
+      [
+       144.34,
+       422.62
+      ],
+      [
+       138,
+       422.62
+      ]
+     ]
+    },
+    {
+     "lane": 6,
+     "gate": "exit",
+     "pts": [
+      [
+       171.33,
+       398.89
+      ],
+      [
+       165.88,
+       400.05
+      ],
+      [
+       160.31,
+       400.12
+      ],
+      [
+       154.73,
+       400.11
+      ],
+      [
+       149.15,
+       400.09
+      ],
+      [
+       143.58,
+       400.08
+      ],
+      [
+       138,
+       400.08
+      ]
+     ]
+    },
+    {
+     "lane": 7,
+     "gate": "entry",
+     "pts": [
+      [
+       108.7,
+       418.75
+      ],
+      [
+       112.89,
+       419.3
+      ],
+      [
+       117.1,
+       419.49
+      ],
+      [
+       121.33,
+       419.48
+      ],
+      [
+       125.55,
+       419.47
+      ],
+      [
+       129.78,
+       419.47
+      ],
+      [
+       134,
+       419.47
+      ]
+     ]
+    },
+    {
+     "lane": 7,
+     "gate": "exit",
+     "pts": [
+      [
+       104.63,
+       452.5
+      ],
+      [
+       109.49,
+       453.14
+      ],
+      [
+       114.39,
+       453.24
+      ],
+      [
+       119.29,
+       453.24
+      ],
+      [
+       124.19,
+       453.23
+      ],
+      [
+       129.1,
+       453.22
+      ],
+      [
+       134,
+       453.22
+      ]
+     ]
+    },
+    {
+     "lane": 8,
+     "gate": "entry",
+     "pts": [
+      [
+       161.35,
+       504.79
+      ],
+      [
+       157.47,
+       505.12
+      ],
+      [
+       153.58,
+       505.28
+      ],
+      [
+       149.69,
+       505.28
+      ],
+      [
+       145.79,
+       505.27
+      ],
+      [
+       141.9,
+       505.27
+      ],
+      [
+       138,
+       505.27
+      ]
+     ]
+    },
+    {
+     "lane": 8,
+     "gate": "exit",
+     "pts": [
+      [
+       158.95,
+       474.88
+      ],
+      [
+       155.47,
+       475.18
+      ],
+      [
+       151.98,
+       475.38
+      ],
+      [
+       148.49,
+       475.37
+      ],
+      [
+       144.99,
+       475.36
+      ],
+      [
+       141.5,
+       475.36
+      ],
+      [
+       138,
+       475.36
+      ]
+     ]
+    },
+    {
+     "lane": 9,
+     "gate": "entry",
+     "pts": [
+      [
+       107.07,
+       492.12
+      ],
+      [
+       111.55,
+       491.88
+      ],
+      [
+       116.04,
+       491.81
+      ],
+      [
+       120.53,
+       491.82
+      ],
+      [
+       125.02,
+       491.82
+      ],
+      [
+       129.51,
+       491.82
+      ],
+      [
+       134,
+       491.82
+      ]
+     ]
+    },
+    {
+     "lane": 9,
+     "gate": "exit",
+     "pts": [
+      [
+       108.81,
+       527.08
+      ],
+      [
+       113.01,
+       526.85
+      ],
+      [
+       117.2,
+       526.77
+      ],
+      [
+       121.4,
+       526.77
+      ],
+      [
+       125.6,
+       526.78
+      ],
+      [
+       129.8,
+       526.78
+      ],
+      [
+       134,
+       526.78
+      ]
+     ]
+    },
+    {
+     "lane": 10,
+     "gate": "entry",
+     "pts": [
+      [
+       169.23,
+       563.7
+      ],
+      [
+       164.03,
+       563.36
+      ],
+      [
+       158.83,
+       563.33
+      ],
+      [
+       153.62,
+       563.33
+      ],
+      [
+       148.41,
+       563.33
+      ],
+      [
+       143.21,
+       563.34
+      ],
+      [
+       138,
+       563.34
+      ]
+     ]
+    },
+    {
+     "lane": 10,
+     "gate": "exit",
+     "pts": [
+      [
+       170.91,
+       535.75
+      ],
+      [
+       165.43,
+       535.4
+      ],
+      [
+       159.95,
+       535.38
+      ],
+      [
+       154.46,
+       535.38
+      ],
+      [
+       148.97,
+       535.38
+      ],
+      [
+       143.49,
+       535.39
+      ],
+      [
+       138,
+       535.39
+      ]
+     ]
+    },
+    {
+     "lane": 11,
+     "gate": "entry",
+     "pts": [
+      [
+       124.73,
+       574.66
+      ],
+      [
+       127.51,
+       574.39
+      ],
+      [
+       130.28,
+       574.11
+      ],
+      [
+       128.35,
+       574.05
+      ],
+      [
+       128.42,
+       574.06
+      ],
+      [
+       131.21,
+       574.06
+      ],
+      [
+       134,
+       574.06
+      ]
+     ]
+    },
+    {
+     "lane": 11,
+     "gate": "exit",
+     "pts": [
+      [
+       126.73,
+       594.56
+      ],
+      [
+       129.83,
+       594.26
+      ],
+      [
+       132.47,
+       593.95
+      ],
+      [
+       129.35,
+       593.95
+      ],
+      [
+       127.77,
+       593.96
+      ],
+      [
+       130.88,
+       593.96
+      ],
+      [
+       134,
+       593.96
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "lanes": [
+  {
+   "lane": 1,
+   "name": "Mock Town",
+   "centre": [
+    134,
+    84
+   ],
+   "size": [
+    236,
+    144
+   ],
+   "turn_deg": 2.29,
+   "road_side": "s",
+   "entry_gate": [
+    72.17,
+    153.58
+   ],
+   "exit_gate": [
+    190.07,
+    158.3
+   ],
+   "contents": "About 80 houses, every one a different size and layout (L shapes, walled yards, roof rooms, porches), 1 to 4 floors, a 3 floor town hall, mosque with minaret, market, instructor towers",
+   "scenarios": [
+    "Street to street fighting through blocks, alleys and rooftops",
+    "Town hall seizure and VIP rescue",
+    "Market square IED and crowd control",
+    "Sniper and overwatch from the minaret"
+   ]
+  },
+  {
+   "lane": 2,
+   "name": "Warehouse A",
+   "centre": [
+    52,
+    218
+   ],
+   "size": [
+    74,
+    56
+   ],
+   "turn_deg": -10.31,
+   "road_side": "e",
+   "entry_gate": [
+    85.9,
+    197.6
+   ],
+   "exit_gate": [
+    90.91,
+    225.15
+   ],
+   "contents": "40 x 24 m warehouse with roll-up doors, office, container stack, truck",
+   "scenarios": [
+    "Raid on a drug or weapons warehouse",
+    "Hostage held in the office",
+    "Clear between container stacks"
+   ]
+  },
+  {
+   "lane": 3,
+   "name": "Compound Stronghold",
+   "centre": [
+    212,
+    214
+   ],
+   "size": [
+    82,
+    80
+   ],
+   "turn_deg": 9.17,
+   "road_side": "w",
+   "entry_gate": [
+    168.34,
+    227.21
+   ],
+   "exit_gate": [
+    174.71,
+    187.72
+   ],
+   "contents": "56 m walled qalat, 5 m walls, 4 corner towers, 3 floor keep, HESCO outer ring",
+   "scenarios": [
+    "Assault a fortified compound",
+    "Breach the gate or blow the wall",
+    "Capture the HVT in the keep"
+   ]
+  },
+  {
+   "lane": 4,
+   "name": "Suburban Street",
+   "centre": [
+    64,
+    322
+   ],
+   "size": [
+    112,
+    100
+   ],
+   "turn_deg": -4.58,
+   "road_side": "e",
+   "entry_gate": [
+    117.82,
+    292.6
+   ],
+   "exit_gate": [
+    121.82,
+    342.44
+   ],
+   "contents": "9 houses on a curving loop street, garages, fences, yards, cars",
+   "scenarios": [
+    "Hostage rescue in a family home",
+    "Barricaded armed suspect",
+    "High risk search warrant",
+    "Active shooter moving house to house"
+   ]
+  },
+  {
+   "lane": 5,
+   "name": "Hotel",
+   "centre": [
+    208,
+    332
+   ],
+   "size": [
+    72,
+    42
+   ],
+   "turn_deg": 12.61,
+   "road_side": "w",
+   "entry_gate": [
+    170.58,
+    334.39
+   ],
+   "exit_gate": [
+    175.16,
+    313.9
+   ],
+   "contents": "6 floor block shell, 50 x 14 m, stair tower at each end, drop-off at the front",
+   "scenarios": [
+    "Top down or bottom up hotel takedown",
+    "Stairwell and hallway clearing",
+    "Hostages held on an upper floor"
+   ]
+  },
+  {
+   "lane": 6,
+   "name": "Night Club",
+   "centre": [
+    204,
+    404
+   ],
+   "size": [
+    62,
+    46
+   ],
+   "turn_deg": -11.46,
+   "road_side": "w",
+   "entry_gate": [
+    175.9,
+    421.43
+   ],
+   "exit_gate": [
+    171.33,
+    398.89
+   ],
+   "contents": "30 x 22 m single storey block shell, stage, bar, back exit, smokers' yard",
+   "scenarios": [
+    "Active shooter in a packed, dark, loud club",
+    "Mass casualty and rescue",
+    "Arrest in a crowd"
+   ]
+  },
+  {
+   "lane": 7,
+   "name": "Apartments",
+   "centre": [
+    60,
+    430
+   ],
+   "size": [
+    94,
+    68
+   ],
+   "turn_deg": 6.88,
+   "road_side": "e",
+   "entry_gate": [
+    108.7,
+    418.75
+   ],
+   "exit_gate": [
+    104.63,
+    452.5
+   ],
+   "contents": "Three 4 floor block shells around a courtyard, 48 units, playground",
+   "scenarios": [
+    "Multi-floor apartment raid",
+    "Courtyard overwatch",
+    "Barricade in a top floor unit"
+   ]
+  },
+  {
+   "lane": 8,
+   "name": "Village Compounds",
+   "centre": [
+    208,
+    486
+   ],
+   "size": [
+    96,
+    60
+   ],
+   "turn_deg": -4.58,
+   "road_side": "w",
+   "entry_gate": [
+    161.35,
+    504.79
+   ],
+   "exit_gate": [
+    158.95,
+    474.88
+   ],
+   "contents": "Two mud-wall qalats at different angles, scattered huts, small mosque, foot paths",
+   "scenarios": [
+    "Village clearance with civilians",
+    "Night raid on a family compound",
+    "Small team quick raids"
+   ]
+  },
+  {
+   "lane": 9,
+   "name": "Bunkers and Tunnels",
+   "centre": [
+    60,
+    512
+   ],
+   "size": [
+    96,
+    70
+   ],
+   "turn_deg": -2.86,
+   "road_side": "e",
+   "entry_gate": [
+    107.07,
+    492.12
+   ],
+   "exit_gate": [
+    108.81,
+    527.08
+   ],
+   "contents": "8 small houses to clear on the surface; hatches and stairwells inside them drop into a tunnel network below; a main ramp entrance down into the tunnels",
+   "scenarios": [
+    "Clear the houses, find the hatches",
+    "Push down into the tunnels and clear them",
+    "Fight in the dark on NVGs",
+    "Hold the ramp entrance while a team goes below"
+   ]
+  },
+  {
+   "lane": 10,
+   "name": "Warehouse B",
+   "centre": [
+    208,
+    552
+   ],
+   "size": [
+    76,
+    56
+   ],
+   "turn_deg": 3.44,
+   "road_side": "w",
+   "entry_gate": [
+    169.23,
+    563.7
+   ],
+   "exit_gate": [
+    170.91,
+    535.75
+   ],
+   "contents": "Second warehouse with a different layout: side office, loading yard, truck",
+   "scenarios": [
+    "Second warehouse for back to back runs",
+    "Vehicle and cargo search",
+    "Night raid with no lights inside"
+   ]
+  },
+  {
+   "lane": 11,
+   "name": "Ship",
+   "centre": [
+    72,
+    590
+   ],
+   "size": [
+    108,
+    40
+   ],
+   "turn_deg": -5.73,
+   "road_side": "e",
+   "entry_gate": [
+    124.73,
+    574.66
+   ],
+   "exit_gate": [
+    126.73,
+    594.56
+   ],
+   "contents": "90 x 15 m general cargo ship on dry ground, sitting on keel blocks, with a stair tower and gangway up to the deck: raised bow, 3 cargo holds with hatch covers, 2 cargo masts with booms, 4 deck white bridge block with bridge wings, funnel, lifeboats, deck rails, deck rails",
+   "scenarios": [
+    "Ship boarding (VBSS) up the stair tower and gangway",
+    "Clear holds, decks, bridge and engine room",
+    "Hostage held on the bridge"
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "lane": 1,
+   "centre": [
+    25,
+    21.21
+   ],
+   "size": [
+    4.05,
+    4.55
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    24.59,
+    61.08
+   ],
+   "size": [
+    5.49,
+    8.77
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    29.45,
+    62.15
+   ],
+   "size": [
+    4.31,
+    7.01
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    23.14,
+    113.36
+   ],
+   "size": [
+    3.76,
+    6.05
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    22.01,
+    133.47
+   ],
+   "size": [
+    9.59,
+    7.81
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    34.01,
+    22.39
+   ],
+   "size": [
+    4.82,
+    4.31
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    35.6,
+    33.69
+   ],
+   "size": [
+    3.68,
+    5.45
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    30.35,
+    100.19
+   ],
+   "size": [
+    12.89,
+    12.75
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    41.1,
+    47.93
+   ],
+   "size": [
+    11.73,
+    4.77
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    44.21,
+    75.84
+   ],
+   "size": [
+    6.03,
+    3.58
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    38.85,
+    115.08
+   ],
+   "size": [
+    11.07,
+    6.39
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    54.91,
+    25.2
+   ],
+   "size": [
+    11.42,
+    7.49
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    51.81,
+    31.33
+   ],
+   "size": [
+    5.71,
+    4.99
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    54.69,
+    45.09
+   ],
+   "size": [
+    5.29,
+    9.42
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    59.37,
+    46.23
+   ],
+   "size": [
+    4.16,
+    7.54
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    53.31,
+    113.72
+   ],
+   "size": [
+    13.42,
+    4.27
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    49.81,
+    117.14
+   ],
+   "size": [
+    6.71,
+    2.85
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    53.63,
+    125.51
+   ],
+   "size": [
+    7.3,
+    5.44
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    59.5,
+    13.94
+   ],
+   "size": [
+    6.21,
+    3.95
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    61.3,
+    55.99
+   ],
+   "size": [
+    10.55,
+    7.75
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    57.34,
+    69.32
+   ],
+   "size": [
+    7.87,
+    7.41
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    75.49,
+    22.69
+   ],
+   "size": [
+    5.52,
+    6.31
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    80.4,
+    23.52
+   ],
+   "size": [
+    4.34,
+    5.04
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    71.27,
+    33.27
+   ],
+   "size": [
+    11.91,
+    10.41
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    83.48,
+    33.57
+   ],
+   "size": [
+    4.96,
+    6.22
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    87.88,
+    34.36
+   ],
+   "size": [
+    3.9,
+    4.97
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    82.6,
+    45.92
+   ],
+   "size": [
+    7.34,
+    11.28
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    83.81,
+    57.49
+   ],
+   "size": [
+    10.48,
+    7.42
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    80.85,
+    144.32
+   ],
+   "size": [
+    6.31,
+    5.82
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    79.08,
+    149.1
+   ],
+   "size": [
+    3.16,
+    3.88
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    94.01,
+    19.82
+   ],
+   "size": [
+    5.36,
+    10.72
+   ],
+   "floors": 4,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    98.75,
+    21.08
+   ],
+   "size": [
+    4.22,
+    8.58
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    95.42,
+    34.28
+   ],
+   "size": [
+    6.56,
+    7.14
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    93.34,
+    105.2
+   ],
+   "size": [
+    12.74,
+    10.04
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    103.52,
+    46.76
+   ],
+   "size": [
+    11.09,
+    4.82
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    100.59,
+    50.67
+   ],
+   "size": [
+    5.55,
+    3.22
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    105.15,
+    61.73
+   ],
+   "size": [
+    9.78,
+    7.3
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    102.46,
+    67.71
+   ],
+   "size": [
+    4.89,
+    4.87
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    111.01,
+    23.8
+   ],
+   "size": [
+    9.53,
+    11.19
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    110.73,
+    35.28
+   ],
+   "size": [
+    12.6,
+    4.61
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    107.43,
+    38.99
+   ],
+   "size": [
+    6.3,
+    3.07
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    111.48,
+    89.75
+   ],
+   "size": [
+    12.08,
+    6.12
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    123.78,
+    27.06
+   ],
+   "size": [
+    4.38,
+    9.63
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    127.64,
+    28.18
+   ],
+   "size": [
+    3.44,
+    7.71
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    127.68,
+    38.34
+   ],
+   "size": [
+    6.48,
+    5.76
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    125.87,
+    43.08
+   ],
+   "size": [
+    3.24,
+    3.84
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    119.48,
+    127.18
+   ],
+   "size": [
+    4.47,
+    4.14
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    116.5,
+    139.84
+   ],
+   "size": [
+    8.29,
+    9.18
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    129.7,
+    142.08
+   ],
+   "size": [
+    8.04,
+    6.56
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    139.23,
+    90.28
+   ],
+   "size": [
+    3.98,
+    6.8
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    142.75,
+    91.1
+   ],
+   "size": [
+    3.13,
+    5.44
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    136.46,
+    130.59
+   ],
+   "size": [
+    9.08,
+    4.15
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    134.05,
+    133.95
+   ],
+   "size": [
+    4.54,
+    2.76
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    155.7,
+    25.23
+   ],
+   "size": [
+    8.3,
+    5.28
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    151.84,
+    41.26
+   ],
+   "size": [
+    7.04,
+    3.6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    149.97,
+    44.19
+   ],
+   "size": [
+    3.52,
+    2.4
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    153.21,
+    129.34
+   ],
+   "size": [
+    8.62,
+    8.93
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    151.16,
+    149.96
+   ],
+   "size": [
+    9.7,
+    8.26
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    164.3,
+    40.63
+   ],
+   "size": [
+    11.88,
+    7.17
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    161.09,
+    46.48
+   ],
+   "size": [
+    5.94,
+    4.78
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    167.16,
+    55.33
+   ],
+   "size": [
+    6.19,
+    5.22
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    165.44,
+    59.61
+   ],
+   "size": [
+    3.1,
+    3.48
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    159.31,
+    97.75
+   ],
+   "size": [
+    11.51,
+    11
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    158.77,
+    110.28
+   ],
+   "size": [
+    7.03,
+    7.51
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    156.77,
+    116.47
+   ],
+   "size": [
+    3.52,
+    5.01
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    171.21,
+    19.84
+   ],
+   "size": [
+    7.8,
+    8.79
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    164.39,
+    126.22
+   ],
+   "size": [
+    6.8,
+    5.15
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    167.79,
+    138.92
+   ],
+   "size": [
+    9.39,
+    6.26
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    165.24,
+    144.04
+   ],
+   "size": [
+    4.69,
+    4.17
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    182.94,
+    22.14
+   ],
+   "size": [
+    7.46,
+    4.52
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    183.97,
+    36.75
+   ],
+   "size": [
+    7.63,
+    8.51
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    186.49,
+    50.63
+   ],
+   "size": [
+    8.72,
+    10.57
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    182.43,
+    72.93
+   ],
+   "size": [
+    4.18,
+    8.42
+   ],
+   "floors": 4,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    186.12,
+    73.92
+   ],
+   "size": [
+    3.28,
+    6.73
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    176.32,
+    106.32
+   ],
+   "size": [
+    3.62,
+    3.83
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    178.22,
+    119.49
+   ],
+   "size": [
+    4.44,
+    5.06
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    180.05,
+    148.62
+   ],
+   "size": [
+    6.23,
+    5.68
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    201.75,
+    21.07
+   ],
+   "size": [
+    11.32,
+    7.09
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    198.68,
+    26.86
+   ],
+   "size": [
+    5.66,
+    4.73
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    201.22,
+    40.19
+   ],
+   "size": [
+    13.44,
+    4.58
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    199,
+    60.28
+   ],
+   "size": [
+    7.3,
+    5.51
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    202.33,
+    91.15
+   ],
+   "size": [
+    7.52,
+    6.06
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    203.28,
+    141.24
+   ],
+   "size": [
+    7.03,
+    11.71
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    214.84,
+    29.07
+   ],
+   "size": [
+    8.67,
+    8.58
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    214.81,
+    51.9
+   ],
+   "size": [
+    7.26,
+    7
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    212.76,
+    57.65
+   ],
+   "size": [
+    3.63,
+    4.66
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    209.74,
+    111.43
+   ],
+   "size": [
+    9.31,
+    12.83
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    207.99,
+    125.01
+   ],
+   "size": [
+    5.21,
+    7.43
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    216.76,
+    90.36
+   ],
+   "size": [
+    5.01,
+    3.56
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    220.34,
+    121.21
+   ],
+   "size": [
+    7.67,
+    6.93
+   ],
+   "floors": 4,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    227.16,
+    122.18
+   ],
+   "size": [
+    6.03,
+    5.54
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    217.07,
+    143.34
+   ],
+   "size": [
+    4.15,
+    4.03
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    235.5,
+    23.99
+   ],
+   "size": [
+    9.92,
+    4.94
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    230.85,
+    43.06
+   ],
+   "size": [
+    6.18,
+    7.56
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    229.05,
+    49.29
+   ],
+   "size": [
+    3.09,
+    5.04
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    232.99,
+    60.87
+   ],
+   "size": [
+    7.72,
+    8.65
+   ],
+   "floors": 4,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    239.84,
+    62.01
+   ],
+   "size": [
+    6.06,
+    6.92
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    229.75,
+    94.88
+   ],
+   "size": [
+    6.09,
+    6.56
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    232.98,
+    108.23
+   ],
+   "size": [
+    6.1,
+    4.65
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    231.7,
+    131.25
+   ],
+   "size": [
+    6.99,
+    5.68
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    230.02,
+    147.98
+   ],
+   "size": [
+    12.65,
+    6.45
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "west",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    242.01,
+    49.47
+   ],
+   "size": [
+    6.13,
+    8.72
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    243.95,
+    74.47
+   ],
+   "size": [
+    3.9,
+    11.78
+   ],
+   "floors": 4,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    247.39,
+    75.78
+   ],
+   "size": [
+    3.06,
+    9.42
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    244.85,
+    110.14
+   ],
+   "size": [
+    6.2,
+    6.49
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    23.57,
+    43.25
+   ],
+   "size": [
+    7.95,
+    6.7
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    21.36,
+    48.75
+   ],
+   "size": [
+    3.98,
+    4.47
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    26.17,
+    71.55
+   ],
+   "size": [
+    9.37,
+    5.05
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    23.66,
+    75.66
+   ],
+   "size": [
+    4.69,
+    3.37
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    40.77,
+    63.57
+   ],
+   "size": [
+    11.98,
+    9.56
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    36.73,
+    126.7
+   ],
+   "size": [
+    7.42,
+    5.93
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    50.43,
+    103.96
+   ],
+   "size": [
+    11.6,
+    6.59
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#c2b08f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    62.38,
+    103.14
+   ],
+   "size": [
+    4.84,
+    6.57
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#b8a786"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    66.68,
+    103.97
+   ],
+   "size": [
+    3.81,
+    5.25
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "east",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    74.43,
+    74.51
+   ],
+   "size": [
+    11.41,
+    5.27
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#a9a49a"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    90.15,
+    69.9
+   ],
+   "size": [
+    9.44,
+    8.51
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d6cbb4"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    201.86,
+    48.72
+   ],
+   "size": [
+    13.51,
+    6.22
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cbb08c"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    221.94,
+    71.64
+   ],
+   "size": [
+    7.93,
+    6.73
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#cdbf9f"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    242.87,
+    119.87
+   ],
+   "size": [
+    8.5,
+    5.77
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "north",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    240.56,
+    124.59
+   ],
+   "size": [
+    4.25,
+    3.85
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#c09f80"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    134.96,
+    60.02
+   ],
+   "size": [
+    30,
+    14
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#d9ceb6"
+  },
+  {
+   "lane": 1,
+   "centre": [
+    92.27,
+    126.37
+   ],
+   "size": [
+    16,
+    12
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 2.29,
+   "door_side": "south",
+   "colour": "#e2d8c2"
+  },
+  {
+   "lane": 2,
+   "centre": [
+    68.28,
+    206.91
+   ],
+   "size": [
+    8,
+    10
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": -10.31,
+   "door_side": "east",
+   "colour": "#c9c6bc"
+  },
+  {
+   "lane": 3,
+   "centre": [
+    219.9,
+    215.27
+   ],
+   "size": [
+    22,
+    16
+   ],
+   "floors": 3,
+   "floor_height": 3,
+   "turn_deg": 9.17,
+   "door_side": "west",
+   "colour": "#b79a72"
+  },
+  {
+   "lane": 3,
+   "centre": [
+    203.02,
+    194.32
+   ],
+   "size": [
+    10,
+    9
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 9.17,
+   "door_side": "south",
+   "colour": "#c2a57b"
+  },
+  {
+   "lane": 3,
+   "centre": [
+    228.56,
+    236.93
+   ],
+   "size": [
+    12,
+    10
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 9.17,
+   "door_side": "north",
+   "colour": "#9d8460"
+  },
+  {
+   "lane": 5,
+   "centre": [
+    214.29,
+    331.36
+   ],
+   "size": [
+    50,
+    14
+   ],
+   "floors": 6,
+   "floor_height": 3,
+   "turn_deg": 12.61,
+   "door_side": "west",
+   "colour": "#c8c3b8"
+  },
+  {
+   "lane": 6,
+   "centre": [
+    207.52,
+    401.25
+   ],
+   "size": [
+    30,
+    22
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": -11.46,
+   "door_side": "west",
+   "colour": "#55525a"
+  },
+  {
+   "lane": 7,
+   "centre": [
+    54.69,
+    407.2
+   ],
+   "size": [
+    58,
+    12
+   ],
+   "floors": 4,
+   "floor_height": 3,
+   "turn_deg": 6.88,
+   "door_side": "south",
+   "colour": "#bdb3a2"
+  },
+  {
+   "lane": 7,
+   "centre": [
+    28.27,
+    434.23
+   ],
+   "size": [
+    12,
+    40
+   ],
+   "floors": 4,
+   "floor_height": 3,
+   "turn_deg": 6.88,
+   "door_side": "east",
+   "colour": "#b2a690"
+  },
+  {
+   "lane": 7,
+   "centre": [
+    75.92,
+    439.98
+   ],
+   "size": [
+    12,
+    40
+   ],
+   "floors": 4,
+   "floor_height": 3,
+   "turn_deg": 6.88,
+   "door_side": "west",
+   "colour": "#b2a690"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    182.06,
+    478.54
+   ],
+   "size": [
+    11,
+    9
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 3.44,
+   "door_side": "south",
+   "colour": "#a98b63"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    194.16,
+    477.26
+   ],
+   "size": [
+    6,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 3.44,
+   "door_side": "west",
+   "colour": "#a98b63"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    192.32,
+    491.18
+   ],
+   "size": [
+    7,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": 3.44,
+   "door_side": "north",
+   "colour": "#b79a72"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    226.94,
+    484.47
+   ],
+   "size": [
+    11,
+    9
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": -17.19,
+   "door_side": "south",
+   "colour": "#9d8460"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    237.82,
+    479.02
+   ],
+   "size": [
+    6,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -17.19,
+   "door_side": "west",
+   "colour": "#b79a72"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    241,
+    492.69
+   ],
+   "size": [
+    7,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -17.19,
+   "door_side": "north",
+   "colour": "#b79a72"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    169.89,
+    511.13
+   ],
+   "size": [
+    7,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -4.58,
+   "door_side": "south",
+   "colour": "#9d8460"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    201.94,
+    510.56
+   ],
+   "size": [
+    7,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -4.58,
+   "door_side": "north",
+   "colour": "#9d8460"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    250.1,
+    460.55
+   ],
+   "size": [
+    7,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -4.58,
+   "door_side": "south",
+   "colour": "#a98b63"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    208.08,
+    461.92
+   ],
+   "size": [
+    7,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -4.58,
+   "door_side": "north",
+   "colour": "#b79a72"
+  },
+  {
+   "lane": 8,
+   "centre": [
+    251.78,
+    506.57
+   ],
+   "size": [
+    7,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -4.58,
+   "door_side": "south",
+   "colour": "#9d8460"
+  },
+  {
+   "lane": 9,
+   "centre": [
+    24.94,
+    491.73
+   ],
+   "size": [
+    8,
+    7
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -2.86,
+   "door_side": "north",
+   "colour": "#a98b63"
+  },
+  {
+   "lane": 9,
+   "centre": [
+    40.72,
+    486.93
+   ],
+   "size": [
+    7,
+    9
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -2.86,
+   "door_side": "south",
+   "colour": "#c2a57b"
+  },
+  {
+   "lane": 9,
+   "centre": [
+    57,
+    492.12
+   ],
+   "size": [
+    9,
+    7
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -2.86,
+   "door_side": "north",
+   "colour": "#a98b63"
+  },
+  {
+   "lane": 9,
+   "centre": [
+    24.24,
+    517.79
+   ],
+   "size": [
+    9,
+    8
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -2.86,
+   "door_side": "south",
+   "colour": "#b79a72"
+  },
+  {
+   "lane": 9,
+   "centre": [
+    44.02,
+    512.8
+   ],
+   "size": [
+    6,
+    6
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -2.86,
+   "door_side": "north",
+   "colour": "#9d8460"
+  },
+  {
+   "lane": 9,
+   "centre": [
+    64.29,
+    517.79
+   ],
+   "size": [
+    8,
+    8
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -2.86,
+   "door_side": "south",
+   "colour": "#bfb29a"
+  },
+  {
+   "lane": 9,
+   "centre": [
+    33.23,
+    537.37
+   ],
+   "size": [
+    7,
+    7
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -2.86,
+   "door_side": "north",
+   "colour": "#a98b63"
+  },
+  {
+   "lane": 9,
+   "centre": [
+    55.21,
+    536.27
+   ],
+   "size": [
+    9,
+    7
+   ],
+   "floors": 1,
+   "floor_height": 3,
+   "turn_deg": -2.86,
+   "door_side": "south",
+   "colour": "#b79a72"
+  },
+  {
+   "lane": 10,
+   "centre": [
+    188.67,
+    556.85
+   ],
+   "size": [
+    8,
+    10
+   ],
+   "floors": 2,
+   "floor_height": 3,
+   "turn_deg": 3.44,
+   "door_side": "west",
+   "colour": "#c9c6bc"
+  }
+ ]
+}
