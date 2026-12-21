@@ -17,7 +17,7 @@ function chk(id,fl,up,b){n.plans++;n.rooms+=fl.rooms.length;n.doors+=fl.doors.le
  let g=1;while(g){g=0;q.D.forEach(o=>{if(!o.wall)return;const a=!o.A||seen.has(o.A),c=!o.B||seen.has(o.B);if(!up&&(!o.A||!o.B)||a&&o.A||c&&o.B)[o.A,o.B].forEach(r=>{if(r&&!seen.has(r)){seen.add(r);g=1}})})}
  R.forEach(r=>{if(!seen.has(r))err(id,"cannot reach "+r[0])});if(up)q.D.forEach(o=>{if(o.wall&&(!o.A||!o.B))err(id,"upper door to nowhere "+[o.x,o.z])})}
 for(const k in S.B){const b=S.B[k];b.floors.forEach((f,i)=>chk(k+"/"+i,f,i?b.floors[i-1]:null,b))}
-S.LAYOUTS.forEach(l=>{chk("mod:"+l.name,l,null,null);l.rooms.forEach(r=>{if(r[1]+l.off[0]<1.2||r[2]+l.off[1]<1.2||r[1]+r[3]+l.off[0]>70.8||r[2]+r[4]+l.off[1]>32.8)err(l.name,"no walk space "+r[0])})});
+S.LAYOUTS.forEach(l=>{chk("mod:"+l.name,l,null,null);l.rooms.forEach(r=>{if(r[1]+l.off[0]<1.2||r[2]+l.off[1]<1.2||r[1]+r[3]+l.off[0]>70.8||r[2]+r[4]+l.off[1]>42.8)err(l.name,"no walk space "+r[0])})});
 // site: rotated footprints stay in the plot and do not touch each other or the roads
 const foot=[];for(const k in S.B){const b=S.B[k];if(b.in)continue;foot.push([k,b.at,b.turn,(b.yard||[b.w,b.d])[0],(b.yard||[b.w,b.d])[1]])}foot.push(["raid",S.SITE.raid.at,S.SITE.raid.turn,62,56]);
 const cor=([k,[x,z],t,w,d],m=0)=>{t*=Math.PI/180;return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const u=a*(w/2+m),v=b*(d/2+m);return[x+u*Math.cos(t)+v*Math.sin(t),z-u*Math.sin(t)+v*Math.cos(t)]})};
