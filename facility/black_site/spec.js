@@ -1,4 +1,4 @@
-// DVW Black Site, concept v4. One source for the 3D model, the floor plans and the checks.
+// DVW Black Site, concept v5. One source for the 3D model, the floor plans and the checks.
 // Metres. Building coordinates: x to the right, z down the page, 0,0 = back left corner, the front is the z = d side.
 // room: [name, x, z, w, d, tag]   door: [x, z, kind]  kind: none = 1.00 m game door, "o3" = 3 m open, "r4" = 4 m roll-up, "h" = hidden door (1.00 m)
 // site: x east, z south from the plot's north-west corner; turn is in degrees, 0 = the front faces south
@@ -36,7 +36,7 @@ test:{num:1,name:"Tier One Test House",short:"TEST HOUSE",w:104,d:68,at:[130,330
   stairs:[[72.9,2.6,"N"],[100.9,2.6,"N"]]},
  {rooms:[["Landing",62,0,14,20,"stair"],["6 Upper hall",62,20,3.5,48,"hall"],["6F",76,0,12,20,"cover"],["6A",65.5,20,22.5,12,"living"],["6B",65.5,32,22.5,12,"office"],["6C",65.5,44,22.5,12,"bed"],["6D",65.5,56,22.5,12,"room"],["6E",88,44,16,24,"cover"],["6 Hostage room",88,20,16,24,"hostage"],["Down stairs",88,0,16,20,"stair"]],
   doors:[[63.75,20],[76,14],[82,20],[65.5,26],[65.5,38],[65.5,50],[65.5,62],[88,50],[88,62],[96,44],[96,20]],stairs:[]}],
- roofs:[[0,0,62,68,5.4,0,"flat"],[62,0,42,68,8,3.8,"mono"]],canopy:[7.1,68],pw:6.8,ph:7.6,pd:9,
+ roofs:[[0,0,62,68,5.4,0,"flat"],[62,0,42,68,8.4,0,"flat"]],canopy:[7.1,68],pw:5.5,ph:6.85,
  route:[[[7,71],[7,62],[7,55.6],[13,55.75],[57,55.75],[60.2,58],[62.5,60],[72,58],[72,27],[62.5,26],[60.2,28],[58,32],[50,36],[44,38],[36,36],[36,27],[29,26],[17.5,25],[17,20],[17,11],[20,10.25],[62,10.25],[68,10],[73.6,8]],[[73.6,8.5],[64,17],[63.75,21],[63.75,61],[66,62],[88,62],[96,56],[96,44],[96,20],[101.5,8]],[[101.5,8.5],[93,17],[93,70]]],
  phases:["Shooting standard, out to 50 m","Hallways and corners, 8 rooms","Open hall and linked rooms","Dark floor, night vision only","Stairwell, fight upward","Hostage floor, then get them out"]},
 
@@ -44,24 +44,24 @@ train:{num:2,name:"Night House",short:"NIGHT HOUSE",w:92,d:55,at:[62,214],turn:0
  sub:"92 x 55 m, 1 floor",one:"Twelve quick runs off one start hall, plus a night range with targets out to 75 m. Any run, or the whole building, can go black.",
  floors:[{rooms:[["Night range",0,0,92,18,"range"],["Entry",84,18,8,37,"open"],["Start hall",0,34,84,5,"hall"],...bays.rooms],
   doors:[[88,55],[84,36.5],[88,18],[92,9],[0,36.5],...bays.doors],stairs:[]}],
- roofs:[[0,0,92,18,4.6,3.6,"arch"],[0,18,84,37,5,2.4,"saw"],[84,18,8,37,7.4,0,"flat"]],canopy:[88,55],pw:4.6,ph:6,runs:bays.runs},
+ roofs:[[0,0,92,55,5.2,5.2,"x"]],canopy:[88,55],pw:4.1,ph:6.85,runs:bays.runs},
 
 mod:{num:3,name:"Shift Hall",short:"SHIFT HALL",w:72,d:44,at:[204,214],turn:0,style:"open",open:1,fh:3,
- sub:"72 x 44 m, open on all four sides",one:"A big slanted roof on steel columns, no outside walls. Plywood walls move under it, so the floor plan and the traps change every time.",
- floors:[{rooms:[],doors:[],stairs:[]}],roofs:[[0,0,72,44,6.6,4.2,"mono",1]]},
+ sub:"72 x 44 m, open on all four sides",one:"A big flat roof on steel columns, no outside walls. Plywood walls move inside a concrete ring, so the floor plan and the traps change every time.",
+ floors:[{rooms:[],doors:[],stairs:[]}],roofs:[[0,0,72,44,7.2,0,"mono",1]]},
 
 canopy:{num:4,name:"Canopy House",short:"CANOPY HOUSE",w:50,d:36,at:[227,300],turn:0,style:"open",open:1,fh:3,
- sub:"50 x 36 m roof, 38 x 26 m house",one:"A block shoot house with no ceiling, under a roof only. Come in from any of four sides, and watch from outside.",
+ sub:"50 x 36 m roof, 38 x 26 m house",one:"A plywood shoot house with concrete walls around it and no ceiling, under a roof only. Come in from any of four sides, and watch from outside.",
  floors:[{rooms:[["A",6,5,12,9,"room"],["B",6,14,12,8,"cover"],["C",6,22,12,9,"room"],["Hall",18,5,3,26,"hall"],["D",21,5,11,13,"cover"],["E",21,18,11,13,"room"],["F",32,5,12,8,"room"],["G",32,13,12,10,"hostage"],["H",32,23,12,8,"room"]],
-  doors:[[19.5,31],[19.5,5],[18,9],[18,18],[18,26],[12,14],[12,22],[21,11],[21,25],[32,9],[32,27],[38,13],[38,23],[44,18],[6,26]],stairs:[]}],roofs:[[0,0,50,36,6.6,-2,"butter",1]]},
+  doors:[[19.5,31],[19.5,5],[18,9],[18,18],[18,26],[12,14],[12,22],[21,11],[21,25],[32,9],[32,27],[38,13],[38,23],[44,18],[6,26]],stairs:[]}],roofs:[[0,0,50,36,5.8,5,"peak",1]]},
 
 arch:{num:5,name:"Arch Hangar",short:"ARCH HANGAR",w:54,d:30,at:[227,349],turn:0,style:"open",open:1,fh:3,
- sub:"54 x 30 m, open at both ends",one:"An arched steel hangar open at both ends, with two small houses and an alley inside. Clear one house while the other can shoot back.",
+ sub:"54 x 30 m, open at both ends",one:"An arched steel hangar open at both ends, with two small plywood houses in concrete shells and an alley between them. Clear one house while the other can shoot back.",
  floors:[{rooms:[["House 1A",6,5,10,9,"room"],["House 1B",6,14,10,11,"living"],["House 1C",16,5,8,20,"cover"],["House 2A",30,5,9,12,"room"],["House 2B",30,17,9,8,"kitchen"],["House 2C",39,5,9,9,"bed"],["House 2D",39,14,9,11,"cover"]],
   doors:[[11,25],[11,14],[16,9],[16,20],[24,15],[20,5],[30,11],[34,17],[39,9],[39,21],[43,14],[48,19],[34,25]],stairs:[]}],roofs:[[0,0,54,30,0.3,10.2,"hangar",1]]},
 
 frame:{num:6,name:"Concrete Frame",short:"FRAME",w:36,d:24,at:[227,394],turn:0,style:"open",open:1,fh:3.6,
- sub:"36 x 24 m, 2 floors, open sides",one:"An unfinished concrete building: floors, columns, inside walls and a roof, but no outside walls. You get shot at from outside while you clear it.",
+ sub:"36 x 24 m, 2 floors, open sides",one:"Two floors of plywood rooms inside a concrete frame. The outside walls are waist high with wide openings, so you get shot at from outside while you clear it.",
  floors:[{rail:1,rooms:[["Bay 1",0,0,12,12,"cover"],["Bay 2",12,0,12,12,"room"],["Bay 3",24,0,12,12,"cover"],["Bay 4",0,12,12,12,"room"],["Stairs",12,12,12,12,"stair"],["Bay 5",24,12,12,12,"cover"]],
   doors:[[12,6],[24,6],[6,12],[15,12],[30,12],[12,18],[24,20],[14.5,24,"o3"],[0,6,"o3"],[36,6,"o3"]],stairs:[[20.9,12.8,"N"]]},
  {rail:1,rooms:[["Upper 1",0,0,12,12,"room"],["Upper 2",12,0,12,12,"cover"],["Upper 3",24,0,12,12,"room"],["Upper 4",0,12,12,12,"cover"],["Landing",12,12,12,12,"stair"],["Upper 5",24,12,12,12,"hostage"]],
@@ -81,7 +81,7 @@ consul:{num:7,name:"Consulate",short:"CONSULATE",w:34,d:24,at:[66,48],turn:0,sty
 station:{num:9,name:"Station and Shops",short:"STATION",w:64,d:36,at:[66,123],turn:180,style:"site",fh:4.2,job:"Active shooter",
  sub:"64 x 36 m, 1 floor, 8 ways in",one:"Crowds, noise, eight ways in and one shooter who keeps moving. Stop them, then treat and clear.",
  floors:[{rooms:[["Concourse",0,14,64,10,"wait"],["Cafe",0,24,14,12,"cafe"],["Shop",14,24,10,12,"shop"],["Main entry",24,24,12,12,"open"],["Pharmacy",36,24,10,12,"shop"],["Restaurant",46,24,10,12,"cafe"],["Kitchen",56,24,8,12,"kitchen"],["Office",0,0,10,14,"office"],["Staff hall",10,0,3,14,"hall"],["Stock 1",13,0,9,7,"store"],["Stock 2",13,7,9,7,"store"],["Loading",22,0,10,6,"store"],["Toilets",22,6,10,8,"bath"],["Waiting hall",32,0,18,14,"wait"],["Plant room",50,0,14,7,"store"],["Security",50,7,14,7,"control"]],
-  doors:[[28,36],[32,36],[30,24,"o6"],[7,24,"o4"],[19,24,"o3"],[41,24,"o3"],[51,24,"o4"],[56,30],[64,30],[7,36],[0,19],[64,19],[5,14],[11.5,14],[11.5,0],[13,3],[13,10],[10,7],[27,14],[27,0,"r4"],[22,3],[41,14,"o6"],[57,14],[57,7],[64,3]],stairs:[]}],roofs:[[0,0,64,14,4.8,0,"flat"],[0,14,64,10,6.2,2.6,"arch"],[0,24,64,12,4.8,0,"flat"]]},
+  doors:[[28,36],[32,36],[30,24,"o6"],[7,24,"o4"],[19,24,"o3"],[41,24,"o3"],[51,24,"o4"],[56,30],[64,30],[7,36],[0,19],[64,19],[5,14],[11.5,14],[11.5,0],[13,3],[13,10],[10,7],[27,14],[27,0,"r4"],[22,3],[41,14,"o6"],[57,14],[57,7],[64,3]],stairs:[]}],roofs:[[0,0,64,14,4.8,0,"flat"],[0,14,64,10,7.4,0,"flat"],[0,24,64,12,4.8,0,"flat"]]},
 
 row:{num:10,name:"Three Doors Row",short:"THREE DOORS",w:39,d:14,at:[195,115],turn:180,style:"site",fh:3,job:"Intel recovery",
  sub:"39 x 14 m, 3 joined houses, 2 floors",one:"Three front doors and one real target house. Hidden doors join them and a tunnel leaves the last one.",
@@ -99,6 +99,8 @@ guest:{name:"Guest house",w:14,d:9,at:[-21,14],in:"raid",turn:90,style:"mud",fh:
 cells:{name:"Cells",w:12,d:8,at:[22,2],in:"raid",turn:-90,style:"mud",fh:3,floors:[{rooms:[["Guard",0,0,4,8,"office"],["Cell 1",4,0,4,5,"bath"],["Cell 2",8,0,4,5,"hostage"],["Cell hall",4,5,8,3,"hall"]],doors:[[2,8],[4,6.5],[6,5],[10,5]],stairs:[]}],roofs:[[0,0,12,8,3.4,0,"flat"]]},
 gatehut:{name:"Gate hut",w:6,d:5,at:[11,23],in:"raid",turn:0,style:"mud",fh:3,floors:[{rooms:[["Gate hut",0,0,6,5,"office"]],doors:[[0,2.5]],stairs:[]}],roofs:[[0,0,6,5,3.4,0,"flat"]]}
 };
+// Shift Hall: fixed concrete ring around the moving plywood, one 3 m gap per side: x, z, w, d
+B.mod.ring=[10,5,50,31];
 const LAYOUTS=[ // plywood layouts for the Shift Hall's set floor; off = where they sit in the hall
 {name:"House",off:[18,11],rooms:[["Hall",14,0,3,22,"hall"],["Living room",0,15,14,7,"living"],["Kitchen",0,8,14,7,"kitchen"],["Bedroom",0,0,14,8,"bed"],["Front room",17,11,11,11,"room"],["Family room",17,0,11,11,"living"],["Back store",28,0,8,14,"store"],["Last room",28,14,8,8,"hostage"]],doors:[[15.5,22],[14,18],[14,11],[14,4],[17,16],[17,5],[28,5],[28,18],[32,14],[15.5,0]],traps:[[15.5,13,"wire"],[22,5,"plate"],[32,14,"door"]]},
 {name:"Office",off:[14,10],rooms:[["Reception",16,18,12,6,"desk"],["South hall",0,15,44,3,"hall"],["West hall",0,9,3,6,"hall"],["East hall",41,9,3,6,"hall"],["North hall",0,6,44,3,"hall"],["Records",3,9,12,6,"store"],["Server room",15,9,14,6,"server"],["Break room",29,9,12,6,"cafe"],["Office 1",0,18,8,6,"office"],["Office 2",8,18,8,6,"office"],["Office 3",28,18,8,6,"office"],["Office 4",36,18,8,6,"office"],["Office 5",0,0,11,6,"office"],["Office 6",11,0,11,6,"office"],["Office 7",22,0,11,6,"office"],["Boardroom",33,0,11,6,"brief"]],doors:[[22,24],[22,18],[4,18],[12,18],[32,18],[40,18],[1.5,15,"o2.6"],[1.5,9,"o2.6"],[42.5,15,"o2.6"],[42.5,9,"o2.6"],[9,15],[22,9],[35,15],[5,6],[16,6],[27,6],[38,6]],traps:[[14,16.5,"beam"],[38,6,"door"],[28,7.5,"lights"]]},

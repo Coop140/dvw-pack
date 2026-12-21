@@ -26,4 +26,6 @@ const cor=([k,[x,z],t,w,d],m=0)=>{t*=Math.PI/180;return[[-1,-1],[1,-1],[1,1],[-1
 const inside=(p,q)=>{let s=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);if(s&&c*s<0)return false;s=c||s}return true};
 foot.forEach((f,i)=>{cor(f).forEach(p=>{if(p[0]<8||p[0]>263||p[1]<8||p[1]>422)err(f[0],"too near the wall "+p.map(v=>v.toFixed(0)))});foot.forEach((g,j)=>{if(i!==j){const c=cor(g,6);const a=cor(f);for(let t=0;t<4;t++)for(let u=0;u<=20;u++){const p=[a[t][0]+(a[(t+1)%4][0]-a[t][0])*u/20,a[t][1]+(a[(t+1)%4][1]-a[t][1])*u/20];if(inside(p,c)){err(f[0],"within 6 m of "+g[0]);return}}}});
  S.SITE.roads.forEach(r=>{for(let i=1;i<r.p.length;i++)for(let u=0;u<=40;u++){const p=[0,1].map(q=>r.p[i-1][q]+(r.p[i][q]-r.p[i-1][q])*u/40);if(inside(p,cor(f,r.w/2+1.5))){err(f[0],"on "+r.n);return}}})});
-const hw={wire:"must sit in a doorway or hall"};console.log(n,bad?bad+" FAILS":"ALL PASS");process.exit(bad?1:0)
+const hw={wire:"must sit in a doorway or hall"};// every Shift Hall layout and its door swings must fit inside the concrete ring with 1.2 m to walk around
+{const[x,z,w,d]=S.B.mod.ring;S.LAYOUTS.forEach(l=>{const a=Math.min(...l.rooms.map(r=>r[1]))+l.off[0],b=Math.max(...l.rooms.map(r=>r[1]+r[3]))+l.off[0],c=Math.min(...l.rooms.map(r=>r[2]))+l.off[1],e=Math.max(...l.rooms.map(r=>r[2]+r[4]))+l.off[1];if(a-x<1.2||x+w-b<1.2||c-z<1.2||z+d-e<1.2)err("mod","layout too close to the ring: "+l.name+" "+[a-x,x+w-b,c-z,z+d-e])})}
+console.log(n,bad?bad+" FAILS":"ALL PASS");process.exit(bad?1:0)
