@@ -452,7 +452,7 @@ def door(plan, f, g, o, B, mb, gl, style, c, M, P, U, z0, sg, outside, tag, rg, 
             B(u0, -t - .02, z0, u1, t + .03, top, "steel_grey")
         B(a - .06, -t - .30, top - .02, b + .06, -t, top + .36, "steel_grey")
         for u0 in (a - .30, b + .14):
-            if outside and o.w > 2:
+            if outside and o.w > 2 and pick(style.get("posts", True), o, k):
                 B(u0, t, z0 - .3, u0 + .16, t + .16, z0 + .95, "paint_yellow")
         return
     if o.leaf == "gate":

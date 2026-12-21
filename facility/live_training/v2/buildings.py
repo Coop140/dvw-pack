@@ -178,6 +178,14 @@ def apartments(name, title, sections, storeys, roof_stair=0):
 
 
 # ---- lane 2: distribution warehouse ------------------------------------------------------
+DOCKS = 5
+
+
+def DOCK(i):
+    """Middle of loading dock i: one dock in every 6 m bay, clear of the steel columns."""
+    return 2.87 + 6.04 * i
+
+
 def warehouse_a():
     g = Part()
     (g.r("Racking", 0, 10, 36, 30, wall="corrugated", tall=True, h=8.0).r("Dispatch", 0, 0, 36, 10, wall="corrugated", tall=True, h=8.0)
@@ -186,11 +194,11 @@ def warehouse_a():
      .r("Reception", 42.6, 0, 48, 4.4, floor="tile").r("Dispatch office", 36, 0, 42.6, 4.4, floor="tile")
      .r("Hall", 36, 4.4, 45.0, 6.8, "hall", "tile").r("Stair", 45.0, 4.4, 48, 10, "stair", stair=ST("N", 1.6))
      .r("Lockers", 36, 6.8, 40.5, 10, floor="tile").r("WC", 40.5, 6.8, 45.0, 10, floor="tile"))
-    for i in range(6):
-        g.d("Dispatch", "out", x=4.2 + 4.3 * i, side="S", leaf="roller", w=2.7, h=3.0)
-    (g.d("Dispatch", "out", x=31.0, side="S", swing_out=True).d("Reception", "out", x=46.6, side="S", swing_out=True, hinge="hi")
+    for i in range(DOCKS):
+        g.d("Dispatch", "out", x=DOCK(i), side="S", leaf="roller", w=2.7, h=3.0)
+    (g.d("Dispatch", "out", x=33.0, side="S", swing_out=True).d("Reception", "out", x=46.6, side="S", swing_out=True, hinge="hi")
      .d("Packing", "out", y=24.0, side="E", leaf="roller", w=4.0, h=4.5).d("Packing", "out", y=19.6, side="E", swing_out=True)
-     .d("Racking", "out", x=6.0, side="N", swing_out=True).d("Racking", "out", y=20.0, side="W", swing_out=True)
+     .d("Racking", "out", x=7.4, side="N", swing_out=True).d("Racking", "out", y=20.0, side="W", swing_out=True)
      .d("Reception", "Hall", x=43.7, hinge="lo").d("Dispatch office", "Hall", x=39.5).d("Dispatch office", "Dispatch", y=2.2, side="W", hinge="hi")
      .d("Lockers", "Hall", x=38.2).d("WC", "Hall", x=42.7).d("Dispatch", "Hall", side="E", y=5.6)
      .d("Hall", "Stair", side="E", y=5.6, hinge="hi"))

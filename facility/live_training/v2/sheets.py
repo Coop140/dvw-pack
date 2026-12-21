@@ -1,12 +1,13 @@
 """Draws the blueprint sheets (PNG + SVG) and writes the JSON for every building.
 
-python sheets.py <out_dir>      one sheet per building, one panel per floor, all to scale
+python sheets.py <out_dir>      one sheet per building, one panel per floor, all to scale, and one map for the Mock Town
 """
 import json
 import math
 import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
+import town_plots
 from check_plans import all_plans
 from plan import NO_LEAF, stair_numbers
 
@@ -177,6 +178,48 @@ def sheet(plan, out, checks):
     c.save(os.path.join(out, f"{plan.name}_blueprint_v2"))
 
 
+def town_sheet(out, S=15):
+    """Street map of the Mock Town with every ground floor, and all 129 house plans in one JSON file."""
+    t = town_plots.load()
+    c = Canvas(int(240 * S), int(150 * S) + 120)
+    X = lambda q: [((x + 120) * S, (75 - y) * S + 100) for x, y in q]
+
+    def fill(g, col, line=None):
+        for p in getattr(g, "geoms", [g]):
+            if p.geom_type == "Polygon" and not p.is_empty:
+                c.poly(X(p.exterior.coords), col, line)
+                for i in p.interiors:
+                    c.poly(X(i.coords), BG)
+    fill(t.street, "#2b3338"), fill(t.carriage, "#3a444a"), fill(town_plots.PLAZA, "#46525a")
+    for x in range(-110, 111, 10):
+        c.line(X([(x, -74), (x, 74)]), GRID5, 1)
+    for y in range(-70, 71, 10):
+        c.line(X([(-119, y), (119, y)]), GRID5, 1)
+    bad = nd = ns = 0
+    data = []
+    for n, h in enumerate(t.houses, 1):
+        b, d, s = h.plan.check()
+        bad, nd, ns = bad + len(b), nd + d, ns + s
+        fill(h.shape, FILL, WHITE)
+        for r in h.plan.floors[0].rooms.values():
+            c.poly(X(h.to_lane([(r.x0, r.y0), (r.x1, r.y0), (r.x1, r.y1), (r.x0, r.y1)])), None, "#c3ccd2")
+        for d in h.doors:
+            fill(d, ORANGE)
+        p, (x0, y0, x1, y1) = h.shape.centroid, h.plan.box
+        lv = sum(f.name != "Roof" for f in h.plan.floors)
+        (x, y), = X([(p.x, p.y)])
+        c.text(x, y - 7, h.kind.upper() if h.seed is None else h.plan.name[-3:], 14, WHITE, True), c.text(x, y + 9, f"{lv} floor{'s' if lv > 1 else ''}", 11, DIM)
+        data.append(dict(name=h.plan.name, kind=h.kind, x=h.x, y=h.y, deg=h.deg, size=[round(x1 - x0, 2), round(y1 - y0, 2)], levels=lv, plan=h.plan.json()))
+    sizes = len({tuple(q["size"]) for q in data})
+    c.text(30, 36, "Lane 1 - Mock Town", 28, WHITE, True, "lm")
+    c.text(30, 68, f"L01_mock_town  blueprint v2   not approved yet   {len(data)} buildings, {sizes} different sizes   grid 10 m   orange: outside doors and their swing   rule check: {nd} doors and {ns} stair flights, {'all pass' if not bad else str(bad) + ' breaks'}", 16, DIM, anchor="lm")
+    c.line([(30, c.h - 24), (30 + 20 * S, c.h - 24)], WHITE, 3), c.text(40 + 20 * S, c.h - 24, "20 m", 14, anchor="lm")
+    c.poly([(c.w - 50, 20), (c.w - 60, 50), (c.w - 50, 43), (c.w - 40, 50)], WHITE), c.text(c.w - 50, 64, "N", 15, WHITE, True)
+    c.save(os.path.join(out, "L01_mock_town_blueprint_v2"))
+    with open(os.path.join(out, "L01_mock_town_blueprint_v2.json"), "w") as f:
+        json.dump({"building": "Lane 1 - Mock Town", "version": 2, "approved": False, "houses": data}, f, separators=(",", ":"))
+
+
 def main(out, only=()):
     os.makedirs(out, exist_ok=True)
     for p in all_plans():
@@ -187,6 +230,8 @@ def main(out, only=()):
         sheet(p, out, txt)
         with open(os.path.join(out, f"{p.name}_blueprint_v2.json"), "w") as f:
             json.dump(p.json(), f, separators=(",", ":"))
+    if not only or any(o in "L01_mock_town" for o in only):
+        town_sheet(out)
 
 
 if __name__ == "__main__":

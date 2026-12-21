@@ -48,7 +48,7 @@ def flicker(objs, inv):
     for x, y, r in overlaps(S, T, P, N, MIN_AREA, MIN_FACE):
         a, b = objs[O[x]], objs[O[y]]
         ms = [(o.data.materials[m].name if o.data.materials else "none") for o, m in ((a, Mi[x]), (b, Mi[y]))]
-        if (ms[0] == ms[1] and r < SAME) or (N[x][2] < -.9 * np.linalg.norm(N[x]) and P[S[x]:S[x] + T[x], 2].mean() < .35):
+        if (ms[0] == ms[1] and r < SAME) or (N[x][2] < -.9 * np.linalg.norm(N[x]) and (r < .02 or P[S[x]:S[x] + T[x], 2].mean() < .35)):
             continue                                                   # a sliver of one material, or an underside lying on the ground
         out.append((r, a.name, ms[0], b.name, ms[1], [round(float(t), 2) for t in P[S[x]:S[x] + T[x]].mean(0)], [round(float(t), 2) for t in N[x] / np.linalg.norm(N[x])]))
     return sorted(out, reverse=True)

@@ -133,7 +133,7 @@ def lane01(s, c):
         fronts[i] = unary_union([q for q in getattr(g, "geoms", [g]) if q.geom_type == "Polygon" and q.distance(h.shape) < .05 and q.distance(t.street) < .05])
     built = unary_union([h.shape for h in t.houses])
     pave = unary_union([t.walks[n] for n in ("main", "ring", "south")] + [TP.PLAZA] + [fronts[i].buffer(.02) for i, h in enumerate(t.houses) if h.street in PAVED]).difference(t.carriage).difference(built)
-    pave = pave.buffer(-.15).buffer(.15, join_style="mitre").difference(built.buffer(.01))
+    pave = pave.buffer(-.15).buffer(.15, join_style="mitre").difference(built.buffer(.03))
     pave = unary_union([q for q in getattr(pave, "geoms", [pave]) if q.area > 1.2])
     pave = pave.intersection(box(-116, -68.6, 116, 70)).difference(unary_union([box(-64.6, -74, -53.4, -68.6), box(53.4, -74, 64.6, -68.6)]))      # the ways in and out stay open
     mb = MB()
@@ -186,7 +186,7 @@ def doorsteps(h, c, A, m):
     from lanes import face, outside, steps
     for i, (d, p, n) in enumerate(outside(h.plan)):                      # neighbours sit 6 mm apart in height, so they never fight
         if d.leaf in ("leaf", "pair"):
-            add(proto(f"steps_{FL:.2f}_{m}", lambda mb: steps(mb, FL, 1.5, 1.0, m)), "entry_step", c, A @ face(p, n, -.006 * (i % 3)))
+            add(proto(f"steps_{FL:.2f}_{m}", lambda mb: steps(mb, FL, 1.5, 1.0, m)), "entry_step", c, A @ face((p[0] + n[0] * .004 * (i % 3), p[1] + n[1] * .004 * (i % 3)), n, -.006 * (i % 3)))
 
 
 def landmarks(s, c, M, t, h):
@@ -207,10 +207,10 @@ def landmarks(s, c, M, t, h):
     for x in (.0, 3.5, 5.6, 8.4, 10.5, 14.0):
         mb.box(x - .19, -.19, .6 if .5 < abs(x - 7) and x not in (5.6, 8.4) else 0, x + .19, .19, 3.0, "render_bone", skip="z")
     mb.box(-.25, -.25, 3.0, 14.25, 3.42, 3.42, "render_bone"), mb.box(-.32, -.32, 3.42, 14.32, 3.42, 3.52, "render_band"), D.strip(mb, (.3, .5, 2.985), (13.7, .5, 2.985), .03), D.strip(mb, (.3, 2.9, 2.985), (13.7, 2.9, 2.985), .03)
-    F.band(mb, F.inside(h["mosque"].plan.floors[0]), .035, -.3, .6, "render_band", F.door_cuts(h["mosque"].plan.floors[0]))
+    F.band(mb, F.inside(h["mosque"].plan.floors[0]), .035, -.3, .588, "render_band", F.door_cuts(h["mosque"].plan.floors[0]))
     add(mb.mesh("L01_mosque_roof"), "L01_mosque_roof", c, B)
     add(proto("minaret", minaret), "minaret", c, B @ TR(-2.15, 2.4, -.1))
-    D.plate(c, B, 16.2, 3.6 - .175, 2.72, 0, "MOSQUE")
+    D.plate(c, B, 16.2, 3.6 - .175, 2.95, 0, "MOSQUE")
     # town hall: canopy, cornice light, sign, flags
     B, mb, f = A["town hall"], MB(), h["town hall"].plan.floors
     y = -.175

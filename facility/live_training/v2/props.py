@@ -1024,7 +1024,7 @@ def solar(mb):
     mb.box(-.5, -.8, .32, .5, .8, .36, "alu", top="paint_blue")
     mb.M = None
     for x in (-.45, .45):
-        mb.box(x - .02, .45, 0, x + .02, .5, .62, "galv")
+        mb.box(x - .02, .44, 0, x + .02, .49, .62, "galv")
 
 
 def firewood(mb, L=1.6):

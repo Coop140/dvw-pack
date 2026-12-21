@@ -81,7 +81,7 @@ def balcony(mb, x, y, z, w, d, kind, m, light):
         g = box(x0, y0, x1, y + .01).difference(box(x0 + .11, y0 + .11, x1 - .11, y + .5))
         mb.slab(g, z - .013, z + .92, m), mb.slab(g.buffer(.025, join_style="mitre").difference(box(x0 - 1, y - .001, x1 + 1, y + 1)), z + .92, z + .97, "render_band", under=g)
     else:
-        BP.rail(mb, [(x0 + .04, y - .03, z - .013), (x0 + .04, y0 + .04, z - .013), (x1 - .04, y0 + .04, z - .013), (x1 - .04, y - .03, z - .013)], .98, "dvw_trim", 0 if kind == "bars" else 3)
+        BP.rail(mb, [(x0 + .04, y - .038, z - .013), (x0 + .04, y0 + .04, z - .013), (x1 - .04, y0 + .04, z - .013), (x1 - .04, y - .038, z - .013)], .98, "dvw_trim", 0 if kind == "bars" else 3)
         if kind == "bars":
             for a, b, ax in ((x0 + .04, x1 - .04, "x"), (y0 + .04, y - .03, "l"), (y0 + .04, y - .03, "r")):
                 n = max(2, round((b - a) / .13))
@@ -109,21 +109,29 @@ def sign(c, W, x, y, z, w, h, txt, m="dvw_black", lit=True):
 
 def rebar(mb, h=.55):
     """Column stub waiting for the next storey."""
-    mb.box(-.15, -.15, 0, .15, .15, h, "concrete")
+    mb.box(-.15, -.15, 0, .15, .15, h, "concrete", skip="z")
     for x in (-.1, .1):
         for y in (-.1, .1):
             mb.tube((x, y, h), (x + .02, y, h + .55), .009, "rusty", 4)
 
 
-def number(c, W, plan, txt, z=2.63):
-    """The number plate over the front door (or beside the gate), so every building can be called out."""
+def number(c, W, plan, txt, z=2.63, signs=()):
+    """The number plate over the front door (or beside the gate or the shop sign), so every building can be called out."""
     f, y = plan.floors[0], plan.box[1] - plan.floors[0].ext / 2
     ds = [d for d in f.doors if d.b == "out" and d.seg.axis == "x" and d.seg.lo is None]
     leaf = [d for d in ds if d.leaf in ("leaf", "pair")]
     if leaf:
         d = min(leaf, key=lambda d: (d.a not in ("Entry", "Stair", "Hall", "Office"), d.at))
-        D.plate(c, W, d.at, y, z, 0, txt, .66)
-        return d
+        over = [q for q in signs if q[0] - .6 < d.at < q[1] + .6]
+        if not over:
+            D.plate(c, W, d.at, y, z, 0, txt, .66)
+            return d
+        for x in (over[0][1] + .45, over[0][0] - .45):                 # the shop sign hangs over this one: number beside it
+            if plan.box[0] + .35 < x < plan.box[2] - .35 and all(abs(x - o[0]) > o[1] / 2 + .40 for o in front_openings(f)):
+                D.plate(c, W, x, y, 1.85, 0, txt, .66)
+                return None
+        D.plate(c, W, d.at, y - .09, 2.32, 0, txt, .66)
+        return None
     gate = min(ds, key=lambda d: d.at) if ds else None
     if gate:
         roll = [d for d in ds if d.leaf == "roller"]
@@ -152,13 +160,15 @@ def roof_gear(plan, c, W, r, rich):
             if g.contains(p.buffer(pad)) and all(p.distance(q) > pad + e for q, e in done):
                 done.append((p, pad))
                 return p
-    for fn, pad, chance, kw in ((P.tank, .45, .75, dict(stand=round(r.choice((.35, .35, 1.0)), 2))), (P.dish, .3, .6, {}), (P.solar, .6, .3 + rich * .2, {}), (P.dish, .3, .25, {}), (P.roof_plant, 1.0, rich * .5, {}), (P.clothesline, 1.3, .3 if hut else 0, dict(L=2.6)), (P.crate, .4, .2, {})):
+    for fn, pad, chance, kw in ((P.tank, .72, .75, dict(stand=round(r.choice((.35, .35, 1.0)), 2))), (P.dish, .3, .6, {}), (P.solar, .6, .3 + rich * .2, {}), (P.dish, .3, .25, {}), (P.roof_plant, 1.0, rich * .5, {}), (P.clothesline, 1.3, .3 if hut else 0, dict(L=2.6)), (P.crate, .4, .2, {})):
         if r.random() < chance:
             p = spot(pad)
             if p:
-                P.place(fn, c, W, p.x, p.y, z, r.choice((0, 90, 180, 270)) if fn is not P.dish else r.uniform(-40, 40) - W.to_euler().z * 57.3, **kw)
-                if fn is P.solar and g.contains(Point(p.x + 1.15, p.y).buffer(.5)):
-                    P.place(fn, c, W, p.x + 1.15, p.y, z, 0)
+                a = r.choice((0, 90, 180, 270)) if fn is not P.dish else r.uniform(-40, 40) - W.to_euler().z * 57.3
+                P.place(fn, c, W, p.x, p.y, z, a, **kw)
+                q = Point(p.x + 1.15 * math.cos(math.radians(a)), p.y + 1.15 * math.sin(math.radians(a)))
+                if fn is P.solar and g.contains(q.buffer(.6)) and all(q.distance(o) > .6 + e for o, e in done[:-1]):
+                    P.place(fn, c, W, q.x, q.y, z, a), done.append((q, .6))
     return z
 
 
@@ -171,7 +181,7 @@ def dress(plan, c, W, look, txt, seed=0):
     # plinth and floor bands
     base, hp = look.get("base", "render_band"), look.get("plinth", .45)
     if hp:
-        band(mb, inside(f0, True), .035, -.30, hp, base, door_cuts(f0))
+        band(mb, inside(f0, True), .035, -.30, hp - .012, base, door_cuts(f0))
     for k, f in enumerate(plan.floors[1:], 1):
         if f.name != "Roof" and look.get("bands", True):
             band(mb, inside(plan.floors[k - 1]), .04, f.z - .15, f.z - .02, "render_band")
@@ -193,7 +203,7 @@ def dress(plan, c, W, look, txt, seed=0):
                                 for s in (1, -1):
                                     mb.face([(u, y - d + .005, f.z + .35), (u + .55, y - d + .005, f.z + .35), (u + .55, y - d + .005, f.z + 1.0), (u, y - d + .005, f.z + 1.0)], m, (0, s, 0))
     # shop signs and awnings
-    ops, low = front_openings(f0), any(o["type"] == "balcony" for f in plan.floors[1:2] for o in f.objects)
+    signs, ops, low = [], front_openings(f0), any(o["type"] == "balcony" for f in plan.floors[1:2] for o in f.objects)
     trade = list(look.get("trade", ()))
     for room in dict.fromkeys(q[3] for q in ops):
         q = [o for o in ops if o[3] == room and o[2] in ("roller", "shop")]
@@ -201,7 +211,9 @@ def dress(plan, c, W, look, txt, seed=0):
             continue
         a, b = min(o[0] - o[1] / 2 for o in q), max(o[0] + o[1] / 2 for o in q)
         top = max(3.0 if o[2] == "roller" and f0.h > 3.5 else 2.5 for o in q)
-        sign(c, W, (a + b) / 2, y, top + .08, round(min(b - a, 3.4 if f0.h < 3.5 else 4.6), 1), .24 if low else .32, trade.pop(0), look.get("shopfront", "dvw_black"), look.get("lamp") != "none")
+        w = round(min(b - a, 3.4 if f0.h < 3.5 else 4.6), 1)
+        signs.append(((a + b - w) / 2, (a + b + w) / 2))
+        sign(c, W, (a + b) / 2, y, top + .08, w, .24 if low else .32, trade.pop(0), look.get("shopfront", "dvw_black"), look.get("lamp") != "none")
         if look.get("awning") and f0.h < 3.5:
             P.place(P.awning, c, W, (a + b) / 2, y - .01, top + .02, 0, w=round(min(b - a + .3, 5.0), 1), d=1.25, m=look["awning"])
     # rain pipe, meter box
@@ -213,12 +225,12 @@ def dress(plan, c, W, look, txt, seed=0):
             mb.tube((x, y - .09, .10), (x, y - .09, f.z + f.h - .10), .045, "dvw_trim", 8), mb.box(x - .09, y - .16, f.z + f.h - .14, x + .09, y, f.z + f.h + .10, "dvw_trim"), mb.tube((x, y - .09, .10), (x, y - .24, .02), .045, "dvw_trim", 8)
     add(mb.mesh(plan.name + "_front"), plan.name + "_front", c, W)
     # number and light over the front door
-    d = number(c, W, plan, txt)
+    d = number(c, W, plan, txt, signs=signs)
     lamp = look.get("lamp", "line")
     if d is not None:
         if d.leaf in ("leaf", "pair") and lamp != "none":
             if lamp == "line":
-                add(proto("door_light", lambda q: (q.box(-.55, -.07, 0, .55, 0, .06, "dvw_trim"), q.box(-.5, -.055, -.012, .5, -.025, 0, "line_light"))), "entrance_light", c, W @ TR(d.at, y, 2.88))
+                add(proto("door_light", lambda q: (q.box(-.55, -.07, 0, .55, 0, .06, "dvw_trim"), q.box(-.5, -.055, -.012, .5, -.025, 0, "line_light"))), "entrance_light", c, W @ TR(d.at, y - .003, 2.88))
             else:
                 s = 1 if all(abs(d.at + .82 - o[0]) > o[1] / 2 + .1 for o in ops if o[0] != d.at) and d.at + .9 < box_[2] else -1
                 add(proto("lantern", P.lantern), "wall_light", c, W @ TR(d.at + s * .82, y, 2.05))
