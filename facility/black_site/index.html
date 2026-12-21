@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Black Site training facility</title>
+<meta name="claude:search" content="A walk-around 3D model and floor plans of a military training site for a tactical shooter game. Lift the roofs off, change floors, cut the lights and switch to night vision. Dark page with a large 3D view on top, then room plans for a test house, a night house, a changing plywood hall and four mission sites.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b1a18;--deep:#121110;--line:#3b3833;--ink:#ece7dc;--dim:#b9b2a4;--red:#c4342b;--door:#ff6a0f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:44px}h2{font-size:38px}h3{font-size:22px;font-weight:600}
+p{margin:0;max-width:66ch}
+.in{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:22px 0 16px}header p{color:var(--dim);margin-top:6px}
+#wrap{position:relative;height:min(70vh,760px);min-height:400px;background:#0b0b0a;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#labs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lb{position:absolute;left:0;top:0;font:600 13px/20px Saira,sans-serif;background:#121110d9;color:#fff;padding:0 6px;white-space:nowrap;display:none}
+.lb.tr{background:var(--red)}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#0b0b0a;color:var(--dim)}
+body[data-light=nv] #cv{filter:grayscale(1) brightness(.72) contrast(1.35)}
+#wrap::after{content:"";position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at center,#bfe6da22 0,#9fd0c42e 55%,#000000d0 100%)}
+body[data-light=nv] #wrap::after{display:block}
+.bar{background:var(--deep);border-bottom:1px solid var(--line)}
+.bar .in{padding-block:12px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row span{color:var(--dim);margin-right:4px}
+.gap{column-gap:22px}
+button{font:600 15px/1 Saira,sans-serif;min-height:44px;padding:0 14px;background:#2a2825;color:var(--ink);border:1px solid var(--line);border-radius:3px;cursor:pointer}
+button:hover{background:#35322e}button.on{background:var(--ink);color:#161513;border-color:var(--ink)}
+button:disabled{opacity:.38;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[data-light=dark].on,[data-light=nv].on{background:var(--red);border-color:var(--red);color:#fff}
+#lays[hidden]{display:none}#cap{color:var(--ink)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+section.alt{background:var(--deep)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:end;margin-bottom:22px}
+.top p{margin-top:8px}.sub{color:var(--dim)}
+.go{background:var(--red);border-color:var(--red);color:#fff}.go:hover{background:#d9463c}
+ol,ul{margin:0;padding:0;list-style:none}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:22px;border:1px solid var(--line)}
+.steps li{padding:12px 14px;border-right:1px solid var(--line)}.steps li:last-child{border:0;background:var(--red)}
+.steps b{display:block;font:700 30px/1 "Saira Condensed",sans-serif}
+.scroll{overflow-x:auto;background:#0f1113;border:1px solid var(--line)}
+.scroll svg{display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;color:var(--dim);font-size:14px}
+.key i{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:6px;background:#f2f2f0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px}
+.two h3{margin-bottom:12px}.two li{padding:11px 0;border-top:1px solid var(--line)}
+.two li b{display:block}.two li span{color:var(--dim)}
+.new h3{color:#ff8d82}
+@media(max-width:800px){h1{font-size:36px}h2{font-size:32px}.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{border-bottom:1px solid var(--line)}section{padding:40px 0}#wrap{height:56vh;min-height:340px}button{padding:0 11px}}
+</style></head><body>
+<header><div class="in"><h1>Black Site</h1><p>The tier one corner of the Training Facility, 271 x 430 m. Drag to turn, scroll or pinch to zoom. Pick a building, take the roof off, then kill the lights.</p></div></header>
+<div id="wrap"><canvas id="cv" aria-label="3D model of the Black Site"></canvas><div id="labs"></div><div id="load">Building the 3D model…</div></div>
+<div class="bar"><div class="in">
+ <div class="row" id="views"></div>
+ <div class="row gap"><div class="row"><button data-cut="out">Outside</button><button data-cut="down">Ground floor</button><button data-cut="up">Upper floor</button></div><div class="row"><button data-light="day">Lights on</button><button data-light="dark">Dark</button><button data-light="nv">Night vision</button></div></div>
+ <div class="row" id="lays" hidden></div><p id="cap" aria-live="polite"></p>
+</div></div>
+<main id="secs"></main>
+<section class="alt"><div class="in"><div class="top"><div><h2>What the game needs for this</h2><p class="sub">None of the DVW mod loads on game version 10 until the mod loader can read it. The left list was written for the older game, so each item needs repair and a test.</p></div></div>
+<div class="two"><div><h3>Already in the old 3.0 code</h3><ul id="have"></ul></div><div class="new"><h3>New work</h3><ul id="need"></ul></div></div></div></section>
+<script src="three.min.js"></script><script src="spec.js"></script><script src="page.js"></script><script src="scene.js"></script>
+</body></html>
