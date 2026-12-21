@@ -1,6 +1,6 @@
 """Builds Live Training version 2 and takes the pictures.
 
-python build.py --out DIR [--lanes 2,5] [--shots 05_front,02_air] [--size 1600x900] [--samples 64] [--save FILE.blend] [--fast]
+python build.py --out DIR [--lanes 2,5] [--shots 05_front,02_air] [--size 1600x900] [--samples 64] [--save FILE.blend] [--check REPORT.json] [--fast]
 Needs Blender's Python (bpy 5.2). Run textures.py first; LT_TEX points at its output folder.
 """
 import argparse
@@ -11,7 +11,10 @@ import sys
 import time
 import bpy
 from mathutils import Matrix, Vector
+from shapely import affinity
+from shapely.geometry import box
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_build
 import dvw as D
 import kit
 import lanes as L
@@ -26,7 +29,8 @@ I = Matrix.Identity(4)
 
 
 def facility(s, c, info, out):
-    """What is the same in every lane: entry, start panel, exit, number slab, road fence and light lines."""
+    """What is the same in every lane: entry, start panel, exit, number slab, road fence and light lines. Returns their roof outlines."""
+    roofs = []
     for n, d in info.items():
         M, (a, b, o) = SG.lane_matrix(n), SG.gates(n)
         _, _, w, dp, _, side, _ = SG.LANES[n]
@@ -34,6 +38,8 @@ def facility(s, c, info, out):
         face = {"e": 90, "w": -90, "s": 0}[side]
         D.portal(c, M, *a, face, n, d["name"], d.get("wing", True)), D.portal_exit(c, M, *b, face + 180, n)
         D.start_point(c, M, *d["start"], n, d["name"], lane_screen(s, n, d["name"], os.path.join(out, "screens")))
+        x, y, t = d["start"]
+        roofs += [affinity.translate(affinity.rotate(q, -SG.LANES[n][4] + r, origin=(0, 0)), *(M @ Vector((*p, 0)))[:2]) for q, r, p in ((box(-4.5, -3.1, 4.5, 2.5), t, (x, y)), (box(-3.8, -.6, 3.8, .6), face, a), (box(-3.8, -.6, 3.8, .6), face, b))]
         g = M @ Vector((*a, 0))
         if side == "s":                                # Mock Town: at the end of the main road, turn left
             D.slab(c, I, 127.6, -168.4, 0, n, d["name"], "<")
@@ -57,6 +63,7 @@ def facility(s, c, info, out):
         runs.append(((136 + sd * 5.2, y), (136 + sd * 5.2, -170)))
         D.light_rail(c, runs, sd, f"road_light_{'east' if sd > 0 else 'west'}")
     D.welcome_wall(c, I, 125.5, -298, 90)
+    return roofs
 
 
 def air(n):
@@ -71,7 +78,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="out"), ap.add_argument("--lanes", default="1,2,3,4,5,6,7,8,9,10,11"), ap.add_argument("--shots", default="")
     ap.add_argument("--size", default="1600x900"), ap.add_argument("--samples", type=int, default=64), ap.add_argument("--save", default=""), ap.add_argument("--fast", action="store_true"), ap.add_argument("--mode", default="")
-    ap.add_argument("--pics", default="")
+    ap.add_argument("--pics", default=""), ap.add_argument("--check", default="")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     t0 = time.time()
     say = lambda *x: print(f"[{time.time() - t0:6.1f}s]", *x, flush=True)
@@ -88,7 +95,7 @@ def main():
     for n in [int(q) for q in a.lanes.split(",") if q]:
         info[n] = (town_lane.lane01 if n == 1 else getattr(L, f"lane{n:02d}"))(s, kit.coll(f"lane_{n:02d}"))
         say("lane", n, info[n]["name"])
-    facility(s, kit.coll("dvw_facility"), info, a.out)
+    s.trim_trees(facility(s, kit.coll("dvw_facility"), info, a.out))
     cams = []
     for q in shots.values():
         p = SG.lane_matrix(q["lane"]) @ Vector(q["pos"]) if q.get("lane") else Vector(q["pos"])
@@ -96,12 +103,16 @@ def main():
         if p.z < 12 and q.get("grass", True):
             v = (k - p)
             v.z = 0
-            v = v.normalized() * 14 if v.length > .1 else v
-            cams.append((p.x + v.x, p.y + v.y, 34, q.get("grass_n", 60000)))
+            v = v.normalized() if v.length > .1 else Vector((1, 0, 0))
+            cams.append((p.x + v.x * 14, p.y + v.y * 14, 34, q.get("grass_n", 60000), p.x, p.y, math.atan2(v.y, v.x)))
+    s.slabs()
     s.finish(a.out, cams, a.fast)
     SG.road_furniture(s)
     dg = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH" and not o.hide_render)
     say("built", len(bpy.data.objects), "objects", len(bpy.data.meshes), "meshes", dg, "faces placed by hand")
+    if a.check:
+        check_build.run(a.check, s)
+        say("checked", a.check)
     if a.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save), compress=True)
         say("saved", a.save)

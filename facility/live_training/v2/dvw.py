@@ -6,6 +6,7 @@ its number, a start panel just inside, an exit that shows the time, and a number
 """
 import math
 from mathutils import Matrix, Vector
+from shapely.geometry import Point
 import bpy
 import kit
 from kit import MB, TR, add, numerals, proto, rng, text_mesh
@@ -54,6 +55,14 @@ def bed(c, M, x0, y0, x1, y1, seed=0, gap=.62):
         for j in range(ny):
             x, y = x0 + (i + .5 + r.uniform(-.22, .22)) * (x1 - x0) / nx, y0 + (j + .5 + r.uniform(-.2, .2)) * (y1 - y0) / ny
             add(bpy.data.meshes[f"orn_{r.choice((0, 0, 1, 2, 2))}"], "tall_grass", c, M @ TR(x, y, .10, r.uniform(0, 360), r.uniform(.75, 1.12)))
+
+
+def tree_ring(mb, r=3.1, h=.58):
+    """Round stone seat wall for a big tree, with a line of light under the coping."""
+    o = lambda q: Point(0, 0).buffer(q, quad_segs=8)
+    ring = o(r).difference(o(r - .65))
+    mb.slab(ring, -.1, h, "dvw_stone"), mb.slab(o(r + .1).difference(o(r - .7)), h, h + .08, "dvw_conc", under=ring), mb.flat(o(r - .65), h - .08, "soil")
+    mb.slab(o(r + .03).difference(o(r - .01)), h - .035, h - .005, "line_light")
 
 
 def column(mb, x, y, z1, foot=.75, w=.30, f=.80):
@@ -201,7 +210,7 @@ def mast(mb, h=9.0):
     """Slim black mast with a straight light bar and a camera."""
     mb.tube((0, 0, -.2), (0, 0, h), .085, "dvw_trim", 8, .055), mb.cbox(0, 0, -.1, .5, .5, .5, "dvw_conc")
     mb.box(-.07, -2.0, h - .04, .07, .3, h + .07, "dvw_trim"), mb.box(-.035, -1.95, h - .055, .035, -.25, h - .04, "line_light")
-    mb.tube((0, .2, h - .04), (0, .2, h - .14), .05, "dvw_trim", 10), mb.tube((0, .2, h - .14), (0, .2, h - .20), .075, "glass_dark", 12)
+    mb.tube((0, .2, h - .04), (0, .2, h - .14), .05, "dvw_trim", 10), mb.tube((0, .2, h - .14), (0, .2, h - .20), .075, "dvw_gloss", 12)
 
 
 def bollard(mb):
@@ -236,8 +245,8 @@ def plate(c, M, x, y, z, deg, txt, w=None):
     w = w or .26 + .13 * len(txt)
     k = f"plate_{w:.2f}"
     T = M @ TR(x, y, z, deg)
-    add(proto(k, lambda mb: (mb.box(-w / 2, -.03, -.21, w / 2, 0, .21, "dvw_black"), mb.box(-w / 2 + .06, -.036, -.155, w / 2 - .06, -.03, -.143, "dvw_orange"))), "number_plate", c, T)
-    add(text_mesh(f"plate_{txt}", txt, .28, "dvw_letter", depth=.006), "number_text", c, T @ TR(0, -.036, .03))
+    add(proto(k, lambda mb: (mb.box(-w / 2, -.044, -.21, w / 2, 0, .21, "dvw_black"), mb.box(-w / 2 + .06, -.050, -.155, w / 2 - .06, -.044, -.143, "dvw_orange"))), "number_plate", c, T)
+    add(text_mesh(f"plate_{txt}", txt, .28, "dvw_letter", depth=.006), "number_text", c, T @ TR(0, -.050, .03))
 
 
 def welcome_wall(c, M, x, y, deg):

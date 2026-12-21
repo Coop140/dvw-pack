@@ -23,7 +23,7 @@ IT = {
 }
 # key: (function, arguments, width, depth) stands in the open
 MID = {"dine2": (P.dining, {"n": 1, "w": .8, "d": .8}, .9, 1.9), "dine4": (P.dining, {}, 1.5, 1.95), "dine6": (P.dining, {"w": 1.8, "n": 2, "ends": True}, 2.6, 1.95), "meet8": (P.dining, {"w": 2.8, "d": 1.1, "n": 3, "ends": True}, 3.6, 2.2), "meet12": (P.dining, {"w": 4.2, "d": 1.2, "n": 5, "ends": True}, 5.0, 2.3),
-       "round": (P.round_table, {}, 1.9, 1.9), "rug": (P.rug, {}, 2.4, 1.6)}
+       "round": (P.round_table, {}, 1.9, 1.9), "pupils": (P.school_desk, {}, 1.3, 1.25), "counter": (P.shop_counter, {}, 2.0, 1.5), "rug": (P.rug, {}, 2.4, 1.6)}
 
 
 SMALLER = {"kitchen3": "kitchen", "kitchen": "kitchen1", "kitchen1": "chest", "bed": "bed1", "shelf3": "shelf", "shelf": "shelf1", "wardrobe": "closet", "tub": "shower", "lounge": "sofa", "sofa": "sofa1", "desk2": "desk", "desk": "shelf1", "lockers": "closet", "workbench": "shelf"}
@@ -107,6 +107,18 @@ def wants(plan, r, a, rg):
         return ["lockers"] * max(2, int(a / 7)) + ["bench"], []
     if has("laundry"):
         return ["washer", "washer", "shelf1"], []
+    if has("classroom"):
+        return ["shelf", "sideboard"], ["pupils"] * min(16, int(a / 3.4))
+    if has("library"):
+        return ["shelf3"] * 5, ["dine4"] * 2
+    if has("council"):
+        return ["sideboard", "sideboard", "shelf"], ["meet12"]
+    if has("front desk"):
+        return ["reception", "bench", "bench"], []
+    if n.startswith("shop"):
+        return ["shelf3", "shelf3", "shelf", "shelf1"], ["counter"] if a > 9 else []
+    if has("lobby") and L == "L01":
+        return ["bench"] if a > 8 else [], []
     if has("machine shop"):
         return ["lathe"] * 5 + ["workbench"] * 3 + ["press"] * 2, []
     if has("assembly"):

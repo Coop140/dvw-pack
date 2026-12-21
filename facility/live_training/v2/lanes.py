@@ -52,12 +52,12 @@ def steps(mb, z, w=1.7, land=1.35, m="dvw_conc", rl="dvw_trim", light=True):
 
 
 def stoops(plan, c, T, z, seen=(), m="dvw_conc", mat=None):
-    """Steps or a door slab at every outside person door."""
-    for d, p, n in outside(plan):
-        if d.leaf not in ("leaf", "pair") or d.b != "out":
+    """Steps or a door slab at every outside person door. Neighbours sit 6 mm apart in height, so they never fight."""
+    for i, (d, p, n) in enumerate(outside(plan)):
+        if d.leaf not in ("leaf", "pair") or d.b != "out" or ((plan.roof or {}).get("porch") and n == (0, -1)):
             continue
         k = f"steps_{z:.2f}_{m}"
-        add(proto(k, lambda mb: steps(mb, z, 1.7 if z > .3 else 1.5, 1.4 if z > .3 else 1.15, m)), k, c, T @ face(p, n))
+        add(proto(k, lambda mb: steps(mb, z, 1.7 if z > .3 else 1.5, 1.4 if z > .3 else 1.15, m)), k, c, T @ face(p, n, -.006 * (i % 2)))
 
 
 def door_lights(plan, c, T, h=2.62, k0=0):
@@ -235,7 +235,7 @@ def lane03(s, c):
     A, B_, C_, E = (-25, -31), (36, -33), (37, 29), (-23, 33)
     s.poly(M, [A, B_, C_, E], "dirt", "keep"), s.road(M, [(-41, -20), (-35.5, -21), (-32.6, -26.4), (-26, -27.5), (0, -28), (14, -28.6)], 4.6), s.road(M, [(-34.5, -20), (-33.2, -8), (-33.2, 8), (-35, 18), (-41, 20)], 4.6), s.road(M, [(-41, 20), (-34, 19.6), (-22, 19.4)], 4)
     s.poly(M, [(14, -31), (34, -32), (35, -2), (24, 0), (19, -8), (13, -23)], "gravel"), s.poly(M, [(-1, -7), (20.5, -6), (20.5, 11), (-1, 10)], "conc")
-    st = dict(ext="render_stone", trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", roof="dvw_roof", parapet=.95, coping="dvw_trim", lit=.55)
+    st = dict(ext="render_stone", trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", roof="dvw_roof", parapet=.95, coping="dvw_trim", lit=.85)
     main_ext = lambda k, g, r: ("dvw_stone", "render_char", "render_stone", "render_char")[k]
     W = house(s, c, M, main, {**st, "ext": main_ext, "door": "panel_dark"}, TR(2, -4, .15, 4), .15)
     mb = MB()
@@ -273,13 +273,39 @@ def lane03(s, c):
         x = -24.9 if yy < 0 else -23.7
         mb.box(x - .35, yy - 2.4, 4.72, x + .35, yy + 2.4, 5.05, "dvw_trim"), D.strip(mb, (x - .2, yy - 2.0, 4.70), (x - .2, yy + 2.0, 4.70), .04)
         add(mb.mesh("L03_gate_head"), "L03_gate_head", c, M)
+    for yy in (-19.5, -12, -4.5, 3, 10.5, 25.5):                          # wall lights along the road side
+        D.sconce(c, M, -25 + (yy + 31) / 32 - .215, yy, 2.35, -91.8)
     # yard life
     put(c, W, P.tank, [(2.6, 10.6, 0, 9.3), (4.6, 10.8, 20, 9.3)]), put(c, W, P.dish, [(9.6, 2.0, 30, 9.3), (6.4, 1.2, 10, 9.3)]), put(c, W, P.solar, [(7 + 1.2 * i, 5.8, 0, 9.3) for i in range(4)] + [(7 + 1.2 * i, 8.0, 0, 9.3) for i in range(3)])
-    put(c, M, P.well, [(-15, 4, 0)]), put(c, M, P.clothesline, [(-11, -13.2, -1)]), put(c, M, P.trellis, [(-13, 12.5, 4)]), put(c, M, P.bench, [(-13.5, 11.6, 10), (17, 12, 80), (26, 20, 200)]), put(c, M, P.generator, [(25.5, -20.4, 5)])
+    # front court: ring drive round an old tree, paved way to the house, lit canopy and planters at the entrance
+    put(c, M, D.tree_ring, [(-12.4, 1.6, 0)], r=2.4), s.tree(M, -12.4, 1.6, "oak", 2, .95)
+    s.road(M, arc(-12.4, 1.6, 6.0, 0, 360, 24), 4.2, tracks=True, curve=False), s.road(M, [(-22, 19.2), (-17.5, 14.5), (-14.4, 7.4)], 4.0, curve=False), s.rect(W, -5.4, 4.1, -.15, 8.5, "conc"), s.rect(W, -2.2, -2.0, 0, 14.0, "conc")
+    put(c, W, P.planter, [(-1.05, 1.6, 90), (-1.05, 11.0, 90)], L=3.4, W=.8), put(c, W, D.bollard, [(-5.2, 3.7, 0), (-5.2, 8.9, 0), (-3.0, 3.7, 0), (-3.0, 8.9, 0)])
+    for yy in (.4, 1.6, 2.8, 9.8, 11.0, 12.2):
+        shrub(c, W, -1.05, yy, .42, 1, .5, yy * 60)
+    for yy in (4.35, 8.25):
+        D.sconce(c, W, -.15, yy, 1.95, -90)
+    for xx in (.9, 5.9, 11.0, 15.4):
+        D.sconce(c, W, xx, -.15, 2.05)
+    mb = MB()                                                            # covered walk along the guest house
+    D.roof(mb, -.5, -2.7, 15.5, -.15, 2.72, .24, [((.2, -2.35), (14.8, -2.35)), ((.2, -.6), (14.8, -.6))])
+    for xx in (-.2, 3.1, 7.3, 12.2, 15.2):
+        D.column(mb, xx, -2.4, 2.72, .3, .16, .4)
+    mb.box(-.5, -2.8, -.3, 15.5, -.15, .02, "dvw_conc", top="dvw_paving")
+    add(mb.mesh("L03_guest_walk"), "L03_guest_walk", c, G)
+    mb = MB()
+    P.wall_run(mb, [(14.05, -23.7), (15.2, -12.4), (24.6, -12.0)], 2.6, .3, "dvw_stone", cap="dvw_trim", gaps=[(0, 5.6, 8.6), (1, 2.6, 4.2)])
+    P.wall_run(mb, [(-3.4, 9.6), (-3.8, 16.2), (-7.2, 21.0)], 2.2, .3, "dvw_stone", cap="dvw_trim", gaps=[(0, 2.4, 4.0)])
+    add(mb.mesh("L03_inner_walls"), "L03_inner_walls", c, M)
+    for i in range(4):                                                   # kitchen garden in raised beds, orchard in rows
+        put(c, M, P.garden_bed, [(16.4 + 4.6 * i, 10.0, 2)], seed=i)
+    put(c, M, P.well, [(-19.6, -8.6, 0)]), put(c, M, P.clothesline, [(-11, -13.0, -1)]), put(c, M, P.trellis, [(-13, 12.5, 4)]), put(c, M, P.bench, [(-13.5, 11.6, 10), (-9.0, 4.2, 40), (-15.4, -1.6, 215)]), put(c, M, P.generator, [(25.5, -20.4, 5)])
     put(c, M, P.drum, [(26.2, -4.6, 0), (26.9, -4.3, 0), (26.6, -5.2, 0)]), put(c, M, P.tyres, [(27.2, -19.0, 0), (26.4, -18.6, 0)]), put(c, M, P.crate, [(-20, -12, 12), (-19, -11.4, 30), (24.4, 1.5, 5)]), put(c, M, P.firewood, [(-22.2, -3, 88), (-22.1, 0, 88)]), put(c, M, P.haystack, [(-19, 29, 0), (-13, 29.6, 40)], s=.6)
     put(c, M, P.sandbags, [(-19.5, -25.0, 0), (-16.2, -25.1, 3)], L=2.6, rows=8), put(c, M, P.jersey, [(-29.5, -23.4, 40), (-30.2, -30.2, 0)])
-    for x, yy, i in ((18, 13, 0), (24, 11.5, 1), (30, 13.5, 2), (20, 21, 1), (28, 23, 0), (33, 18, 1), (-17, 9, 1), (-3, 14, 2), (-20, 16, 0)):
-        s.tree(M, x, yy, "oak", i, .62 + .06 * i)
+    for i in range(12):
+        s.tree(M, 17.0 + 5.0 * (i % 4), 14.6 + 5.2 * (i // 4), "oak", i % 3, .54 + .05 * (i % 3))
+    for x, yy, i in ((-20.4, 9.4, 1), (-1.5, 15.6, 2), (-18.0, -16.6, 0), (5.5, 24.5, 1), (30.5, -27.6, 0)):
+        s.tree(M, x, yy, "oak", i, .70)
     for x, yy in ((4, -8.2), (7, -8.4), (15.5, -8.0), (17.5, -7.6), (22, 1), (23, 9)):
         s.bush(M, x, yy, 1, .8)
     masts(c, M, [(-34.6, -14, 90), (-34.4, 13, 90)])
@@ -383,7 +409,7 @@ def lane05(s, c):
     s.road(M, [(-36, -10.5), (-28, -10.6), (-18, -10.95), (0, -10.95), (18, -10.95), (28, -10.6), (33.0, -6), (34.0, 2), (33.4, 11), (28, 15.4), (16, 15.6), (-10, 15.4), (-24, 13), (-30, 10.8), (-36, 10.5)], 4.6)
     s.rect(M, 20.5, 11.4, 31.5, 14, "gravel"), s.rect(M, -3, -8.6, 16, -6, "conc"), s.rect(M, -18, -8.0, 31, -6, "conc"), s.rect(M, -25.6, -6, -18, 3.6, "conc")
     style = dict(ext=lambda k, g, r: "dvw_stone" if k == 0 else "dvw_panel" if k < 5 else "dvw_clad", trim="dvw_trim", frame="dvw_trim", door="flush", out_door=lambda o, k: "glazed" if o.a == "Lobby" else "steel",
-                 roof="dvw_roof", parapet=1.0, coping="dvw_trim", lit=.78, floors={"woodfloor": "wood_floor"}, ceiling="ceiling")
+                 roof="dvw_roof", parapet=1.0, coping="dvw_trim", lit=.78, floors={"woodfloor": "wood_floor", "gloss": "dvw_gloss"}, walls={"dark": "render_char"}, ceiling="ceiling")
     W = house(s, c, M, plan, style, TR(-18, -6, .15), .15)
     X = [0, 3.0] + [3.0 + 3.9 * i for i in range(1, 12)] + [48.9]
     mb = MB()
@@ -413,19 +439,21 @@ def lane05(s, c):
         mb.box(x - .04, 1.0, 16.2, x + .04, 1.08, 20.2, "dvw_trim"), mb.tube((x, 1.04, 20.1), (x, 3.0, 16.25), .03, "dvw_trim", 6)
     mb.box(15.4, 1.0, 17.6, 33.5, 1.08, 17.7, "dvw_trim"), mb.box(15.4, 1.0, 20.1, 33.5, 1.08, 20.2, "dvw_trim")
     add(mb.mesh("L05_facade"), "L05_facade", c, W)
-    letters(c, W, "HOTEL", 3.3, 24.45, .98, 18.9, m="line_light", depth=.10), letters(c, W, "HOTEL", .95, 24.45, -8.32, 5.32), letters(c, W, "05", 3.4, -.20, 3.7, 12.0, -90), letters(c, W, "05", 3.4, 49.10, 3.7, 12.0, 90)
+    letters(c, W, "HOTEL", 3.3, 24.45, .895, 18.9, m="line_light", depth=.10), letters(c, W, "HOTEL", .95, 24.45, -8.32, 5.32), letters(c, W, "05", 3.4, -.20, 3.7, 12.0, -90), letters(c, W, "05", 3.4, 49.10, 3.7, 12.0, 90)
     # lobby
     P.place(P.reception, c, W, 29.4, 7.4, 0, 0, w=5.4)
     lt = MB()
     for x in (19.3, 29.6):
         for y in (2.6, 6.4):
-            lt.box(x - .25, y - .25, 0, x + .25, y + .25, 3.8, "dvw_stone")
-    for e in (0, 1.1, 2.2):
-        D.edge_line(lt, [(20.4 + e, 1.0 + e * .8, 3.76), (28.5 - e, 1.0 + e * .8, 3.76), (28.5 - e, 8.2 - e * .8, 3.76), (20.4 + e, 8.2 - e * .8, 3.76), (20.4 + e, 1.0 + e * .8, 3.76)], .05)
-    lt.box(26.7, 9.70, 0, 32.0, 9.775, 3.6, "dvw_stone")
+            lt.box(x - .25, y - .25, 0, x + .25, y + .25, 3.66, "dvw_stone")
+    lt.box(16.6, .7, 3.66, 32.3, 8.9, 3.70, "cedar"), lt.box(16.5, .6, 3.70, 32.4, 9.0, 3.735, "dvw_trim")       # hung wood ceiling with four thin lines
+    for y in (1.6, 3.5, 5.4, 7.3):
+        D.strip(lt, (17.2, y, 3.655), (31.7, y, 3.655), .03)
+    for x0, x1, z0 in ((26.5, 27.72, 0), (28.88, 31.62, 0), (27.72, 28.88, 2.44)):                               # stone behind the desk, open at the office door
+        lt.box(x0, 9.70, z0, x1, 9.775, 3.6, "dvw_stone")
     add(lt.mesh("L05_lobby"), "L05_lobby", c, W)
-    for x, y, d in ((17.1, 6.6, 0), (17.3, 1.9, 180), (24.4, 3.6, 0)):
-        P.place(P.lounge, c, W, x, y, 0, d, m="canvas_green")
+    for x, y, d in ((17.1, 6.5, 0), (17.3, 1.65, 180), (31.8, 1.65, 180)):
+        P.place(P.rug, c, W, x, y, 0, 0, w=3.9, d=2.3, m="cloth_dark"), P.place(P.lounge, c, W, x, y, .024, d, m="canvas_tan")
     # outside
     put(c, W, P.roof_plant, [(8, 5.4, 0, 16.05), (12.5, 5.4, 0, 16.05), (37, 6.2, 90, 16.05), (41, 12, 0, 16.05), (9, 12.2, 90, 16.05)]), put(c, W, P.dish, [(34.6, 13.5, 20, 16.05)])
     for x in (-15, -9.6, -4.2, 17.6, 23, 28.4):
@@ -454,7 +482,7 @@ def lane06(s, c):
                  walls={"dark": "plaster_dark"}, floors={"woodfloor": "dvw_gloss"}, roller="dvw_trim", ceiling="dvw_ceil")
     W = house(s, c, M, plan, style, TR(-13, -11, .12), .12)
     mb, H = MB(), 6.4
-    RF.flat(mb, 9.0, -.15, 27.15, 22.15, H, 1.1, "NSE", "dvw_roof", "render_black", coping="dvw_trim", ceiling="dvw_ceil", thick=.02), RF.flat(mb, 27.15, 6.25, 31.75, 15.75, H, 1.1, "NSE", "dvw_roof", "render_black", coping="dvw_trim", ceiling="dvw_ceil", thick=.02)
+    RF.flat(mb, 9.153, -.15, 27.15, 22.15, H, 1.1, "NSE", "dvw_roof", "render_black", coping="dvw_trim", ceiling="dvw_ceil", thick=.02), RF.flat(mb, 27.15, 6.25, 31.75, 15.75, H, 1.1, "NSE", "dvw_roof", "render_black", coping="dvw_trim", ceiling="dvw_ceil", thick=.02)
     D.edge_line(mb, [(-.20, -.2, 7.46), (-.20, 22.2, 7.46)], .05), D.edge_line(mb, [(-.18, .2, 3.18), (-.18, 21.8, 3.18)], .03)
     # entrance: deep black frame with light, and a blade sign
     for y0, y1 in ((8.55, 8.85), (13.15, 13.45)):
@@ -474,20 +502,20 @@ def lane06(s, c):
     P.place(P.bar, c, W, 17.0, 2.2, 0, 180, L=10), put(c, W, P.stool, [(12.8 + .85 * i, 3.0, 0) for i in range(11)])
     put(c, W, P.booth, [(16.4, 20.7, 0), (18.9, 20.7, 0), (10.35, 15.7, 90)]), put(c, W, P.round_table, [(11.2, 7.0, 15), (25.0, 17.8, 80), (24.6, 5.6, 200)])
     lt = MB()
-    lt.box(26.2, 7.6, 0, 27.0, 14.4, .55, "dvw_black"), lt.box(27.1, 7.0, 0, 31.4, 15.0, .55, "wood_floor"), D.strip(lt, (26.18, 7.7, .50), (26.18, 14.3, .50), .035)
+    lt.box(26.2, 7.6, 0, 27.0, 14.4, .55, "dvw_black"), lt.box(27.1, 7.0, 0, 30.2, 15.0, .55, "wood_floor"), D.strip(lt, (26.18, 7.7, .50), (26.18, 14.3, .50), .035)
     lt.box(28.6, 9.4, .55, 29.5, 12.6, 1.6, "dvw_black"), D.strip(lt, (28.58, 9.5, 1.55), (28.58, 12.5, 1.55), .03)
     for i in range(3):
-        lt.box(26.2, 14.4 + i * .3, 0, 27.0, 14.7 + i * .3, .55 - (i + 1) * .1375, "dvw_black")
+        lt.box(26.2, 14.4 + i * .3, 0, 27.0, 14.7 + i * .3, .55 - (i + 1) * .1375, "dvw_black"), lt.box(30.2 + i * .3, 11.6, 0, 30.5 + i * .3, 13.0, .55 - (i + 1) * .1375, "dvw_black")
     for i in range(9):                                                   # light lines over the floor, running to the stage
         D.strip(lt, (12.4, 7.2 + i * 1.0, 5.55 + .22 * math.sin(i * .8)), (25.4, 7.2 + i * 1.0, 5.55 + .22 * math.sin(i * .8)), .045)
     for i in range(5):
-        D.strip(lt, (31.25, 8.0 + i * 1.5, .7), (31.25, 8.0 + i * 1.5, 5.2), .05)
+        D.strip(lt, (31.50, 8.0 + i * 1.5 + (.9 if i == 0 else 0), .7), (31.50, 8.0 + i * 1.5 + (.9 if i == 0 else 0), 5.2), .05)
     lt.box(12.6, .22, 2.5, 21.4, .28, 2.56, "line_light")
     add(lt.mesh("L06_stage_and_lights"), "L06_stage_and_lights", c, W)
     put(c, W, P.speaker, [(27.7, 7.6, -90, .55), (27.7, 14.4, -90, .55), (26.3, 16.0, -60), (26.3, 5.0, -120)]), put(c, W, P.truss, [(21.5, 7.4, 90, 5.75), (15.5, 11.5, 90, 5.75)])
     # outside
     P.place(P.stanchion, c, W, -1.3, 14.9, 0, 90, n=5), put(c, M, D.bollard, [(-19.2, -9 + 2.0 * i, 0) for i in range(10)]), put(c, M, P.bin_, [(5 + .8 * i, 12.0, 0) for i in range(4)]), put(c, M, P.dumpster, [(13.5, 12.6, 0)])
-    put(c, M, P.keg, [(24.2 + .45 * (i % 3), 11.4 + .45 * (i // 3), 0, .54 * (i % 2)) for i in range(6)]), put(c, W, P.roof_plant, [(13, 6, 0, 6.45), (20, 16, 90, 6.45), (4, 4, 0, 6.42), (4, 18, 90, 6.42)]), put(c, M, P.pallet, [(20.5, -12.6, 0), (22.0, -12.6, 0)], load=2), put(c, M, P.bench, [(-15.4, -8.6, 0), (-15.4, -5.6, 180)])
+    put(c, M, P.keg, [(24.2 + .45 * (i % 3), 11.4 + .45 * (i // 3), 0, .54 * (i % 2)) for i in range(6)]), put(c, W, P.roof_plant, [(13, 6, 0, 6.45), (20, 16, 90, 6.45), (4, 4, 0, 6.42), (4, 18, 90, 6.42)]), put(c, M, P.pallet, [(20.5, -12.6, 0), (22.0, -12.6, 0)], load=2), put(c, M, P.bench, [(-15.4, -6.9, 0), (-15.4, -4.4, 180)])
     for y in (-9.6, 8.6):
         P.place(P.planter, c, M, -14.6, y, 0, 90, L=2.4)
         for k in range(3):
@@ -531,7 +559,7 @@ def lane07(s, c):
     s.rect(M, -46.8, -33.8, 46.8, 33.8, "lawn", "keep")
     s.road(M, [(47, 17), (40, 15.4), (30, 15), (-20, 15)] + arc(-20, 8, 7, 90, 180)[1:] + arc(-20, -8, 7, 180, 270) + [(30, -15), (40, -15.4), (47, -17)], 5, curve=False)
     s.rect(M, -41, 17.5, -3, 19, "conc"), s.rect(M, -41, -19, -3, -17.5, "conc"), s.rect(M, -32, -10, -29.5, 10, "conc"), s.rect(M, 6, 17.4, 33, 24, "gravel")
-    s.line(M, [(-18, 0), (38, 0)], 2.0, "conc"), s.line(M, [(8, 12.6), (8, -12.6)], 2.0, "conc"), s.poly(M, [(p[0] * 7 + 18, p[1] * 6) for p in [(math.cos(i * .524), math.sin(i * .524)) for i in range(12)]], "dirt")
+    s.line(M, [(-18, 0), (38, 0)], 2.0, "conc"), s.line(M, [(8, 12.6), (8, -12.6)], 2.0, "conc"), s.poly(M, [(p[0] * 7 + 23, p[1] * 4.8 + 7.2) for p in [(math.cos(i * .524), math.sin(i * .524)) for i in range(12)]], "dirt")
     base = dict(trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", roof="dvw_roof", parapet=.85, coping="dvw_trim", lit=.5)
     for plan, T, mats, tag, seed in ((A, TR(-40, 19, .15), ("cpanel_dark", "cpanel"), "A", 1), (B2, TR(-4, -19, .15, 180), ("dvw_stone", "cpanel_dark"), "B", 2), (C3, spot(C3, -38, 0, .15, 90), ("cpanel_dark", "cpanel_light"), "C", 3)):
         W = house(s, c, M, plan, {**base, "ext": lambda k, g, r, m=mats: "dvw_clad" if r and r.name.startswith("Stair") and g.axis == "x" else m[0] if k == 0 else m[1]}, T, .15, seed)
@@ -544,20 +572,20 @@ def lane07(s, c):
             for x in (a - .02, b + .02):
                 mb.box(x - .07, -.30, 2.92, x + .07, -.15, top + .9, "dvw_trim"), D.strip(mb, (x, -.32, 3.0), (x, -.32, top + .85), .035)
         for z in [3.0 * q for q in range(1, len(plan.floors))]:
-            for a in ((-.175, -.175, x1 + .175, -.15), (-.175, y1 + .15, x1 + .175, y1 + .175), (-.175, -.15, -.15, y1 + .15), (x1 + .15, -.15, x1 + .175, y1 + .15)):
+            for a in ((-.171, -.171, x1 + .171, -.15), (-.171, y1 + .15, x1 + .171, y1 + .171), (-.171, -.15, -.15, y1 + .15), (x1 + .15, -.15, x1 + .171, y1 + .15)):
                 mb.box(a[0], a[1], z - .06, a[2], a[3], z + .06, "dvw_trim")
         add(mb.mesh(plan.name + "_trim"), plan.name + "_trim", c, W)
         z = top - 2.6
-        letters(c, W, f"07 {tag}", 2.1, -.2, y1 / 2 - (1.6 if tag == "C" else 2.4), z, -90), letters(c, W, f"07 {tag}", 2.1, x1 + .2, y1 / 2 - 2.4, z, 90)
+        letters(c, W, f"07 {tag}", 2.1, -.21, y1 / 2 - (1.6 if tag == "C" else 2.4), z, -90), letters(c, W, f"07 {tag}", 2.1, x1 + .21, y1 / 2 - 2.4, z, 90)
         for i in range(round(x1 / 18) * 2):
             P.place(P.dish, c, W, 4 + 9 * i, 9.2, top + .02, 20 * i), add(proto("vent", lambda mb: (mb.cbox(0, 0, 0, .7, .7, 1.0, "dvw_conc"), mb.cbox(0, 0, 1.0, .85, .85, .1, "dvw_trim"))), "roof_vent", c, W @ TR(6.2 + 9 * i, 8.0, top))
     put(c, M, P.lockups, [(19, 24.4, 0)], n=7), put(c, M, P.kiosk, [(38, 27.5, 0)])
     # yard between the blocks
-    put(c, M, P.climber, [(16, 1.8, 20)]), put(c, M, P.swing_set, [(21.4, -2, 80)]), put(c, M, P.bench, [(12.2, 4, 60), (24.4, 3.6, -60), (12, -4.4, 120), (-12, 1.9, 0), (-2, 1.9, 0), (31, 1.9, 0), (-36.6, 17.9, 0), (-18.6, 17.9, 0), (-8, -17.9, 180), (-26, -17.9, 180)])
-    put(c, M, P.clothesline, [(32, 8, 4), (32, -8, -4)]), put(c, M, P.dumpster, [(36, 20.2, 0), (38.6, 20.2, 0), (2.4, -21.4, 180)], m="dvw_trim"), put(c, M, P.bin_, [(-29.0, 11.0, 0), (-29.0, -11.0, 0)])
+    put(c, M, P.climber, [(20.4, 7.8, 20)]), put(c, M, P.swing_set, [(26.2, 6.8, 84)]), put(c, M, P.bench, [(14.6, 6.6, 90), (31.4, 6.4, -90), (12, -4.4, 120), (-12, 1.9, 0), (-2, 1.9, 0), (31, 1.9, 0), (-36.6, 17.9, 0), (-18.6, 17.9, 0), (-8, -17.9, 180), (-26, -17.9, 180)])
+    put(c, M, P.clothesline, [(33, -5.4, -4), (33, -8.4, -4)]), [put(c, M, P.garden_bed, [(15.4 + 4.9 * i, -6.6 - 2.6 * j, 0)], seed=i + 3 * j) for i in range(3) for j in range(2)], put(c, M, P.dumpster, [(36, 20.2, 0), (38.6, 20.2, 0), (2.4, -21.4, 180)], m="dvw_trim"), put(c, M, P.bin_, [(-29.0, 11.0, 0), (-29.0, -11.0, 0)])
     # ball court
     s.rect(M, 12, -32, 28, -19.6, "conc"), D.fence(c, [(12, -32), (28, -32), (28, -19.6), (12, -19.6), (12, -32)], M, 3.6, gaps=[(2, 6, 8.2)], name="L07_court"), put(c, M, P.hoop, [(13.2, -25.8, 90), (26.8, -25.8, -90)])
-    for x, y, i, k in ((-14, 6, 0, .9), (-4, -6, 1, 1), (2, 6.5, 2, .85), (28, 5.6, 1, .9), (36, 0, 0, .9), (27, -7, 2, .8), (-22, 25, 1, .8), (2, 26, 0, 1), (4, 31, 2, .8), (-44, 22, 1, .8), (-44.5, -24, 0, .8), (6, -27, 1, .95), (33, -24, 2, .9), (40, -29, 0, 1), (42.5, 8, 1, .8), (42, -7, 2, .7), (-45.4, 5, 0, .6)):
+    for x, y, i, k in ((-14, 6, 0, .9), (-4, -6, 1, 1), (2, 6.5, 2, .85), (12.6, 9.6, 1, .8), (36, 3.4, 0, .9), (27.6, -3.2, 2, .7), (-22, 25, 1, .8), (2, 26, 0, 1), (4, 31, 2, .8), (-44, 22, 1, .8), (-44.5, -24, 0, .8), (6, -27, 1, .95), (33, -24, 2, .9), (40, -29, 0, 1), (42.5, 8, 1, .8), (42, -7, 2, .7), (-45.4, 5, 0, .6)):
         s.tree(M, x, y, "oak", i, k)
     for i in range(14):
         s.bush(M, -39 + i * 2.7, 18.6, (3, 1, 3)[i % 3], .8), s.bush(M, -39 + i * 2.7, -18.6, (3, 1, 3)[i % 3], .8)
@@ -632,7 +660,7 @@ def lane08(s, c):
     mb.face([(x0 - .25, -3.0, 2.72), (x1 + .25, -3.0, 2.72), (x1 + .25, -3.0, 2.87), (x0 - .25, -3.0, 2.87)], "mud_dark", (0, -1, 0))
     for x, d in ((x0 - .25, -1), (x1 + .25, 1)):
         mb.face([(x, -3.0, 2.72), (x, -.2, 2.94), (x, -.2, 3.10), (x, -3.0, 2.87)], "mud_dark", (d, 0, 0))
-    mb.box(x0 - .2, -2.9, -.3, x1 + .2, -.25, .04, "mud_dark", skip="z")
+    mb.box(x0 - .21, -2.9, -.3, x1 + .21, -.25, .04, "mud_dark", skip="z")
     add(mb.mesh("L08_shop_walk"), "L08_shop_walk", c, W["bazaar"])
     # ruined compound, field walls, garden walls
     mb = MB()
@@ -645,7 +673,7 @@ def lane08(s, c):
     put(c, M, P.rubble, [(-41.0, 23.2, 0), (-43.4, 26.0, 60), (-38.6, 26.4, 20)], m="mud_dark")
     # the square
     put(c, M, P.well, [(-2.6, -4.3, 0)]), put(c, M, P.stall, [(10.6, 3.6, 188)], m="canvas_tan"), put(c, M, P.stall, [(-13.4, 1.6, 184)], m="canvas_green"), put(c, M, P.bench, [(2.6, -4.6, 182), (13.6, -3.4, 184)]), put(c, M, P.handcart, [(-12.6, -3.6, 172), (22.4, 3.5, 12)])
-    put(c, W["bazaar"], P.sacks, [(5.05, -1.0, 0), (12.9, -1.4, 80)]), put(c, W["bazaar"], P.crate, [(.5, -.9, 8), (.6, -.95, -10, .9), (8.6, -1.1, 4)], s=.62), put(c, W["bazaar"], P.shelf, [(1.75, 3.75, 180), (5.05, 3.75, 180), (8.5, 3.75, 180), (11.95, 3.75, 180)], w=2.4)
+    put(c, W["bazaar"], P.sacks, [(5.05, -1.0, 0), (12.9, -1.4, 80)]), put(c, W["bazaar"], P.crate, [(.5, -.9, 8), (.6, -.95, -10, .9), (8.6, -1.1, 4)], s=.62)
     a, b = W["compound_3"] @ Vector((18.6, .2, 3.6)), W["compound_1"] @ Vector((25.8, 21.8, 3.5))
     inv = M.inverted()
     P.string_lights(c, M, [(tuple(inv @ a), tuple(inv @ b)), (tuple(inv @ b), tuple(inv @ (W["bazaar"] @ Vector((3.4, -2.5, 3.0))))), (tuple(inv @ (W["compound_1"] @ Vector((13, 21.8, 3.5)))), tuple(inv @ (W["bazaar"] @ Vector((6.8, -2.5, 3.0))))), (tuple(inv @ (W["compound_1"] @ Vector((1.0, 21.8, 3.5)))), tuple(inv @ (W["bazaar"] @ Vector((13.4, -2.5, 3.0)))))], "L08_string_lights", .35)
@@ -673,16 +701,16 @@ def way_down(mb, x0, xf, x1, ya, yb, zl, curb=1.0, t=.55):
     """Open ramp going down from x1 to x0: floor, side walls with a guard-height curb and light lines."""
     k = -zl / (x1 - xf)
     fl = lambda x: zl if x <= xf else zl + (x - xf) * k
-    mb.face([(x0 - .2, ya, zl), (xf, ya, zl), (xf, yb, zl), (x0 - .2, yb, zl)], "dvw_conc", (0, 0, 1)), mb.face([(xf, ya, zl), (x1, ya, 0), (x1, yb, 0), (xf, yb, zl)], "dvw_conc", (0, 0, 1))
+    mb.face([(x0, ya, zl), (xf, ya, zl), (xf, yb, zl), (x0, yb, zl)], "dvw_conc", (0, 0, 1)), mb.face([(xf, ya, zl), (x1, ya, 0), (x1, yb, 0), (xf, yb, zl)], "dvw_conc", (0, 0, 1))
     mb.box(x1, ya - t, -.3, x1 + .9, yb + t, .015, "dvw_conc")
     n = int((x1 - xf) / .42)
     for i in range(1, n):                                                # anti-slip ribs
         x = xf + (x1 - xf) * i / n
         mb.box(x - .02, ya + .55, fl(x) - .02, x + .02, yb - .55, fl(x) + .012, "dvw_trim")
     for y, o in ((ya, -1), (yb, 1)):
-        mb.face([(x0, y, zl), (xf, y, zl), (x1, y, 0), (x1, y, curb), (x0, y, curb)], "dvw_board", (0, -o, 0))
+        mb.face([(x0, y, zl), (xf, y, zl), (x1, y, 0), (x1, y, curb), (x0, y, curb)], "dvw_stone", (0, -o, 0))
         q = y + o * t
-        mb.face([(x0, q, -.4), (x1, q, -.4), (x1, q, curb), (x0, q, curb)], "dvw_board", (0, o, 0)), mb.face([(x1, y, -.3), (x1, q, -.3), (x1, q, curb), (x1, y, curb)], "dvw_board", (1, 0, 0))
+        mb.face([(x0, q, -.4), (x1, q, -.4), (x1, q, curb), (x0, q, curb)], "dvw_stone", (0, o, 0)), mb.face([(x1, y, -.3), (x1, q, -.3), (x1, q, curb), (x1, y, curb)], "dvw_stone", (1, 0, 0))
         mb.box(x0, min(y, q) - .04, curb, x1 + .04, max(y, q) + .04, curb + .07, "dvw_trim")
         for h, w in ((.34, .045), (1.75, .03)):                          # two light lines follow the slope down
             for a, b in ((x0 + .1, xf), (xf, x1 - .1 if h < 1 else x1 - (h - curb + .25) / k)):
@@ -714,8 +742,8 @@ def lane09(s, c):
                 if m == nn:
                     cuts = [q for p0, p1 in cuts for q in ((p0, min(p1, u - w / 2 - .08)), (max(p0, u + w / 2 + .08), p1)) if q[1] - q[0] > .05]
             for p0, p1 in cuts:
-                box = (p0, f, -Z - .2, p1, f + nn[1] * .02, .62) if nn[1] else (f, p0, -Z - .2, f + nn[0] * .02, p1, .62)
-                mb.box(*box, "render_band")
+                box = (p0, f, -Z - .2, p1, f + nn[1] * .026, .62) if nn[1] else (f, p0, -Z - .2, f + nn[0] * .026, p1, .62)
+                mb.box(*box, "render_band", skip="z" + {(0, -1): "Y", (0, 1): "y", (-1, 0): "X", (1, 0): "x"}[nn])
         if n != "house_6" and n != "house_4" and n != "house_8":         # those have open yards or porches on the edge
             add(mb.mesh(f"L09_{n}_plinth"), f"L09_{n}_plinth", c, W[n])
     hang_ac(v["house_2"], c, W["house_2"], .5), hang_ac(v["house_7"], c, W["house_7"], .4, 3), hang_ac(v["house_5"], c, W["house_5"], .4, 4)
@@ -729,12 +757,12 @@ def lane09(s, c):
     for a in ((-36.1, -.95, -35.52, 2.95), (31.52, -.95, 32.1, 2.95), (-1.95, 29.52, 1.95, 30.1)):
         mb.box(a[0], a[1], -.3, a[2], a[3], .05, "dvw_conc")
     way_down(mb, 6.15, 8.6, 30, -27.4, -23.0, -3.48)
-    mb.box(5.6, -27.95, -.88, 6.15, -22.45, 1.0, "dvw_board"), mb.box(5.55, -28.0, 1.0, 6.2, -22.4, 1.07, "dvw_trim")
+    mb.box(5.6, -27.95, -.88, 6.15, -22.45, 1.0, "dvw_stone"), mb.box(5.55, -28.0, 1.0, 6.2, -22.4, 1.07, "dvw_trim")
     D.edge_line(mb, [(6.18, -27.05, -3.4), (6.18, -27.05, -1.12), (6.18, -23.35, -1.12), (6.18, -23.35, -3.4)], .04)
     for x in (6.0, 14.6):                                                # black steel roof over the way down
         for y in (-27.68, -22.72):
             mb.box(x - .14, y - .14, 1.0, x + .14, y + .14, 3.3, "dvw_black")
-    mb.box(4.9, -28.5, 3.3, 15.7, -21.9, 3.72, "dvw_black"), mb.face([(5.0, -28.4, 3.295), (15.6, -28.4, 3.295), (15.6, -22.0, 3.295), (5.0, -22.0, 3.295)], "dvw_ceil", (0, 0, -1))
+    mb.box(4.9, -28.5, 3.3, 15.7, -21.9, 3.72, "dvw_black"), mb.face([(5.0, -28.4, 3.295), (15.6, -28.4, 3.295), (15.6, -22.0, 3.295), (5.0, -22.0, 3.295)], "cedar", (0, 0, -1))
     for i in range(5):
         D.strip(mb, (6.6 + 2.0 * i, -27.9, 3.28), (6.6 + 2.0 * i, -22.5, 3.28), .035)
     D.edge_line(mb, [(15.72, -28.5, 3.32), (15.72, -21.9, 3.32)], .045), D.edge_line(mb, [(4.9, -21.88, 3.32), (15.7, -21.88, 3.32)], .03)
@@ -814,7 +842,7 @@ def lane10(s, c):
                  walls={"brick_paint": "brick_paint"}, lit=.7, ceiling="ceiling")
     W = house(s, c, M, plan, style, T, Z, stoop=False)
     mb, gl = MB(), MB()
-    RF.sawtooth(mb, gl, 8.0, -.15, 44.0, 27.15, 5.6, 6.0, "dvw_roof", "brick_char")
+    RF.sawtooth(mb, gl, 8.0, -.15, 43.84, 27.15, 5.6, 6.0, "dvw_roof", "brick_char")
     R_ = W @ TR(52, 27, 0, 180)                                          # glass looks at the entry
     add(mb.mesh("L10_north_light_roof"), "L10_north_light_roof", c, R_), add(gl.mesh("L10_roof_glass"), "L10_roof_glass", c, R_)
     mb = MB()
@@ -835,7 +863,7 @@ def lane10(s, c):
     D.edge_line(mb, [(8, -.32, 5.60), (44, -.32, 5.60)], .04), D.edge_line(mb, [(8, 27.32, 5.60), (44, 27.32, 5.60)], .04)
     mb.box(11.6, -2.4, 4.15, 16.4, -.15, 4.35, "dvw_trim"), D.strip(mb, (12, -1.3, 4.13), (16, -1.3, 4.13), .04)
     add(mb.mesh("L10_front_and_trim"), "L10_front_and_trim", c, W)
-    letters(c, W, "IRON WORKS", 1.05, -.17, 20.0, 5.0, -90), letters(c, W, "10", 2.3, -.17, 3.6, 4.75, -90), letters(c, W, "10", 2.6, 48.2, 27.4, 0)
+    letters(c, W, "10  IRON WORKS", .72, -.17, 13.5, 7.03, -90)
     # shop floor: steel columns, light lines, crane beam
     lt = MB()
     for x in (14, 20):
@@ -875,7 +903,7 @@ def lane10(s, c):
     D.edge_line(mb, [(-38.12, -8.5, 1.94), (-38.12, 10.4, 1.94)], .035)
     add(mb.mesh("L10_front_wall"), "L10_front_wall", c, M), letters(c, M, "IRON WORKS", .85, -38.07, 1.5, 1.05, -90)
     D.fence(c, [(-37.6, -28), (38, -28), (38, 28), (-37.6, 28)], M, name="L10_fence")
-    put(c, M, P.pipes, [(-14, 25.6, 0), (-6.6, 25.6, 0), (-14, 24.0, 0)]), put(c, M, P.reel, [(1.0, 25.4, 20), (2.8, 25.8, -10), (4.6, 25.2, 60)]), put(c, M, P.container, [(12, 26.2, 0), (18.4, 26.2, 0), (15.2, 26.2, 0, 2.6)], m="clad_rust"), put(c, M, P.container, [(24.8, 26.2, 0)], m="dvw_clad")
+    put(c, M, P.pipes, [(-14, 25.8, 0), (-6.6, 25.8, 0), (-14, 23.6, 0)]), put(c, M, P.reel, [(1.0, 25.4, 20), (2.8, 25.8, -10), (4.6, 25.2, 60)]), put(c, M, P.container, [(12, 26.2, 0), (18.4, 26.2, 0), (15.2, 26.2, 0, 2.6)], m="clad_rust"), put(c, M, P.container, [(24.8, 26.2, 0)], m="dvw_clad")
     put(c, M, P.tyres, [(-20, 25.8, 0), (-21, 25.4, 0)]), put(c, M, P.drum, [(-23.4, 25.6, 0), (-24.1, 25.4, 0), (-23.7, 26.1, 0), (24.6, -5.8, 0), (24.6, -6.5, 0)], m="rusty"), put(c, M, P.pallet, [(-16, -25.6, 0), (-14.4, -25.6, 0), (-12.8, -25.7, 0)], load=2), put(c, M, P.crate, [(-9.6, -25.8, 6), (-8.5, -25.7, -8), (-9.0, -25.8, 20, .9), (15.4, -16.2, 0), (16.5, -16.0, 12)])
     put(c, M, P.ibc, [(3, -25.9, 0), (4.3, -25.9, 0), (5.6, -25.9, 0), (3.6, -25.9, 0, 1.17)]), put(c, M, P.dumpster, [(12, -25.9, 180), (14.6, -25.9, 180)], m="dvw_trim"), put(c, M, P.pipes, [(24, -25.8, 0)], n=7), put(c, M, P.jersey, [(-26, -24.6, 12), (-22.6, -24.4, 4)]), put(c, M, D.bollard, [(-30.6, -12.6 + 2.1 * i, 0) for i in range(12) if not 4.2 < i < 7.4])
     put(c, W, P.roof_plant, [(4.4, 21.6, 0, 6.44), (4.2, 5.4, 90, 6.44)]), put(c, W, P.dish, [(5.8, 12, 0, 6.44)]), put(c, M, P.bench, [(-24.4, 6.8, 90), (-24.4, -9.6, 90)])
@@ -1040,7 +1068,7 @@ def lane11(s, c):
     U = 2.7
     style = dict(ext=lambda k, g, r: "ship_grey" if k >= 2 else "hull_red", trim="dvw_trim", frame="dvw_trim", door="steel", out_door="steel", roof="deck_green", parapet=0, curtains=False, stair_mat="steel_floor", floors={"tile": "tile_floor"}, ceiling="steel_wall", lit=.75, lamp="line_light")
     W = M @ T
-    BP.build(plan, style, c, W, 11), door_lights(plan, c, W), furnish(plan, c, W), s.prints.append((plan.name, W.copy(), plan))
+    BP.build(plan, style, c, W, 11), door_lights(plan, c, W, 2.45), furnish(plan, c, W), s.prints.append((plan.name, W.copy(), plan))
     WAY_IN, WAY_OUT = 22.0, -20.0                                         # plan x of the two gangways
     sh = MB()
     hull(sh, [(1, WAY_IN - .75, WAY_IN + .75), (-1, WAY_OUT - .75, WAY_OUT + .75)])
@@ -1098,9 +1126,15 @@ def lane11(s, c):
             mb.box(x + k * 1.1 - .03, -5.25, z + .55, x + k * 1.1 + .03, 5.25, z + .60, "dvw_trim")
     for x in (-12.35, 4.4):                                              # rail round the open part
         BP.rail(mb, [(x, -5.0, DECK + 1.16 if x < 0 else DECK + 1.16), (x, 5.0, DECK + 1.16)], .5, "dvw_trim", 1)
-    # hold lighting
-    for y in (-4.86, 4.86):
-        D.strip(mb, (-25.4, y, DECK - .7), (4.4, y, DECK - .7), .05), D.strip(mb, (5.6, y, DECK - .7), (33.6, y, DECK - .7), .05)
+    # side frames of the holds, with the light line running over them
+    for x0, x1 in ((-24.9, 4.0), (6.0, 33.2)):
+        n = round((x1 - x0) / 1.5)
+        for i in range(n + 1):
+            x = x0 + (x1 - x0) * i / n
+            for q in (-1, 1):
+                mb.box(x - .012, q * 4.72, DECK - 5.4, x + .012, q * 4.95, DECK - .12, "ship_grey"), mb.box(x - .07, q * 4.70, DECK - 5.4, x + .07, q * 4.72, DECK - .12, "ship_grey")
+        for q in (-1, 1):
+            mb.box(x0, q * 4.74, DECK - 3.1, x1, q * 4.95, DECK - 3.08, "ship_grey"), D.strip(mb, (x0, q * 4.67, DECK - .7), (x1, q * 4.67, DECK - .7), .05)
     # superstructure: decks, outside stairs, rails, wings
     for k in (1, 2):
         z = DECK + U * k

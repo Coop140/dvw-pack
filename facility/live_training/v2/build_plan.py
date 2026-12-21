@@ -2,10 +2,10 @@
 import math
 from collections import Counter
 from mathutils import Matrix, Vector
-from kit import MB, TR, add, proto, rng
+from kit import MB, TR, add, clean, proto, rng
 from plan import SLAB, stair_numbers
 
-WALL = {"plaster": "plaster", "dark": "plaster_dark", "corrugated": "clad_white", "brick_paint": "brick_paint", "tilewall": "tile_wall", "steelwall": "steel_wall"}
+WALL = {"plaster": "plaster", "dark": "plaster_dark", "corrugated": "clad_white", "brick_paint": "brick_paint", "tilewall": "tile_wall", "steelwall": "steel_wall", "holdwall": "ship_grey"}
 FLOOR = {"concrete": "concrete", "tile": "tile_floor", "woodfloor": "wood_floor", "carpet": "carpet", "steelfloor": "steel_floor"}
 BASE = .35                           # walls run this far into the ground
 
@@ -29,8 +29,8 @@ def flight(mb, Q, l0, n, rise, going, s0, s1, z, m, side="concrete"):
     """One solid flight. Q(l, s, z) maps along/across/up to 3D."""
     prof = []
     for i in range(n):
-        l, z0, z1 = l0 + i * going, z + i * rise, z + (i + 1) * rise
         last = i == n - 1
+        l, z0, z1 = l0 + i * going - .004 * last, z + i * rise, z + (i + 1) * rise      # the top riser stands proud of the slab edge
         mb.face([Q(l, s0, z0), Q(l, s1, z0), Q(l, s1, z1), Q(l, s0, z1)], m, Vector(Q(0, 0, 0)) - Vector(Q(1, 0, 0)))
         prof += [(l, z0), (l, z1)]
         if not last:
@@ -246,7 +246,7 @@ def build(plan, style, c, M=None, seed=0):
     rg = rng(plan.name, seed)
     nf = len(plan.floors)
     pitched = plan.roof.get("type", "flat") != "flat"
-    tag = style.get("tag", plan.name)
+    tag, shells = style.get("tag", plan.name), []
     for k, f in enumerate(plan.floors):
         mb, gl = MB(), MB()
         over = plan.floors[k + 1].rooms.values() if k + 1 < nf else []
@@ -284,7 +284,8 @@ def build(plan, style, c, M=None, seed=0):
                             if y1 - y0 > 1e-4:
                                 mb.face([P(a, v, z0 + y0), P(b, v, z0 + y0), P(b, v, z0 + y1), P(a, v, z0 + y1)], mm, nrm[s])
                 if (yard or R[0] and R[0].h or R[1] and R[1].h) and (not o or o[3] < H - 1e-4):
-                    mb.face([P(a, -t, z1), P(b, -t, z1), P(b, t, z1), P(a, t, z1)], ms[0], (0, 0, 1))
+                    zt = z1 - .006 * under                                                # tunnel walls end just below the house floor
+                    mb.face([P(a, -t, zt), P(b, -t, zt), P(b, t, zt), P(a, t, zt)], ms[0], (0, 0, 1))
             for e, u, n in ((2, lo, nU), (3, hi, U)):
                 if g.off[e]:
                     mb.face([P(u, -t, z0 - (BASE if ground else 0)), P(u, t, z0 - (BASE if ground else 0)), P(u, t, z1), P(u, -t, z1)], exm if any(out) else ms[0], n)
@@ -364,24 +365,36 @@ def build(plan, style, c, M=None, seed=0):
                                 mb.face([(a, d, zr), (b, d, zr), (b, e, zr), (a, e, zr)], style.get("roof", "roof_felt"), (0, 0, 1))
         ph = style.get("parapet", .9)
         if not under and ph and not (pitched and k == nf - 1):
-            crown = []                                 # walls that carry a parapet
+            crown = []                                 # stretches of wall that carry a parapet: (wall, from, to, room)
             for g in f.segs:
                 R = [f.rooms.get(n) if n else None for n in (g.lo, g.hi)]
                 if g.kind != "exterior" or (R[0] or R[1]).h:
                     continue
-                mid, e = (g.u0 + g.u1) / 2, .05
-                s = -1 if R[0] and R[0].kind != "open" else 1
-                p = (mid, g.c + s * e) if g.axis == "x" else (g.c + s * e, mid)
-                if not covered(*p) and not any(q.has(*p) for q in over):
-                    crown.append((g, R[0] or R[1]))
-            meets = Counter(pt for g, _ in crown for pt in (g.p, g.q))
-            for g, inner in crown:
-                z = f.z + f.h
-                a, b, t = g.u0 - g.off[0], g.u1 + g.off[1], g.t / 2
+                s = .05 * (-1 if R[0] and R[0].kind != "open" else 1)
+                us = sorted({g.u0, g.u1} | {v for q in over for v in ((q.x0, q.x1) if g.axis == "x" else (q.y0, q.y1)) if g.u0 < v < g.u1})
+                run = []
+                for a, b in zip(us, us[1:]):           # storeys above decide, stretch by stretch
+                    p = ((a + b) / 2, g.c + s) if g.axis == "x" else (g.c + s, (a + b) / 2)
+                    if any(q.has(*p) for q in over):
+                        continue
+                    if run and run[-1][1] == a:
+                        run[-1][1] = b
+                    else:
+                        run.append([a, b])
+                crown += [(g, a, b, R[0] or R[1]) for a, b in run]
+            at = lambda g, u: (round(u, 3), round(g.c, 3)) if g.axis == "x" else (round(g.c, 3), round(u, 3))
+            meets = Counter(at(g, u) for g, a, b, _ in crown for u in (a, b))
+            under_wall = lambda p: any(q.kind != "open" and q.x0 - .01 < p[0] < q.x1 + .01 and q.y0 - .01 < p[1] < q.y1 + .01 for q in over)
+            for g, a, b, inner in crown:
+                z, t = f.z + f.h, g.t / 2
                 hh = ph if k >= nf - 2 or nf == 1 else min(ph, 1.0)
                 m = pick(ext, k, g, inner)
+                stop = [under_wall(at(g, a)), under_wall(at(g, b))]                     # runs into the wall of the next storey
+                ends = [not stop[0] and (meets[at(g, a)] == 1 or a == g.u0 and g.off[2]), not stop[1] and (meets[at(g, b)] == 1 or b == g.u1 and g.off[3])]
+                a, b = a + t + .002 if stop[0] else a - g.off[0] if a == g.u0 else a, b - t - .002 if stop[1] else b + g.off[1] if b == g.u1 else b
+                if b - a < .05:
+                    continue
                 bx = (a, g.c - t, z, b, g.c + t, z + hh) if g.axis == "x" else (g.c - t, a, z, g.c + t, b, z + hh)
-                ends = [g.off[2] or meets[g.p] == 1, g.off[3] or meets[g.q] == 1]       # closed where the parapet stops
                 skip = "".join("" if e else ch for e, ch in zip(ends, "xX" if g.axis == "x" else "yY"))
                 cp = style.get("coping", "concrete_new")
                 mb.box(*bx, m, skip="z" + skip + ("Z" if cp else ""))
@@ -390,9 +403,12 @@ def build(plan, style, c, M=None, seed=0):
                     bx = (a, g.c - t - w, z + hh, b, g.c + t + w, z + hh + .06) if g.axis == "x" else (g.c - t - w, a, z + hh, g.c + t + w, b, z + hh + .06)
                     mb.box(*bx, cp, skip=skip)
         lv = f"{tag}_{'B' if under else 'F'}{k}"
-        add(mb.mesh(lv + "_shell"), lv + "_shell", c, M)
+        shells.append((lv, mb))
         if gl.f:
             add(gl.mesh(lv + "_glass"), lv + "_glass", c, M)
+    clean(*(mb for _, mb in shells))
+    for lv, mb in shells:
+        add(mb.mesh(lv + "_shell"), lv + "_shell", c, M)
 
 
 def door(plan, f, g, o, B, mb, gl, style, c, M, P, U, z0, sg, outside, tag, rg, k):

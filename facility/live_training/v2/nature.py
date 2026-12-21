@@ -182,6 +182,15 @@ def fountain(name, h, n, seed, spread=.62):
     return _mesh(name, np.array(V), np.array(F), ["grass_blade", "grass_dry", "grass_plume"], np.array(mi))
 
 
+def stone(name, seed, m):
+    """Loose gravel stone, about 2 units across."""
+    g = np.random.default_rng(seed)
+    p = (1 + 5 ** .5) / 2
+    v = np.array([(-1, p, 0), (1, p, 0), (-1, -p, 0), (1, -p, 0), (0, -1, p), (0, 1, p), (0, -1, -p), (0, 1, -p), (p, 0, -1), (p, 0, 1), (-p, 0, -1), (-p, 0, 1)]) / 1.9
+    f = np.array([(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)])
+    return _mesh(name, v * g.uniform(.72, 1.22, (12, 1)) * (g.uniform(.9, 1.25), g.uniform(.75, 1.0), g.uniform(.5, .75)), f, [m], np.zeros(20))
+
+
 def library():
     """Hidden collections with every plant shape; scatter() picks from them."""
     if bpy.data.collections.get("lib_pine"):
@@ -198,6 +207,7 @@ def library():
     group("lib_bush", [bush(f"bush_{i}", r, 60 + i, l) for i, (r, l) in enumerate(((.75, "leaf_oak"), (.55, "leaf_light"), (1.0, "leaf_oak"), (.45, "leaf_light")))])
     group("lib_grass", [tuft(f"tuft_{i}", h, r, n, 70 + i, m) for i, (h, r, n, m) in enumerate(((.20, .22, 60, "grass_blade"), (.28, .20, 50, "grass_blade"), (.16, .25, 70, "grass_dry"), (.34, .16, 40, "grass_dry"), (.24, .24, 64, "grass_blade")))])
     group("lib_tall", [fountain(f"orn_{i}", h, n, 90 + i, sp) for i, (h, n, sp) in enumerate(((1.05, 300, .60), (.80, 260, .75), (1.25, 320, .50)))])
+    group("lib_stone", [stone(f"stone_{i}", 120 + i, m) for i, m in enumerate(("stone_dark", "stone_mid", "stone_mid", "stone_dark", "stone_pale"))])
     group("lib_weed", [tuft(f"weed_{i}", h, r, n, 80 + i, m) for i, (h, r, n, m) in enumerate(((.65, .22, 60, "grass_dry"), (.50, .25, 60, "grass_blade"), (.80, .18, 44, "grass_dry")))])
 
 

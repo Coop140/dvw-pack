@@ -50,7 +50,7 @@ def look_for(h, i, r, trades):
                 lamp="line" if zone == "centre" else "none" if r.random() < .12 else "lantern", bands=ext not in ("mud_wall", "mud_light", "mud_dark") and h.kind != "work", awning=r.choice(CLOTH) if r.random() < (.55 if zone != "edge" else .3) else None, shopfront=r.choice(("dvw_black", "dvw_black", "timber_black", "render_band")), parapet=r.choice((.55, .7, .9, 1.0)))
     trim = r.choice(("dvw_trim", "dvw_trim", "trim_brown", "planks_dark"))
     door = r.choice(("panel_dark", "plank", "sheet_blue", "sheet_green", "steel") if poor else ("panel_dark", "panel_dark", "steel", "plank"))
-    style = dict(ext=ext, trim=trim, frame=trim, door="panel_dark", out_door=lambda d, k: "glazed" if d.a in ("Restaurant",) or d.a.startswith("Shop") and d.leaf == "leaf" else door, parapet=look["parapet"], coping=None if ext.startswith("mud") else r.choice(("render_band", "dvw_conc")), roof="mud_roof" if ext.startswith("mud") else "roof_felt", rough=ext.startswith("mud"),
+    style = dict(ext=ext, trim=trim, frame=trim, door="panel_dark", out_door=lambda d, k: "glazed" if d.a in ("Restaurant",) or d.a.startswith("Shop") and d.leaf == "leaf" else door, parapet=look["parapet"], coping=None if ext.startswith("mud") else r.choice(("render_band", "dvw_conc")), roof="mud_roof" if ext.startswith("mud") else r.choice(("dvw_roof", "dvw_roof", "roof_grey")), rough=ext.startswith("mud"),
                  lit=.62, roller=r.choice(("dvw_trim", "steel_grey", "galv", "paint_blue", "rusty")), gate=lambda o, k, m=r.choice(("paint_blue", "paint_green", "rusty", "dvw_trim")): m, gate_ang=r.choice((0, 25, 70, 88)), stair_mat="dvw_conc", cover="zinc")
     if h.kind == "shop" and zone == "centre" and r.random() < .5:                # stone ground floor under a plain upper wall
         style["ext"] = lambda k, g, q, a=ext: "dvw_stone" if k == 0 else a
@@ -66,7 +66,7 @@ def dome(mb, x, y, z, R, m="dvw_seam", n=28):
     for i in range(10):
         a = 2 * math.pi * i / 10
         mb.M = Matrix.Translation((x + R * 1.012 * math.cos(a), y + R * 1.012 * math.sin(a), z)) @ Matrix.Rotation(a + math.pi / 2, 4, "Z")
-        mb.box(-.26, -.05, .35, .26, .04, 1.05, "dvw_trim"), mb.box(-.20, -.055, .41, .20, -.05, .99, "glass_milk")
+        mb.box(-.26, -.05, .35, .26, .04, 1.05, "dvw_trim"), mb.box(-.20, -.055, .41, .20, -.05, .99, "line_light")
         mb.M = None
     ring = lambda t: (R * math.cos(t) * (1 + .05 * math.sin(2 * t)), z + 1.48 + R * 1.04 * math.sin(t))
     for j in range(9):
@@ -98,7 +98,7 @@ def pump(mb):
     """Fuel pump on its island."""
     mb.box(-.9, -.45, -.1, .9, .45, .15, "dvw_conc"), mb.box(-.42, -.26, .15, .42, .26, 1.75, "dvw_black"), mb.box(-.44, -.28, 1.75, .44, .28, 1.95, "dvw_trim")
     for s in (-1, 1):
-        mb.box(-.30, s * .26, 1.15, .30, s * .27, 1.55, "sign_black"), mb.box(-.26, s * .27, 1.30, .26, s * .275, 1.50, "glass_milk"), mb.box(-.34, s * .26, .7, -.24, s * .34, 1.0, "rubber"), mb.box(.24, s * .26, .7, .34, s * .34, 1.0, "rubber")
+        mb.box(-.30, s * .26, 1.15, .30, s * .27, 1.55, "sign_black"), mb.box(-.26, s * .27, 1.30, .26, s * .275, 1.50, "dvw_letter"), mb.box(-.34, s * .26, .7, -.24, s * .34, 1.0, "rubber"), mb.box(.24, s * .26, .7, .34, s * .34, 1.0, "rubber")
         for x in (-.29, .29):
             mb.tube((x, s * .33, .72), (x, s * .40, .45), .018, "rubber", 5), mb.tube((x, s * .40, .45), (x * 1.3, s * .29, .3), .018, "rubber", 5)
 
@@ -135,12 +135,15 @@ def lane01(s, c):
     pave = unary_union([t.walks[n] for n in ("main", "ring", "south")] + [TP.PLAZA] + [fronts[i].buffer(.02) for i, h in enumerate(t.houses) if h.street in PAVED]).difference(t.carriage).difference(built)
     pave = pave.buffer(-.15).buffer(.15, join_style="mitre").difference(built.buffer(.01))
     pave = unary_union([q for q in getattr(pave, "geoms", [pave]) if q.area > 1.2])
-    gates = unary_union([box(-64.6, -74, -53.4, -70), box(53.4, -74, 64.6, -70)])
-    pave = pave.difference(gates)
+    pave = pave.intersection(box(-116, -68.6, 116, 70)).difference(unary_union([box(-64.6, -74, -53.4, -68.6), box(53.4, -74, 64.6, -68.6)]))      # the ways in and out stay open
     mb = MB()
     kerb = pave.difference(pave.buffer(-.16, join_style="mitre"))
-    mb.slab(pave.buffer(-.16, join_style="mitre"), WALK - .02, WALK - .008, "dvw_paving"), mb.slab(kerb, -.25, WALK, "dvw_conc")
+    mb.slab(pave.buffer(-.16, join_style="mitre"), WALK - .02, WALK - .008, "town_paving"), mb.slab(kerb, -.25, WALK, "dvw_conc")
+    for i in range(-24, 20, 3):                        # joints between the big slabs of the plaza
+        mb.flat(box(i - .012, -8, i + .012, 20).intersection(TP.PLAZA.buffer(-.2)), WALK - .005, "render_black"), mb.flat(box(-24, i + 1 - .012, 20, i + 1 + .012).intersection(TP.PLAZA.buffer(-.2)), WALK - .0045, "render_black")
     add(mb.mesh("L01_pavement"), "L01_pavement", c, M)
+    for g in getattr(pave, "geoms", [pave]):           # nothing grows through the pavement
+        s.poly(M, list(g.exterior.coords), "solid")
 
     # ---- houses ----------------------------------------------------------------------------
     trades = {"shop": r.sample(F.GOODS, len(F.GOODS)), "cafe": r.sample(F.TABLES, len(F.TABLES)), "work": r.sample(F.CRAFT, len(F.CRAFT))}
@@ -181,9 +184,9 @@ def hang(h, look, style, c, A, i):
 
 def doorsteps(h, c, A, m):
     from lanes import face, outside, steps
-    for d, p, n in outside(h.plan):
+    for i, (d, p, n) in enumerate(outside(h.plan)):                      # neighbours sit 6 mm apart in height, so they never fight
         if d.leaf in ("leaf", "pair"):
-            add(proto(f"steps_{FL:.2f}_{m}", lambda mb: steps(mb, FL, 1.5, 1.0, m)), "door_slab_step", c, A @ face(p, n))
+            add(proto(f"steps_{FL:.2f}_{m}", lambda mb: steps(mb, FL, 1.5, 1.0, m)), "entry_step", c, A @ face(p, n, -.006 * (i % 3)))
 
 
 def landmarks(s, c, M, t, h):
@@ -194,12 +197,12 @@ def landmarks(s, c, M, t, h):
     for k, st in looks.items():
         q = h[k]
         A[k] = M @ TR(q.x, q.y, FL, q.deg)
-        BP.build(q.plan, {"trim": "dvw_trim", "frame": "dvw_trim", "roof": "roof_felt", "stair_mat": "dvw_conc", **st}, c, A[k], 7)
+        BP.build(q.plan, {"trim": "dvw_trim", "frame": "dvw_trim", "roof": "dvw_roof", "stair_mat": "dvw_conc", **st}, c, A[k], 7)
         s.plan(A[k], q.plan), furnish(q.plan, c, A[k]), door_lights(q.plan, c, A[k], 2.55), doorsteps(q, c, A[k], "dvw_conc")
         F.roof_gear(q.plan, c, A[k], rng("roof", k), 1) if k != "mosque" else None
     # mosque: flat roof over the tall hall, dome, porch arcade, closed tower
     B, mb = A["mosque"], MB()
-    RF.flat(mb, -.175, 3.425, 14.175, 17.575, 5.4, .8, "NSEW", "roof_felt", "render_bone", .3, "render_band", "ceiling", .25)
+    RF.flat(mb, -.175, 3.425, 14.175, 17.575, 5.4, .8, "NSEW", "dvw_roof", "render_bone", .3, "render_band", "ceiling", .25)
     dome(mb, 7, 10.6, 5.66, 3.9)
     for x in (.0, 3.5, 5.6, 8.4, 10.5, 14.0):
         mb.box(x - .19, -.19, .6 if .5 < abs(x - 7) and x not in (5.6, 8.4) else 0, x + .19, .19, 3.0, "render_bone", skip="z")
@@ -288,7 +291,7 @@ def walls(s, c, M, t, fronts, r):
     for m, mb in mbs.items():
         add(mb.mesh(f"L01_yard_walls_{m}"), f"L01_yard_walls_{m}", c, M)
     # life in the yards
-    full = unary_union([built.buffer(.5), alldoors, done.buffer(.45), t.street])
+    full = unary_union([built.buffer(.5), alldoors, done.buffer(.45), t.street, box(-69, -74, -50, -60), box(50, -74, 69, -60)])
     for k, (g, h) in enumerate(ys):
         q = rng("yard", k)
         room = g.difference(full)
@@ -373,7 +376,7 @@ def street_life(s, c, M, t, pave, r):
         for w in (-1, 1):
             p = o + n * w * 2.62
             mb.tube(p, p + Vector((0, 0, 3.7)), .06, "dvw_trim", 8)
-        mb.tube(o - n * 2.75 + Vector((0, 0, 3.62)), o + n * 2.75 + Vector((0, 0, 3.62)), .055, "dvw_trim", 8)
+        mb.tube(o - n * 2.75 + Vector((0, 0, 3.62)), o + n * 2.75 + Vector((0, 0, 3.62)), .055, "dvw_trim", 8), mb.tube(o - n * 1.5 + Vector((0, 0, 3.55)), o + n * 1.5 + Vector((0, 0, 3.55)), .018, "line_light", 4)
         q.append((o, n, d))
     for w in (-1, 1):
         for (a, na, _), (b, nb, _) in zip(q, q[1:]):
@@ -384,15 +387,17 @@ def street_life(s, c, M, t, pave, r):
         if i % 4 != 3:
             m = CLOTH[i % len(CLOTH)]
             add(proto(f"market_cloth_{m}", shade, 3.5, 5.0, m), "market_cloth", c, M @ TR(o.x, o.y, 3.6, (d0 + d1) / 2))
+    for i, ((a, na, d0), (b, nb, d1)) in enumerate(zip(q, q[1:])):       # traders on the closed side, walkway kept over 3 m
+        o, n = (a + b) / 2, (na + nb).normalized()
+        for off, turn in ((1.95, 90), (-1.95, -90)):
+            x, y = o.x + n.x * off, o.y + n.y * off
+            if (off > 0 or i % 3 == 1) and free(x, y, .95):
+                P.place(P.market_table, c, M, x, y, 0, (d0 + d1) / 2 + turn, kind=(i * 3 + (off < 0)) % 4)
+                P.place(hanging_lantern, c, M, x - n.x * .35 * (1 if off > 0 else -1), y - n.y * .35 * (1 if off > 0 else -1), 2.45)
     P.string_lights(c, M, [((*(a + na * 1.2 + Vector((0, 0, 3.5))),), (*(b - nb * 1.2 + Vector((0, 0, 3.5))),)) for (a, na, _), (b, nb, _) in zip(q, q[1:])], "L01_market_lights", .12, .62)
     # plaza: old tree in a stone ring, benches, stalls, lights on poles
-    mb = MB()
     x, y = -4, 6.5
-    ring_ = Point(x, y).buffer(3.1, quad_segs=8).difference(Point(x, y).buffer(2.45, quad_segs=8))
-    mb.slab(ring_, 0, .58, "dvw_stone"), mb.slab(Point(x, y).buffer(3.2, quad_segs=8).difference(Point(x, y).buffer(2.4, quad_segs=8)), .58, .66, "dvw_conc", under=ring_), mb.flat(Point(x, y).buffer(2.45, quad_segs=8), .5, "soil")
-    mb.slab(Point(x, y).buffer(3.13, quad_segs=8).difference(Point(x, y).buffer(3.09, quad_segs=8)), .545, .575, "line_light")
-    add(mb.mesh("L01_plaza_ring"), "L01_plaza_ring", c, M @ TR(0, 0, WALK))
-    s.tree(M, x, y, "oak", 1, 1.15), used.append((Point(x, y), 3.4))
+    P.place(D.tree_ring, c, M, x, y, WALK), s.tree(M, x, y, "oak", 1, 1.15), used.append((Point(x, y), 3.4))
     poles = [(-20, -3.2), (-20.4, 15.6), (-8.0, 16.4), (3.6, 15.8), (14.8, -4.6), (14.6, 14.2)]
     for px, py in poles:
         P.place(_pole, c, M, px, py, WALK), used.append((Point(px, py), .3))
@@ -412,7 +417,7 @@ def street_life(s, c, M, t, pave, r):
         P.place(P.handcart, c, M, px, py, WALK, d)
     for px, py in ((-18.8, 11.6), (-18.6, 3.4), (10.8, -.6)):
         if free(px, py, 1.2):
-            P.place(P.round_table, c, M, px, py, WALK, 0)
+            P.place(P.round_table, c, M, px, py, WALK, 0, m="cloth_dark")
     # way signs at the corners, so nobody gets lost
     for px, py, d, txt, w in ((-63.6, -40.4, -90, "PLAZA", 1), (-26.4, -4.6, 0, "PLAZA", 1), (17.9, -5.2, 0, "EXIT", 1), (53.6, -34.0, 0, "EXIT", 1), (-52.6, -34.6, 0, "SCHOOL", 1), (51.0, -37.4, 0, "SCHOOL", -1)):
         if free(px, py, .7):
@@ -435,6 +440,17 @@ def street_life(s, c, M, t, pave, r):
         px, py = r.uniform(-114, 114), r.uniform(-69, 69)
         if (abs(px) > 104 or abs(py) > 58) and lim.contains(Point(px, py)) and Point(px, py).distance(t.street) > 2 and not any(z.contains(Point(px, py)) for z in (TP.FUEL, TP.START, TP.YARD)) and free(px, py, 2.0):
             s.tree(M, px, py, r.choice(("oak", "oak", "pine")), r.randrange(3), r.uniform(.6, 1.0))
+
+
+def hanging_lantern(mb, drop=1.05):
+    """Lantern on a cord under the market roof."""
+    mb.tube((0, 0, .22), (0, 0, drop), .006, "dvw_trim", 5)
+    for z in (0, .19):
+        mb.cbox(0, 0, z, .15, .15, .03, "dvw_trim")
+    for x in (-.065, .065):
+        for y in (-.065, .065):
+            mb.box(x - .006, y - .006, .03, x + .006, y + .006, .19, "dvw_trim")
+    mb.ball((0, 0, .10), .036, "lantern", 10, 6)
 
 
 def _pole(mb, h=4.7):

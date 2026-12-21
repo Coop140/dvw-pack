@@ -11,6 +11,7 @@ import bpy
 import numpy as np
 import shapely
 from mathutils import Matrix, Vector
+import coplanar
 from textures import TILE
 
 TEX = os.environ.get("LT_TEX", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex"))
@@ -60,8 +61,8 @@ DARK = {
     "dvw_clad": ("corrugated", "#26282C", .46, 1, .12, .15), "dvw_seam": ("batten", "#3A3D42", .50, 1, .10, .2), "dvw_block": ("cmu", "#6A6967", .88, 1, .35, 0), "dvw_batten": ("batten", "#24262A", .40, 1, .08, .2), "dvw_panel": ("panel", "#2C2E32", .42, 1, .10, .1), "dvw_black": ("panel", "#1D1E20", .36, 1, .08, .15), "dvw_trim": ("paint", "#1D1E20", .42, .4, .05, .2),
     "dvw_roof": ("rooffelt", "#33353A", .92, 1, 0, 0), "dvw_conc": ("concrete", "#7C7A76", .62, .8, .35, 0), "dvw_board": ("board", "#6A6967", .80, 1, .35, 0), "dvw_stone": ("stone", "#77716A", .86, 1, .25, 0), "dvw_paving": ("concrete", "#8B8883", .22, .35, .15, 0),
     "dvw_gloss": ("concrete", "#353536", .13, .25, 0, 0), "dvw_in": ("stucco", "#7A7A79", .85, .5, 0, 0), "dvw_floor": ("concrete", "#8B8883", .20, .3, 0, 0), "dvw_ceil": ("paint", "#2C2D2F", .8, .4, 0, 0), "dvw_letter": (None, "#C9C8C4", .55, 0, 0, 0), "dvw_ply": ("plywood", "#C39D68", .75, 1, 0, 0),
-    "render_char": ("stucco", "#3E4043", .9, 1, .45, 0), "render_black": ("stucco", "#26272A", .9, 1, .35, 0), "render_grey": ("stucco", "#636464", .9, 1, .55, 0), "render_stone": ("stucco", "#5F594F", .9, 1, .55, 0), "render_clay": ("stucco", "#4F3C33", .9, 1, .6, 0),
-    "render_olive": ("stucco", "#4B4E40", .9, 1, .6, 0), "render_slate": ("stucco", "#3C444B", .9, 1, .6, 0), "render_ochre": ("stucco", "#5D503B", .9, 1, .6, 0), "render_bone": ("stucco", "#77726A", .9, 1, .65, 0), "render_rust": ("stucco", "#4A322A", .9, 1, .6, 0), "render_band": ("stucco", "#2B2A29", .9, 1, .4, 0),
+    "render_char": ("stucco", "#3E4043", .9, 1, .45, 0), "render_black": ("stucco", "#26272A", .9, 1, .35, 0), "render_grey": ("stucco", "#555657", .9, 1, .55, 0), "render_stone": ("stucco", "#5F594F", .9, 1, .55, 0), "render_clay": ("stucco", "#4F3C33", .9, 1, .6, 0),
+    "render_olive": ("stucco", "#4B4E40", .9, 1, .6, 0), "render_slate": ("stucco", "#3C444B", .9, 1, .6, 0), "render_ochre": ("stucco", "#5D503B", .9, 1, .6, 0), "render_bone": ("stucco", "#69645C", .9, 1, .65, 0), "render_rust": ("stucco", "#4A322A", .9, 1, .6, 0), "render_band": ("stucco", "#2B2A29", .9, 1, .4, 0),
     "brick_black": ("brick", "#2F2C2B", .86, 1, .4, 0), "brick_char": ("brick", "#403A37", .88, 1, .5, 0), "brick_ox": ("brick", "#45332C", .88, 1, .55, 0),
     "side_char": ("siding", "#3D3F43", .6, 1, .25, 0), "side_black": ("siding", "#26282B", .6, 1, .2, 0), "side_green": ("siding", "#333E36", .6, 1, .25, 0), "side_navy": ("siding", "#28313C", .6, 1, .25, 0), "side_stone": ("siding", "#66635C", .6, 1, .3, 0), "side_bone": ("siding", "#7A766D", .6, 1, .35, 0), "side_wine": ("siding", "#482C2C", .6, 1, .25, 0),
     "cedar": ("planks", "#8A5A35", .55, 1, .08, 0), "cedar_dark": ("planks", "#8A5A35", .60, 1, .10, 0), "timber_black": ("planks", "#292724", .74, 1, .15, 0), "fence_dark": ("planks", "#403630", .85, 1, .4, 0),
@@ -73,9 +74,12 @@ DARK = {
     "zinc": ("corrugated", "#55585B", .5, 1, .5, .25), "clad_white": ("corrugated", "#6F7173", .55, 1, .2, 0), "clad_rust": ("corrugated", "#5A3E30", .78, 1, .7, 0), "clad_green": ("corrugated", "#39433C", .5, 1, .4, 0), "clad_blue": ("corrugated", "#2E3B49", .5, 1, .35, 0), "clad_grey": ("corrugated", "#55585B", .5, 1, .4, 0),
     "hull_blue": ("rust", "#1E2023", .45, 1, 0, 0), "hull_red": ("rust", "#3A2B27", .6, 1, 0, 0), "deck_green": ("rust", "#3F4346", .7, 1, 0, 0), "deck_red": ("rust", "#34373A", .7, 1, 0, 0), "ship_buff": ("rust", "#3B3E42", .5, 1, 0, 0), "ship_grey": ("rust", "#54575B", .5, 1, 0, 0),
     "paint_yellow": ("rust", "#8A7434", .5, 1, .3, 0), "paint_red": ("rust", "#4E2622", .5, 1, .3, 0), "paint_green": ("paint", "#26352B", .5, 1, .3, 0), "paint_blue": ("rust", "#28323E", .5, 1, .3, 0), "paint_olive": ("rust", "#43463A", .6, 1, .4, 0), "paint_orange": ("rust", "#5A4632", .5, 1, .3, 0), "rusty": ("rust", "#5A4438", .8, 1, .5, .2),
-    "cloth_red": ("carpet", "#4A2A2A", .95, 1, 0, 0), "cloth_blue": ("carpet", "#36424F", .95, 1, 0, 0), "cloth_white": ("carpet", "#A7A39A", .95, 1, 0, 0), "canvas_tan": ("carpet", "#7C6F5A", .95, 1, 0, 0), "canvas_green": ("carpet", "#454A3B", .95, 1, 0, 0), "sand_bag": ("carpet", "#7A6E58", .95, 1, .4, 0),
+    "cloth_dark": ("carpet", "#2A2A2B", .95, 1, 0, 0), "cloth_red": ("carpet", "#4A2A2A", .95, 1, 0, 0), "cloth_blue": ("carpet", "#36424F", .95, 1, 0, 0), "cloth_white": ("carpet", "#A7A39A", .95, 1, 0, 0), "canvas_tan": ("carpet", "#7C6F5A", .95, 1, 0, 0), "canvas_green": ("carpet", "#454A3B", .95, 1, 0, 0), "sand_bag": ("carpet", "#7A6E58", .95, 1, .4, 0),
     "planks": ("planks", "#6B5642", .8, 1, .4, 0), "planks_grey": ("planks", "#625C54", .85, 1, .5, 0), "planks_dark": ("planks", "#352B24", .75, 1, .3, 0), "timber": ("planks", "#6E573F", .7, .6, .1, 0), "soil": ("dirt", "#3A332B", .97, 1, 0, 0),
     "ship_white": ("rust", "#83827E", .5, 1, .2, 0), "sign_black": (None, "#17181A", .5, 0, 0, 0), "sign_white": (None, "#E9E6DD", .55, 0, 0, 0), "sign_green": (None, "#1E3527", .55, 0, 0, 0), "sign_red": (None, "#17181A", .55, 0, 0, 0), "trim_dark": ("paint", "#1B1C1E", .42, .4, .05, .1), "steel_grey": ("paint", "#4A4D51", .48, .6, .2, .3), "galv": ("paint", "#77797B", .45, .6, .3, .5),
+    "fruit_red": (None, "#6E2B22", .55, 0, 0, 0), "fruit_green": (None, "#566331", .55, 0, 0, 0), "fruit_gold": (None, "#8A6A2C", .6, 0, 0, 0), "fruit_brown": (None, "#5B4030", .7, 0, 0, 0), "brass": (None, "#7A6238", .35, 0, 0, .8),
+    "dvw_walk": ("concrete", "#7F7C77", .36, .5, .20, 0),
+    "stone_dark": (None, "#39393B", .92, 0, 0, 0), "stone_mid": (None, "#545352", .92, 0, 0, 0), "stone_pale": (None, "#72706C", .92, 0, 0, 0), "town_paving": ("concrete", "#686662", .26, .35, .15, 0), "roof_grey": ("rooffelt", "#4C4B49", .95, 1, 0, 0),
     "leaf_oak": (None, "#3F4B25", .75, 0, 0, 0), "leaf_light": (None, "#4B5629", .75, 0, 0, 0), "needle": (None, "#34401F", .8, 0, 0, 0), "needle_blue": (None, "#323E28", .8, 0, 0, 0), "grass_blade": (None, "#3B4427", .85, 0, 0, 0), "grass_dry": (None, "#6B5F40", .85, 0, 0, 0), "grass_plume": (None, "#8D7C58", .9, 0, 0, 0),
 }
 GAIN = 1.25                          # shades are how things should look, so the paint itself is a little lighter
@@ -267,11 +271,14 @@ def screen_mat(name, path, glow=1.6):
     return m
 
 
+MESHES = {}
+
+
 class MB:
     """Collects faces and turns them into one mesh. UVs are in metres on each face's own plane."""
 
     def __init__(s):
-        s.v, s.f, s.uv, s.mi, s.mats, s.M = [], [], [], [], [], None
+        s.v, s.f, s.uv, s.mi, s.mats, s.M, s.clean = [], [], [], [], [], None, False
 
     def _m(s, name):
         if name not in s.mats:
@@ -354,6 +361,15 @@ class MB:
             if r2 > 1e-6:
                 s.face(rb[:-1], m, ax)
 
+    def ball(s, c, r, m, n=8, k=5):
+        """Round thing: a fruit, a bulb."""
+        ring = [[(c[0] + r * math.sin(math.pi * j / k) * math.cos(2 * math.pi * i / n), c[1] + r * math.sin(math.pi * j / k) * math.sin(2 * math.pi * i / n), c[2] + r * math.cos(math.pi * j / k)) for i in range(n)] for j in range(k + 1)]
+        for j in range(k):
+            for i in range(n):
+                q = [ring[j][i], ring[j][(i + 1) % n], ring[j + 1][(i + 1) % n], ring[j + 1][i]]
+                q = q[1:] if j == 0 else q[:3] if j == k - 1 else q
+                s.face(q, m, Vector([sum(p[a] for p in q) / len(q) - c[a] for a in range(3)]))
+
     def prism(s, pts, z0, z1, m, top=None, bottom=False):
         """Upright extrusion of a flat outline."""
         area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
@@ -400,9 +416,12 @@ class MB:
         s.face([P(a, *p) for p in pts], m, P(-d, 0, 0)), s.face([P(b, *p) for p in pts], m, P(d, 0, 0))
 
     def mesh(s, name, smooth=False):
-        me = bpy.data.meshes.new(name)
+        k = MESHES[name] = MESHES.get(name, 0) + 1
+        me = bpy.data.meshes.new(name if k == 1 else f"{name}_{k:03d}")                # no .001
         if not s.f:
             return me
+        if not s.clean:
+            clean(s)
         v = np.array(s.v, np.float32)
         ln = np.array([len(f) for f in s.f], np.int32)
         me.vertices.add(len(v))
@@ -422,6 +441,12 @@ class MB:
             me.shade_smooth(), me.set_sharp_from_angle(angle=math.radians(45))
         me.validate()
         return me
+
+
+def clean(*mbs):
+    """Take out faces that lie on top of each other, inside one builder or across several."""
+    for s, q in zip(mbs, coplanar.clean([(s.v, s.f, s.uv, s.mi) for s in mbs])):
+        (s.v, s.f, s.uv, s.mi), s.clean = q, True
 
 
 def coll(name, parent=None):
@@ -473,7 +498,7 @@ def text_mesh(name, txt, size, m, bold=True, depth=.004):
     f = next((f for f in FONTS if os.path.exists(f)), None)
     if f:
         cu.font = bpy.data.fonts.load(f, check_existing=True)
-    cu.body, cu.size, cu.align_x, cu.align_y, cu.extrude = txt, size, "CENTER", "CENTER", depth
+    cu.body, cu.size, cu.align_x, cu.align_y, cu.extrude, cu.resolution_u = txt, size, "CENTER", "CENTER", depth, 3
     o = bpy.data.objects.new(name, cu)
     me = bpy.data.meshes.new_from_object(o)
     bpy.data.objects.remove(o)

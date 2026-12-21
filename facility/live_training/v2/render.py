@@ -143,6 +143,8 @@ def mode(name, w=1600, h=900, samples=96, az=None, **k):
     setup(w, h, samples, m["sun_el"], m["sun_az"], m["sky"], m["sun"], m["exposure"])
     if name in ("dusk", "inside"):
         _sunset(m["sun_az"], m["sky"], m["clouds"])
+    v = bpy.context.scene.view_settings                # a camera indoors is set to the lamps, so white looks white
+    v.use_white_balance, v.white_balance_temperature = name == "inside", m.get("kelvin", 4300)
     bpy.data.objects["Sun"].data.color = m["sun_col"]
     kit.set_lights(m["lights"], m.get("rooms", 1.0))
 

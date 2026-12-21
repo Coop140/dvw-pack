@@ -10,7 +10,7 @@ from shapely.ops import unary_union
 from kit import MB, TR, add, proto, rng, text_mesh
 
 
-ROUND = {"sacks", "drum", "well", "oven", "haystack", "tyres", "keg"}      # drawn with smooth sides
+ROUND = {"sacks", "market_table", "drum", "well", "oven", "haystack", "tyres", "keg"}      # drawn with smooth sides
 
 
 def place(fn, c, M, x, y, z=0, deg=0, s=1.0, name=None, **k):
@@ -641,6 +641,43 @@ def stall(mb, m="cloth_red"):
         mb.box(x, -.7, .77, x + .42, -.1, .95, "planks_grey"), mb.box(x + .03, -.67, .93, x + .39, -.13, 1.0, r.choice(["paint_orange", "leaf_light", "paint_red", "canvas_tan", "paint_yellow"]))
 
 
+def market_table(mb, kind=0, L=2.5):
+    """Trader's table for the covered market: boxes of fruit, open sacks, cloth rolls or metal pots."""
+    r = rng("market", kind)
+    for x in (-L / 2 + .08, L / 2 - .08):
+        for y in (-.34, .34):
+            mb.box(x - .035, y - .035, 0, x + .035, y + .035, .74, "timber")
+    mb.box(-L / 2, -.40, .74, L / 2, .40, .785, "planks"), mb.box(-L / 2, -.42, .60, L / 2, -.38, .74, "timber")
+    if kind == 0:
+        for i in range(4):                                       # boxes tipped towards the walkway
+            x, w = -L / 2 + .06 + i * (L - .12) / 4, (L - .12) / 4 - .05
+            m = r.choice(("fruit_red", "fruit_green", "fruit_gold", "fruit_brown"))
+            mb.M = TR(x + w / 2, 0, .80) @ Matrix.Rotation(math.radians(13), 4, "X")
+            mb.box(-w / 2, -.34, 0, w / 2, .34, .05, "planks_grey"), mb.box(-w / 2, -.36, 0, w / 2, -.34, .15, "planks_grey"), mb.box(-w / 2, .34, 0, w / 2, .36, .15, "planks_grey")
+            for s in (-1, 1):
+                mb.box(min(s * w / 2, s * (w / 2 - .02)), -.34, .05, max(s * w / 2, s * (w / 2 - .02)), .34, .15, "planks_grey")
+            for a in range(5):
+                for b in range(6):
+                    mb.ball((-w / 2 + .06 + a * (w - .12) / 4, -.28 + b * .112, .115 + r.uniform(-.012, .018)), .052, m, 6, 4)
+            mb.M = None
+    elif kind == 1:
+        for i in range(5):
+            x = -L / 2 + .27 + i * (L - .54) / 4
+            mb.tube((x, 0, .785), (x, 0, 1.02), .19, "canvas_tan", 14, .215, caps=False), mb.tube((x, 0, 1.0), (x, 0, 1.12), .205, r.choice(("fruit_gold", "fruit_brown", "fruit_red", "canvas_tan")), 14, .03)
+    elif kind == 2:
+        for row, n in enumerate((7, 6, 4)):                      # rolls of cloth lying across the table
+            for i in range(n):
+                x, z = -L / 2 + .24 + (i + row * .5) * .30, .785 + .085 + row * .15
+                mb.tube((x, -.44, z), (x, .40, z), .084, r.choice(("cloth_blue", "cloth_red", "canvas_tan", "canvas_green", "cloth_dark")), 12)
+    else:
+        for i in range(6):
+            x, y, k = -L / 2 + .22 + i * (L - .44) / 5, r.uniform(-.14, .14), r.uniform(.10, .17)
+            mb.tube((x, y, .785), (x, y, .785 + k * 1.5), k * .8, r.choice(("brass", "rusty", "steel_grey")), 14, k), mb.tube((x, y, .785 + k * 1.5), (x, y, .785 + k * 1.5 + .02), k * 1.1, "steel_grey", 14)
+    for i, x in enumerate((-L / 2 + .35, 0, L / 2 - .4)):         # stock under the table
+        if r.random() < .75:
+            mb.box(x - .24, -.24, 0, x + .24, .24, r.choice((.24, .36, .48)), "planks_grey")
+
+
 def crate(mb, s=.9):
     mb.box(-s / 2, -s / 2, 0, s / 2, s / 2, s, "planks_grey")
     for a in (-1, 1):
@@ -805,10 +842,10 @@ def bar(mb, L=9):
     mb.box(-L / 2, 1.55, 0, L / 2, 2.0, .95, "planks_dark"), mb.box(-L / 2, 1.93, .95, L / 2, 2.0, 2.4, "trim_dark")
     r = rng("bar", L)
     for z in (1.25, 1.6, 1.95):
-        mb.box(-L / 2, 1.70, z, L / 2, 1.95, z + .025, "glass_milk")
+        mb.box(-L / 2, 1.70, z, L / 2, 1.95, z + .025, "dvw_gloss")
         x = -L / 2 + .1
         while x < L / 2 - .1:
-            mb.tube((x, 1.83, z + .025), (x, 1.83, z + .20), .035, r.choice(["paint_green", "trim_brown", "glass_dark", "paint_orange"]), 6), mb.tube((x, 1.83, z + .20), (x, 1.83, z + .29), .012, "trim_dark", 5)
+            mb.tube((x, 1.83, z + .025), (x, 1.83, z + .20), .035, r.choice(["paint_green", "trim_brown", "dvw_gloss", "planks_dark"]), 6), mb.tube((x, 1.83, z + .20), (x, 1.83, z + .29), .012, "trim_dark", 5)
             x += r.choice([.1, .11, .12, .25])
 
 
@@ -844,7 +881,9 @@ def truss(mb, L=10):
 
 
 def reception(mb, w=5):
-    mb.box(-w / 2, -.35, 0, w / 2, -.05, 1.1, "planks_dark"), mb.box(-w / 2 - .06, -.45, 1.1, w / 2 + .06, .1, 1.16, "tile_wall"), mb.box(-w / 2, -.05, .72, w / 2, .45, .76, "timber"), mb.box(-w / 2, -.36, .1, w / 2, -.35, .16, "alu")
+    """Front desk: ribbed black front lit from under the top, stone-dark counter, work top behind."""
+    mb.box(-w / 2, -.35, 0, w / 2, -.05, 1.1, "dvw_batten"), mb.box(-w / 2 - .06, -.47, 1.1, w / 2 + .06, .1, 1.16, "dvw_gloss"), mb.box(-w / 2, -.05, .72, w / 2, .45, .76, "timber"), mb.box(-w / 2, -.37, 0, w / 2, -.35, .10, "dvw_trim")
+    mb.box(-w / 2 + .02, -.44, 1.085, w / 2 - .02, -.41, 1.099, "line_light")
 
 
 def kitchen_run(mb, w=3.0, m="trim_white"):
@@ -916,6 +955,23 @@ def planter(mb, L=1.6, W=.6):
     mb.box(-L / 2, -W / 2, 0, L / 2, W / 2, .55, "concrete_new", top="soil")
 
 
+def garden_bed(mb, L=4.0, W=1.3, seed=0):
+    """Raised bed with rows of vegetables."""
+    r = rng("garden", seed)
+    for y in (-W / 2, W / 2 - .05):
+        mb.box(-L / 2, y, 0, L / 2, y + .05, .42, "timber")
+    for x in (-L / 2, L / 2 - .05):
+        mb.box(x, -W / 2 + .05, 0, x + .05, W / 2 - .05, .42, "timber")
+    mb.box(-L / 2 + .05, -W / 2 + .05, .30, L / 2 - .05, W / 2 - .05, .36, "soil", skip="xXyYz")
+    for j in range(3):
+        y, m, h = -W / 2 + .25 + j * .40, r.choice(("leaf_light", "leaf_oak", "grass_blade")), r.uniform(.12, .34)
+        for i in range(int(L / .26)):
+            x = -L / 2 + .2 + i * .26 + r.uniform(-.04, .04)
+            for a in range(5):
+                t, k = a * 1.2566 + r.random(), h * r.uniform(.7, 1.2)
+                mb.face([(x, y, .36), (x + math.cos(t - .35) * k * .5, y + math.sin(t - .35) * k * .5, .36 + k * .75), (x + math.cos(t) * k * .8, y + math.sin(t) * k * .8, .36 + k), (x + math.cos(t + .35) * k * .5, y + math.sin(t + .35) * k * .5, .36 + k * .75)], m)
+
+
 def stanchion(mb, n=5, m="cloth_red"):
     """Queue posts with rope."""
     for i in range(n):
@@ -984,7 +1040,7 @@ def awning(mb, w=3.4, d=1.6, m="cloth_red"):
     n = 8
     for i in range(n):
         a, b = -w / 2 + w * i / n, -w / 2 + w * (i + 1) / n
-        q = m if i % 2 else "cloth_white"
+        q = m if i % 2 else "cloth_dark"
         for s in (1, -1):
             mb.face([(a, 0, 0), (b, 0, 0), (b, -d, -.5), (a, -d, -.5)], q, (0, 0, s)), mb.face([(a, -d, -.5), (b, -d, -.5), (b, -d, -.72), (a, -d, -.72)], q, (0, -s, 0))
     for x in (-w / 2 + .05, w / 2 - .05):
@@ -1008,7 +1064,7 @@ def tub(mb):
 
 
 def shower(mb):
-    mb.box(-.45, -.9, 0, .45, 0, .08, "ship_white"), mb.box(-.45, -.9, .08, -.43, 0, 2.0, "glass_milk"), mb.box(-.43, -.9, .08, .45, -.88, 2.0, "glass_milk"), mb.tube((.2, -.05, 1.0), (.2, -.05, 2.1), .012, "alu", 6), mb.tube((.2, -.05, 2.1), (.2, -.25, 2.08), .012, "alu", 6), mb.tube((.2, -.25, 2.04), (.2, -.25, 2.08), .08, "alu", 12)
+    mb.box(-.45, -.9, 0, .45, 0, .08, "ship_white"), mb.box(-.45, -.9, .08, -.43, 0, 2.0, "ship_white"), mb.box(-.43, -.9, .08, .45, -.88, 2.0, "ship_white"), mb.tube((.2, -.05, 1.0), (.2, -.05, 2.1), .012, "alu", 6), mb.tube((.2, -.05, 2.1), (.2, -.25, 2.08), .012, "alu", 6), mb.tube((.2, -.25, 2.04), (.2, -.25, 2.08), .08, "alu", 12)
 
 
 def urinal(mb):
@@ -1026,7 +1082,7 @@ def stall_wc(mb):
 
 
 def washer(mb):
-    mb.box(-.30, -.58, 0, .30, 0, .85, "ship_white"), mb.tube((0, -.581, .45), (0, -.60, .45), .19, "steel_grey", 18), mb.tube((0, -.60, .45), (0, -.605, .45), .15, "glass_dark", 18), mb.box(-.28, -.585, .74, .28, -.58, .82, "alu")
+    mb.box(-.30, -.58, 0, .30, 0, .85, "ship_white"), mb.tube((0, -.581, .45), (0, -.60, .45), .19, "steel_grey", 18), mb.tube((0, -.60, .45), (0, -.605, .45), .15, "dvw_gloss", 18), mb.box(-.28, -.585, .74, .28, -.58, .82, "alu")
 
 
 def sideboard(mb, w=1.6):
@@ -1076,6 +1132,20 @@ def round_table(mb, m="cloth_red"):
     mb.M = None
 
 
+def school_desk(mb):
+    """Desk for two with both chairs on the same side."""
+    table(mb, 1.2, .5)
+    for x in (-.3, .3):
+        mb.M = TR(x, -.52, 0, 180)
+        chair(mb, "cloth_dark")
+    mb.M = None
+
+
+def shop_counter(mb, w=1.9):
+    """Counter with a till shelf, standing free in the shop."""
+    mb.box(-w / 2, -.28, 0, w / 2, .28, .94, "planks_dark"), mb.box(-w / 2 - .04, -.33, .94, w / 2 + .04, .33, .985, "dvw_trim"), mb.box(-w / 2 + .1, -.30, .12, w / 2 - .1, -.28, .82, "planks")
+
+
 def lounge(mb, m="canvas_tan"):
     """Sofa, two arm chairs and a low table; sofa back at +y."""
     mb.M = TR(0, .95, 0)
@@ -1108,7 +1178,7 @@ def lockers(mb, n=4):
         x = -n * .2 + i * .4
         mb.box(x, -.48, .05, x + .39, 0, 1.85, "steel_grey"), mb.box(x + .02, -.492, .08, x + .37, -.48, 1.82, "paint_blue"), mb.box(x + .30, -.505, .95, x + .32, -.492, 1.08, "alu")
         for k in range(3):
-            mb.box(x + .1, -.494, 1.55 + k * .05, x + .29, -.492, 1.57 + k * .05, "trim_dark")
+            mb.box(x + .1, -.498, 1.55 + k * .05, x + .29, -.492, 1.57 + k * .05, "trim_dark")
 
 
 def workbench(mb, w=2.0):

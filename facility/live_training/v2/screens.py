@@ -55,6 +55,9 @@ def lane_screen(s, n, title, out):
         if o[0]:
             m.polygon([(x + v * u, y), (x - v * u * .2, y - u * .7), (x - v * u * .2, y + u * .7)] if e else [(x - v * u, y), (x + v * u * .2, y - u * .7), (x + v * u * .2, y + u * .7)], fill=ORANGE if e else WHITE)
             m.text((x + v * u * 1.35, y), t, font=ft("Bold", 24), fill=WHITE, anchor="lm" if v > 0 else "rm")
+        else:                                                           # gate on the south side
+            m.polygon([(x, y - u), (x - u * .7, y + u * .2), (x + u * .7, y + u * .2)] if e else [(x, y + u), (x - u * .7, y - u * .2), (x + u * .7, y - u * .2)], fill=ORANGE if e else WHITE)
+            m.text((x + u * 1.1, y + u * .75), t, font=ft("Bold", 24), fill=WHITE, anchor="lm")
     im.paste(mp, (0, 0), hole)
     x = 1240
     d.text((x * S, 30 * S), f"{n:02d}", font=ft("ExtraBold", 180), fill=WHITE)

@@ -6,6 +6,9 @@ import bpy
 import cv2
 import numpy as np
 from mathutils import Matrix, Vector
+from shapely import STRtree, affinity
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
 import kit
 from kit import MB, TR, add, coll, mat
 import nature
@@ -30,7 +33,7 @@ HQ = [(345, -282.6), (310, -282), (292.1, -282.2), (274.3, -282.1), (256.6, -279
 
 
 # shared facility shades (dvw-facility-look): change them here
-GROUND = {"grass": "#39411F", "lawn": "#3A4422", "earth": "#5E564B", "road": "#47474A", "track": "#55544F", "concrete": "#8B8883"}
+GROUND = {"grass": "#39411F", "lawn": "#3A4422", "earth": "#5E564B", "road": "#47474A", "track": "#55544F", "concrete": "#4E4B46"}        # concrete = the dirt that shows in joints and along slab edges
 
 
 def lane_matrix(n):
@@ -54,6 +57,7 @@ class Site:
         z = lambda: np.zeros((H, W), np.uint8)
         s.gravel, s.dirt, s.conc, s.track, s.lawn, s.solid, s.hole, s.lanes = z(), z(), z(), z(), z(), z(), z(), z()
         s.roads, s.trees, s.bushes, s.keep, s.prints = [], [], [], z(), []
+        s.pads, s.holes = [], []                       # concrete: (frame, shape in that frame, centre line or None); holes in the ground
         for n in LANES:
             _, _, w, d, *_ = LANES[n]
             s.poly(lane_matrix(n), [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], "lanes")
@@ -68,6 +72,10 @@ class Site:
         q = s._px(s._w(M, pts))
         for l in layers:
             cv2.fillPoly(getattr(s, l), [q], v, cv2.LINE_AA, 4)
+        if "conc" in layers:
+            s.pads.append((M, Polygon(pts), None))
+        if "hole" in layers:
+            s.holes.append(Polygon(s._w(M, pts)))
 
     def rect(s, M, x0, y0, x1, y1, *layers, v=255):
         s.poly(M, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], *layers, v=v)
@@ -76,6 +84,9 @@ class Site:
         q = s._px(s._w(M, pts))
         for l in layers:
             cv2.polylines(getattr(s, l), [q], False, v, max(1, round(w / PX)), cv2.LINE_AA, 4)
+        if "conc" in layers:
+            p = LineString(pts)
+            s.pads.append((M, p.buffer(w / 2, cap_style="flat", join_style="mitre"), p))
 
     def road(s, M, pts, w, kind="gravel", tracks=True, curve=True, ditch=False):
         """Gravel (or dirt) road with worn wheel tracks."""
@@ -102,6 +113,61 @@ class Site:
     def bush(s, M, x, y, i=0, sc=1.0):
         q = M @ Vector((x, y, 0))
         s.bushes.append((q.x, q.y, i, sc))
+
+    def slabs(s, top=.018, joint=.012):
+        """Every concrete pad and walk as a real slab with crisp edges and joints, one mesh per lane."""
+        done, mbs, holes = [], {}, unary_union(s.holes)
+        turn = lambda q, m: affinity.affine_transform(q, [m[0][0], m[0][1], m[1][0], m[1][1], m[0][3], m[1][3]])
+        for M, shape, path in s.pads:
+            M = M or Matrix.Identity(4)
+            x0, y0, x1, y1 = shape.bounds
+            cuts = []
+            if path:                                   # a walk: one joint across every 1.5 m
+                n = max(1, round(path.length / 1.5))
+                for i in range(1, n):
+                    a, b = path.interpolate(path.length * i / n - .05), path.interpolate(path.length * i / n + .05)
+                    dx, dy = (b.x - a.x) * 60, (b.y - a.y) * 60
+                    cuts.append(LineString([(a.x - dy, a.y + dx), (a.x + dy, a.y - dx)]))
+            else:                                      # a pad: panels of about 3 m, narrow strips of 1.6 m
+                size = lambda long, across: long / max(1, round(long / (1.6 if across < 2.4 < long else 3.0)))
+                sx, sy = size(x1 - x0, y1 - y0), size(y1 - y0, x1 - x0)
+                cuts += [LineString([(x0 + sx * i, y0 - 1), (x0 + sx * i, y1 + 1)]) for i in range(1, round((x1 - x0) / sx))]
+                cuts += [LineString([(x0 - 1, y0 + sy * i), (x1 + 1, y0 + sy * i)]) for i in range(1, round((y1 - y0) / sy))]
+            w = turn(shape.difference(unary_union(cuts).buffer(joint / 2, cap_style="flat")) if cuts else shape, M)
+            w = w.difference(unary_union([q for q in done if q.intersects(w)] + [holes]))
+            done.append(turn(shape, M).buffer(joint, join_style="mitre"))
+            if w.is_empty:
+                continue
+            c = w.representative_point()
+            n = next((n for n, q in LANES.items() if max(abs(v) / (d / 2 + 6) for v, d in zip(lane_matrix(n).inverted() @ Vector((c.x, c.y, 0)), q[2:4])) < 1), 0)
+            mbs.setdefault(n, MB()).slab(turn(w, lane_matrix(n).inverted()) if n else w, -.12, top, "dvw_walk")
+        for n, mb in mbs.items():
+            add(mb.mesh(f"L{n:02d}_walks"), f"L{n:02d}_walks", kit.coll(f"lane_{n:02d}") if n else s.c, lane_matrix(n) if n else None)
+
+    def trim_trees(s, roofs=()):
+        """Keep crowns out of houses and roofs: a tree shrinks to the room it has, or goes when that is too little."""
+        nature.library()
+        reach = {}
+        for kind, lib in (("oak", "lib_oak"), ("pine", "lib_pine")):
+            for i, o in enumerate(sorted(bpy.data.collections[lib].objects, key=lambda o: o.name)):
+                v = np.empty(len(o.data.vertices) * 3, np.float32)
+                o.data.vertices.foreach_get("co", v)
+                reach[kind, i] = float(np.percentile(np.hypot(v[::3], v[1::3]), 96))
+        solid = list(roofs)
+        for _, M, plan in s.prints:
+            g = unary_union([box(r.x0, r.y0, r.x1, r.y1).buffer(.15, join_style="mitre") for f in plan.floors if f.z > -.5 for r in f.rooms.values() if r.kind != "open"])
+            solid += [Polygon(s._w(M, q.exterior.coords[:-1])) for q in getattr(g, "geoms", [g])]
+        near, kept, cut = STRtree(solid), [], 0
+        for x, y, kind, i, sc in s.trees:
+            p = Point(x, y)
+            d = min((solid[k].distance(p) for k in near.query(p, predicate="dwithin", distance=9)), default=9)
+            k = min(sc, (d + .2) / reach[kind, i])
+            if d > .45 and k > max(.34, sc * .45):
+                kept.append((x, y, kind, i, round(k, 2)))
+                cut += k < sc
+        print("planted trees", len(s.trees), "made smaller", cut, "dropped", len(s.trees) - len(kept))
+        s.trees = kept
+        s.bushes = [q for q in s.bushes if not len(near.query(Point(*q[:2]), predicate="dwithin", distance=.3 * q[3]))]
 
     # ---- roads that link the lanes ---------------------------------------------------------
     def network(s):
@@ -338,7 +404,7 @@ class Site:
         # grass: everywhere thin, thick where a camera stands
         bare = np.maximum.reduce([s.g, s.d_ * .82, s.k_, s.solid.astype(np.float32) / 255])
         pts = [(g.uniform(-20, 285, 60000 if fast else 210000), g.uniform(-630, 12, 60000 if fast else 210000))]
-        for cx, cy, r, n in cams:
+        for cx, cy, r, n, *_ in cams:
             a, q = g.uniform(0, 6.283, n), r * g.random(n) ** .62
             pts.append((cx + np.cos(a) * q, cy + np.sin(a) * q))
         x, y = np.concatenate([p[0] for p in pts]), np.concatenate([p[1] for p in pts])
@@ -355,6 +421,16 @@ class Site:
         nature.scatter("grass_tufts", "lib_grass", np.stack([x, y, s.height(x, y)], -1), sc, idx, c, 4)
         ok = ~lw & ~cut & (g.random(len(x)) < .030)
         nature.scatter("weeds", "lib_weed", np.stack([x[ok], y[ok], s.height(x[ok], y[ok])], -1), g.uniform(.55, 1.1, ok.sum()), g.integers(0, 3, ok.sum()), c, 5)
+        for i, (*_, px, py, aim) in enumerate(cams):       # loose stones on the gravel in front of a camera
+            k = 130000
+            a, q = aim + g.uniform(-.95, .95, k), .5 + 17 * g.random(k) ** 1.45
+            x, y = px + np.cos(a) * q, py + np.sin(a) * q
+            ok = inside(x, y)
+            x, y = x[ok], y[ok]
+            ok = g.random(len(x)) < np.clip(s.sample(s.g, x, y) * 1.3 - .45, 0, 1) * (1 - .8 * (s.sample(s.track, x, y) > 128)) * (s.sample(s.solid, x, y) < 60) * (s.sample(s.hole, x, y) < 20) * (s.sample(s.k_, x, y) < .3)
+            x, y = x[ok], y[ok]
+            sc = .0045 + .0125 * g.random(len(x)) ** 2.2
+            nature.scatter(f"loose_stones_{i}", "lib_stone", np.stack([x, y, s.height(x, y) + sc * .25], -1), sc, g.integers(0, 5, len(x)), c, 6 + i)
         print("trees", len(tx) + len(s.trees), "bushes", len(bx), "grass", len(x))
 
 
