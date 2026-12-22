@@ -991,13 +991,23 @@ def hull(mb, gaps):
     X = [xs(z) for z in Zs]
     N = len(X[0])
     Y = [[hull_half(x, z) for x in q] for q, z in zip(X, Zs)]
+    # the plating follows the skin: u along each waterline, v up from the keel
+    U, V = [], [[0.0] * N]
+    for q, y in zip(X, Y):
+        u = [0.0]
+        for i in range(N - 1):
+            u.append(u[-1] + math.dist((q[i], y[i]), (q[i + 1], y[i + 1])))
+        U.append([v - u[len(fr)] for v in u])
+    for j in range(1, len(Zs)):
+        V.append([V[-1][i] + math.dist((X[j - 1][i], Y[j - 1][i], Zs[j - 1]), (X[j][i], Y[j][i], Zs[j])) for i in range(N)])
     for j in range(len(Zs) - 1):
         z0, z1 = Zs[j], Zs[j + 1]
         for i in range(N - 1):
+            uv = [(U[a][b], V[a][b]) for a, b in ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))]
             for s in (-1, 1):
                 p = [(X[j][i], s * Y[j][i], z0), (X[j][i + 1], s * Y[j][i + 1], z0), (X[j + 1][i + 1], s * Y[j + 1][i + 1], z1), (X[j + 1][i], s * Y[j + 1][i], z1)]
                 n = (0, s, 0) if -33 <= X[j][i] < 27 else (.4 if X[j][i] >= 27 else -.4, s, -.1)
-                mb.face(p[:3], m(z0), n), mb.face([p[0], p[2], p[3]], m(z0), n)
+                mb.face(p[:3], m(z0), n, uv[:3]), mb.face([p[0], p[2], p[3]], m(z0), n, [uv[0], uv[2], uv[3]])
         a, b = (X[j][0], Y[j][0], z0), (X[j + 1][0], Y[j + 1][0], z1)      # stern closing
         mb.face([(a[0], -a[1], z0), (a[0], a[1], z0), (b[0], b[1], z1), (b[0], -b[1], z1)] if a[1] > 1e-3 else [(a[0], 0, z0), (b[0], b[1], z1), (b[0], -b[1], z1)], m(z0), (-1, 0, -.4))
     for i in range(N - 1):
@@ -1014,8 +1024,9 @@ def hull(mb, gaps):
                 continue
             q = lambda k, dy, up, zz=0: (Xt[k] if up else Xd[k], s * max(0, (Yt[k] if up else Yd[k]) - dy), (top(Xd[k]) if up else DECK) + zz)
             out = (.3 if xm > 27 else -.3 if xm < -33 else 0, s, 0)
-            for tri in ((q(i, 0, 0), q(i + 1, 0, 0), q(i + 1, 0, 1)), (q(i, 0, 0), q(i + 1, 0, 1), q(i, 0, 1))):
-                mb.face(tri, "hull_blue", out)
+            w = lambda k, up: (U[-1][k], V[-1][k] + up * (top(Xd[k]) - DECK))
+            for t in (((i, 0), (i + 1, 0), (i + 1, 1)), ((i, 0), (i + 1, 1), (i, 1))):
+                mb.face([q(k, 0, up) for k, up in t], "hull_blue", out, [w(*k) for k in t])
             for tri in ((q(i, .10, 0), q(i + 1, .10, 0), q(i + 1, .10, 1)), (q(i, .10, 0), q(i + 1, .10, 1), q(i, .10, 1))):
                 mb.face(tri, "ship_grey", tuple(-v for v in out))
             for tri in ((q(i, -.05, 1), q(i + 1, -.05, 1), q(i + 1, .16, 1)), (q(i, -.05, 1), q(i + 1, .16, 1), q(i, .16, 1))):
@@ -1108,15 +1119,20 @@ def lane11(s, c):
     hull(sh, [(1, WAY_IN - .75, WAY_IN + .75), (-1, WAY_OUT - .75, WAY_OUT + .75)])
     H1, H2 = (6.0, -5.0, 33.5, 5.0), (-23.4, -5.0, 4.5, 5.0)
     deck_plate(sh, DECK - .014, [H1, H2, (-33, -5.4, -30, -1.1), (34, -5, 37, -.7)], "deck_green")
-    add(sh.mesh("L11_hull"), "L11_hull", c, W)
+    add(sh.mesh("L11_hull", smooth=True), "L11_hull", c, W)
     # bulb, propeller, rudder
     mb = MB()
-    for i in range(14):
-        for j in range(10):
-            f = lambda i, j: (40.6 + 2.5 * math.sin(math.pi * j / 10 - math.pi / 2), 1.0 * math.cos(math.pi * j / 10 - math.pi / 2) * math.cos(2 * math.pi * i / 14), 2.85 + 1.45 * math.cos(math.pi * j / 10 - math.pi / 2) * math.sin(2 * math.pi * i / 14))
-            p = [f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)]
-            ctr = Vector(p[0]) - Vector((40.6, 0, 2.85))
-            mb.face(p[:3], "hull_red", ctr if ctr.length > .1 else (1, 0, 0)), mb.face([p[0], p[2], p[3]], "hull_red", ctr if ctr.length > .1 else (1, 0, 0))
+    for i in range(24):
+        for j in range(16):
+            def f(i, j):
+                a, b = math.pi * (j / 16 - .5), math.pi * i / 12
+                return 40.6 + 2.5 * math.sin(a), math.cos(a) * math.cos(b), 2.85 + 1.45 * math.cos(a) * math.sin(b)
+            q = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+            p, uv = [f(*k) for k in q], [(k[1] * .33, k[0] * .32) for k in q]
+            n = tuple(p[0][k] + p[2][k] - 2 * (40.6, 0, 2.85)[k] for k in range(3))
+            mb.face(p[:3], "hull_red", n, uv[:3]), mb.face([p[0], p[2], p[3]], "hull_red", n, [uv[0], uv[2], uv[3]])
+    add(mb.mesh("L11_bulb", smooth=True), "L11_bulb", c, W)
+    mb = MB()
     mb.tube((-40.2, 0, 2.55), (-41.9, 0, 2.55), .24, "rusty", 12, .12)
     for k in range(4):
         a = math.pi / 2 * k + .4
