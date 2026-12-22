@@ -37,6 +37,7 @@ STREETS = {
     "alley_g": ([(-37, 45), (-40, 58), (-37, 72)], 2.6, .3, "alley"),
     "alley_h": ([(20, 45), (23, 58), (21, 72)], 2.6, .3, "alley"),
 }
+ENDS = {"alley_g": 64.6, "alley_h": 67.8}            # these alleys stop at a yard wall, y in lane metres
 PLAZA = Polygon([(-22.5, -5.5), (17.5, -7), (17.5, 17.5), (6, 18.6), (-22.5, 18.0)])
 # which house types stand along which kind of street, and how often
 MIX = {"main": dict(shop=5, flats=3, cafe=2, twin=1, hall2=2, row=2), "ring": dict(row=4, shop=2, hall2=3, court=2, front=2, work=1.6, flats=1.5, hall1=2), "lane": dict(court=4, hall1=3, front=3, deep=2.5, work=1.5, hall2=1.5, row=1),
@@ -87,7 +88,7 @@ def outline(plan):
 class Town:
     def __init__(s, seed=5):
         s.r = random.Random(seed)
-        s.lines = {n: LineString(smooth(p)) for n, (p, *_) in STREETS.items()}
+        s.lines = {n: LineString([q for q in smooth(p) if q[1] < ENDS.get(n, 99)]) for n, (p, *_) in STREETS.items()}
         s.carriage = unary_union([s.lines[n].buffer(w / 2) for n, (_, w, _, _) in STREETS.items()])
         s.walks = {n: s.lines[n].buffer(w / 2 + k) for n, (_, w, k, _) in STREETS.items()}
         s.street = unary_union([*s.walks.values(), PLAZA])

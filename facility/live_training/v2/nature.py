@@ -244,3 +244,31 @@ def scatter(name, lib, pts, scale, idx, c, seed=0):
         L.new(cx.outputs[0], ip.inputs["Rotation"]), L.new(attr("scl", "FLOAT"), ip.inputs["Scale"]), L.new(ip.outputs[0], go.inputs[0])
     o.modifiers.new("scatter", "NODES").node_group = ng
     return o
+
+
+def backdrop(x0, x1, y0, y1, c, seed=5):
+    """Scenery for the pictures only: treetops from the edge of the planted forest to low hills on the horizon.
+
+    x0..y1 = where the planted forest can still be seen through; the carpet starts there at treetop height.
+    """
+    g = np.random.default_rng(seed)
+    side = np.concatenate([np.stack([a, b], -1) for a, b in (
+        (np.arange(x0, x1, 4.0), np.full(len(np.arange(x0, x1, 4.0)), y0)), (np.full(len(np.arange(y0, y1, 4.0)), x1), np.arange(y0, y1, 4.0)),
+        (np.arange(x1, x0, -4.0), np.full(len(np.arange(x1, x0, -4.0)), y1)), (np.full(len(np.arange(y1, y0, -4.0)), x0), np.arange(y1, y0, -4.0)))])
+    mid = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
+    out = unit((side - mid) / np.array([x1 - x0, y1 - y0]))
+    d = [0.0]
+    while d[-1] < 6500:
+        d.append(d[-1] + 3.6 + d[-1] * .035)
+    d, n = np.array(d), len(side)
+    p = side[None] + out[None] * d[:, None, None]
+    x, y = p[..., 0], p[..., 1]
+    hill = lambda k, a: np.sin(x / k + a) * np.cos(y / k * .83 + a * 1.7) + .5 * np.sin(x / k * 2.3 + y / k * 1.4 + a * 3) + .25 * np.cos(x / k * 4.7 - y / k * 5.1 + a)
+    far = np.clip((d - 350) / 2600, 0, 1)[:, None] ** 1.3
+    z = 9.5 + g.uniform(-3.2, 3.2, x.shape) * np.clip(1.2 - d / 5200, .35, 1)[:, None] + far * (105 + 74 * hill(620, 1.1) + 62 * hill(1500, 4.0))
+    z[0] = 2.0
+    v = np.stack([x, y, z], -1).reshape(-1, 3)
+    a, i = np.meshgrid(np.arange(len(d) - 1) * n, np.arange(n), indexing="ij")
+    j = (i + 1) % n
+    q = np.stack([a + i, a + n + i, a + n + j, a + j], -1).reshape(-1, 4)
+    return add(_mesh("treetops", v, np.vstack([q[:, :3], q[:, [0, 2, 3]]]), ["treetops"], np.zeros(2 * len(q))), "treetops", c)

@@ -7,6 +7,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import sys
 import time
 import bpy
@@ -21,6 +22,7 @@ import lanes as L
 import nature
 import render
 import site_ground as SG
+import site_plan
 import town_lane
 from screens import lane_screen
 from shots import SHOTS
@@ -74,6 +76,19 @@ def air(n):
     return dict(lane=n, pos=(e * r * .55, -r * .78, r * .62), look=(0, -d * .04, 0), lens=28, mode="day")
 
 
+def save(path):
+    """Saves the scene with its textures in a tex folder beside it and relative paths, so the folder can be moved."""
+    tex = os.path.join(os.path.dirname(path), "tex")
+    os.makedirs(tex, exist_ok=True)
+    old = {i: bpy.path.abspath(i.filepath) for i in bpy.data.images if i.source == "FILE" and i.filepath}
+    for i, f in old.items():
+        shutil.copy(f, tex)
+        i.filepath = "//tex/" + os.path.basename(f)
+    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True, relative_remap=False)
+    for i, f in old.items():
+        i.filepath = f
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="out"), ap.add_argument("--lanes", default="1,2,3,4,5,6,7,8,9,10,11"), ap.add_argument("--shots", default="")
@@ -84,9 +99,10 @@ def main():
     say = lambda *x: print(f"[{time.time() - t0:6.1f}s]", *x, flush=True)
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
+    a.out = os.path.abspath(a.out)
     os.makedirs(a.out, exist_ok=True)
     want = [q for q in a.shots.split(",") if q]
-    shots = {q: air(int(q[:2])) if q.endswith("_air") else SHOTS[q] for q in want}
+    shots = {q: SHOTS[q] if q in SHOTS else air(int(q[:2])) for q in want}
     nature.library()
     s = SG.Site(kit.coll("site"))
     s.network()
@@ -105,6 +121,8 @@ def main():
             v.z = 0
             v = v.normalized() if v.length > .1 else Vector((1, 0, 0))
             cams.append((p.x + v.x * 14, p.y + v.y * 14, 34, q.get("grass_n", 60000), p.x, p.y, math.atan2(v.y, v.x)))
+    with open(os.path.join(a.out, "layout.json"), "w") as f:
+        json.dump(site_plan.collect(s, info, SG.LANES, SG.gates, SG.lane_matrix), f, separators=(",", ":"))
     s.slabs()
     s.finish(a.out, cams, a.fast)
     SG.road_furniture(s)
@@ -114,7 +132,7 @@ def main():
         check_build.run(a.check, s)
         say("checked", a.check)
     if a.save:
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save), compress=True)
+        save(os.path.abspath(a.save))
         say("saved", a.save)
     w, h = (int(v) for v in a.size.split("x"))
     for name, q in shots.items():

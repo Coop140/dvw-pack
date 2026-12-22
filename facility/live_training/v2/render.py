@@ -128,7 +128,7 @@ def _sunset(az, strength, clouds=1.0, glow=1.0):
 
 
 MODES = {   # sun height, sun direction, sky, sun, exposure, light lines
-    "day": dict(sun_el=36, sun_az=215, sky=.13, sun=7.5, exposure=.62, lights=.35, sun_col=(1, .92, .80)),
+    "day": dict(sun_el=36, sun_az=215, sky=.13, sun=7.5, exposure=.62, lights=.35, sun_col=(1, .92, .80), haze=(.42, .50, .60)),
     "dusk": dict(sun_el=3.0, sun_az=262, sky=1.55, sun=.55, exposure=1.15, lights=1.7, sun_col=(1, .45, .20), clouds=1.0),
     "inside": dict(sun_el=3.0, sun_az=262, sky=1.2, sun=.4, exposure=.75, lights=2.4, rooms=.08, sun_col=(1, .45, .20), clouds=1.0),
     "night": dict(sun_el=-6, sun_az=262, sky=.5, sun=.0, exposure=1.6, lights=1.0, sun_col=(.6, .7, 1)),
@@ -146,6 +146,9 @@ def mode(name, w=1600, h=900, samples=96, az=None, **k):
     v = bpy.context.scene.view_settings                # a camera indoors is set to the lamps, so white looks white
     v.use_white_balance, v.white_balance_temperature = name == "inside", m.get("kelvin", 4300)
     bpy.data.objects["Sun"].data.color = m["sun_col"]
+    t = bpy.data.materials.get("treetops")
+    if t:
+        t.node_tree.nodes["Emission"].inputs[0].default_value = (*m.get("haze", (.150, .115, .125)), 1)
     kit.set_lights(m["lights"], m.get("rooms", 1.0))
 
 

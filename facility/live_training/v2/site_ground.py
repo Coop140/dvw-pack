@@ -28,7 +28,7 @@ LANES = {1: (134, 84, 236, 144, 2.29, "s", "Mock Town"), 2: (52, 218, 74, 56, -1
          10: (208, 552, 76, 56, 3.44, "w", "Warehouse B"), 11: (72, 590, 108, 40, -5.73, "e", "Ship")}
 MAIN = [(136, -163.2), (136, -590)]
 LOOP = [(136, -588), (136.3, -596), (139.5, -603.5), (146, -607.2), (152.6, -604), (154.6, -597), (151.4, -590.4), (145, -587.6), (139.6, -583), (136.6, -575)]
-TOWN = [(38, -159.6), (72, -160.2), (136, -162.6), (190, -164.6), (242, -167.2)]
+TOWN = [(72.3, -150.6), (72.2, -153.6), (72.1, -157.0), (73.3, -160.0), (76.6, -161.2), (90, -161.3), (136, -162.6), (172, -164.2), (184.6, -164.6), (188.6, -162.8), (190.0, -159.6), (190.2, -156.4), (190.3, -155.2)]    # out of the entry gate, past the end of the main road, into the exit gate
 HQ = [(345, -282.6), (310, -282), (292.1, -282.2), (274.3, -282.1), (256.6, -279.9), (238.9, -277.5), (221.5, -280.6), (205.6, -288.7), (189.4, -296.2), (171.7, -298.1), (153.9, -298.1), (136, -298)]
 
 
@@ -178,10 +178,7 @@ class Site:
                 o = gates(n)[2]
                 a = M @ Vector((*g, 0))
                 d = (M.to_3x3() @ Vector((*o, 0)))
-                if n == 1:
-                    b = (a.x + .3, a.y - 7)
-                    s.road(None, [(a.x - d.x * 3, a.y - d.y * 3), (a.x, a.y), b], 5, curve=False)
-                else:
+                if n > 1:                              # the Mock Town road runs through both of its gates already
                     # leave the gate square, then meet the main road square
                     side = 1 if o[0] > 0 else -1
                     gap = abs(136 - a.x)
@@ -385,6 +382,7 @@ class Site:
         idx = g.choice([0, 1, 2, 3, 4, 5], len(tx), p=[.26, .22, .2, .14, .12, .06])
         scl = g.uniform(.78, 1.18, len(tx))
         nature.scatter("forest", "lib_pine", np.stack([tx, ty, tz], -1), scl, idx, c, 1)
+        nature.backdrop(-232, 512, -852, 222, coll("backdrop"))
         near = inside(tx, ty)
         spots = [{"x": round(float(a), 2), "y": round(float(b), 2), "kind": "pine", "scale": round(float(d), 2)} for a, b, d, e in zip(tx, ty, scl, near) if e]
         for kind, lib in (("oak", "lib_oak"), ("pine", "lib_pine")):

@@ -235,7 +235,7 @@ def landmarks(s, c, M, t, h):
         F.band(mb, F.inside(g), .05, g.z + 3.02, g.z + 3.17, "render_band")
     add(mb.mesh("L01_school_bands"), "L01_school_bands", c, B)
     B = A["police station"]
-    F.sign(c, B, 7.5, y, 2.60, 2.4, .40, "POLICE"), D.sconce(c, B, 4.4, y, 1.9), D.sconce(c, B, 10.6, y, 1.9)
+    F.sign(c, B, 7.5, y, 2.66, 2.4, .40, "POLICE"), D.sconce(c, B, 4.4, y, 1.9), D.sconce(c, B, 10.6, y, 1.9)
     mb = MB()
     F.band(mb, F.inside(h["police station"].plan.floors[0]), .04, -.3, .6, "render_band", F.door_cuts(h["police station"].plan.floors[0]))
     mb.tube((11.8, 10.2, 3.2), (11.8, 10.2, 13.5), .10, "dvw_trim", 8, .04)
@@ -328,7 +328,7 @@ def along(line, step, off, side, start=0.0):
 
 def street_life(s, c, M, t, pave, r):
     doors = unary_union([q for h in t.houses for q in h.doors])
-    taken = [doors.buffer(.25), unary_union([h.shape for h in t.houses]).buffer(.1), unary_union([box(-65, -74, -53, -66), box(53, -74, 65, -66)])]
+    taken = [doors.buffer(.25), unary_union([h.shape for h in t.houses]).buffer(.1), unary_union([box(-67, -74, -51, -59), box(51, -74, 67, -59)])]      # houses, doors, both gates
     used = []
 
     def free(x, y, pad=.3, on=None):
@@ -432,8 +432,7 @@ def street_life(s, c, M, t, pave, r):
     add(mb.mesh("L01_school_wall"), "L01_school_wall", c, M)
     for px, py, k in ((15.6, -51.8, .6), (28.0, -52.0, .65), (28.2, -61.4, .6)):
         s.tree(M, px, py, "oak", int(px) % 3, k)
-    for px, py, d in ((-55.0, -52.6, 96), (-57.0, -69.0, 90)):
-        P.place(P.sandbags, c, M, px, py, 0, d, L=2.4, rows=5)
+    P.place(P.sandbags, c, M, -55.0, -52.6, 0, 96, L=2.4, rows=5)
     # trees round the outside
     lim = TP.LIMIT.buffer(.5)
     for _ in range(240):

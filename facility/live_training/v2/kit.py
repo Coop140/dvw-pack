@@ -48,7 +48,7 @@ MATS = {
 MEAN = {"bark": (.0585, .0398, .0262), "brick": (.2787, .1182, .0816), "carpet": (.2914, .2749, .2512), "claytile": (.2713, .091, .0458), "cmu": (.3286, .309, .271), "concrete": (.327, .3053, .2688),
         "corrugated": (.5387, .5503, .5503), "dirt": (.2598, .1812, .1058), "grass": (.106, .1119, .0334), "gravel": (.1657, .1433, .1164), "mud": (.4002, .2731, .1556), "paint": (.7015, .7015, .6875),
         "planks": (.2372, .1625, .0899), "plywood": (.5512, .3675, .1771), "rooffelt": (.1811, .1718, .1515), "rust": (.5151, .4784, .4484), "shingle": (.0998, .0915, .0837), "siding": (.702, .6888, .6522),
-        "stucco": (.677, .6555, .6073), "tile": (.5151, .4803, .4177), "woodfloor": (.2392, .1118, .045), "panel": (.3468, .3468, .3468), "board": (.2644, .2644, .2543), "stone": (.2256, .1893, .1548), "batten": (.3137, .3137, .3137)}
+        "stucco": (.677, .6555, .6073), "tile": (.5151, .4803, .4177), "woodfloor": (.2392, .1118, .045), "panel": (.3468, .3468, .3468), "board": (.2644, .2644, .2543), "stone": (.2256, .1893, .1548), "batten": (.3137, .3137, .3137), "plate": (.56, .5453, .5221)}
 
 
 def lin(h):
@@ -72,11 +72,11 @@ DARK = {
     "tile_floor": ("tile", "#5F5E5B", .3, .8, 0, 0), "wood_floor": ("woodfloor", "#5C4634", .42, 1, 0, 0), "carpet": ("carpet", "#3B3A3D", .95, 1, 0, 0), "carpet_grey": ("carpet", "#565A5E", .95, 1, 0, 0), "steel_floor": ("rust", "#44474A", .55, 1, 0, .2),
     "shingle_grey": ("shingle", "#4A4C4F", .95, 1, 0, 0), "shingle_brown": ("shingle", "#3F3730", .95, 1, 0, 0), "shingle_dark": ("shingle", "#303133", .95, 1, 0, 0), "claytile": ("claytile", "#3D2E27", .85, 1, 0, 0),
     "zinc": ("corrugated", "#55585B", .5, 1, .5, .25), "clad_white": ("corrugated", "#6F7173", .55, 1, .2, 0), "clad_rust": ("corrugated", "#5A3E30", .78, 1, .7, 0), "clad_green": ("corrugated", "#39433C", .5, 1, .4, 0), "clad_blue": ("corrugated", "#2E3B49", .5, 1, .35, 0), "clad_grey": ("corrugated", "#55585B", .5, 1, .4, 0),
-    "hull_blue": ("rust", "#1E2023", .45, 1, 0, 0), "hull_red": ("rust", "#3A2B27", .6, 1, 0, 0), "deck_green": ("rust", "#3F4346", .7, 1, 0, 0), "deck_red": ("rust", "#34373A", .7, 1, 0, 0), "ship_buff": ("rust", "#3B3E42", .5, 1, 0, 0), "ship_grey": ("rust", "#54575B", .5, 1, 0, 0),
+    "hull_blue": ("plate", "#1E2023", .45, 1, 0, 0), "hull_red": ("plate", "#3A2B27", .6, 1, 0, 0), "deck_green": ("plate", "#3F4346", .7, 1, 0, 0), "deck_red": ("plate", "#34373A", .7, 1, 0, 0), "ship_buff": ("plate", "#3B3E42", .5, 1, 0, 0), "ship_grey": ("plate", "#54575B", .5, 1, 0, 0),
     "paint_yellow": ("rust", "#8A7434", .5, 1, .3, 0), "paint_red": ("rust", "#4E2622", .5, 1, .3, 0), "paint_green": ("paint", "#26352B", .5, 1, .3, 0), "paint_blue": ("rust", "#28323E", .5, 1, .3, 0), "paint_olive": ("rust", "#43463A", .6, 1, .4, 0), "paint_orange": ("rust", "#5A4632", .5, 1, .3, 0), "rusty": ("rust", "#5A4438", .8, 1, .5, .2),
     "cloth_dark": ("carpet", "#2A2A2B", .95, 1, 0, 0), "cloth_red": ("carpet", "#4A2A2A", .95, 1, 0, 0), "cloth_blue": ("carpet", "#36424F", .95, 1, 0, 0), "cloth_white": ("carpet", "#A7A39A", .95, 1, 0, 0), "canvas_tan": ("carpet", "#7C6F5A", .95, 1, 0, 0), "canvas_green": ("carpet", "#454A3B", .95, 1, 0, 0), "sand_bag": ("carpet", "#7A6E58", .95, 1, .4, 0),
     "planks": ("planks", "#6B5642", .8, 1, .4, 0), "planks_grey": ("planks", "#625C54", .85, 1, .5, 0), "planks_dark": ("planks", "#352B24", .75, 1, .3, 0), "timber": ("planks", "#6E573F", .7, .6, .1, 0), "soil": ("dirt", "#3A332B", .97, 1, 0, 0),
-    "ship_white": ("rust", "#83827E", .5, 1, .2, 0), "sign_black": (None, "#17181A", .5, 0, 0, 0), "sign_white": (None, "#E9E6DD", .55, 0, 0, 0), "sign_green": (None, "#1E3527", .55, 0, 0, 0), "sign_red": (None, "#17181A", .55, 0, 0, 0), "trim_dark": ("paint", "#1B1C1E", .42, .4, .05, .1), "steel_grey": ("paint", "#4A4D51", .48, .6, .2, .3), "galv": ("paint", "#77797B", .45, .6, .3, .5),
+    "ship_white": ("plate", "#83827E", .5, 1, .2, 0), "sign_black": (None, "#17181A", .5, 0, 0, 0), "sign_white": (None, "#E9E6DD", .55, 0, 0, 0), "sign_green": (None, "#1E3527", .55, 0, 0, 0), "sign_red": (None, "#17181A", .55, 0, 0, 0), "trim_dark": ("paint", "#1B1C1E", .42, .4, .05, .1), "steel_grey": ("paint", "#4A4D51", .48, .6, .2, .3), "galv": ("paint", "#77797B", .45, .6, .3, .5),
     "fruit_red": (None, "#6E2B22", .55, 0, 0, 0), "fruit_green": (None, "#566331", .55, 0, 0, 0), "fruit_gold": (None, "#8A6A2C", .6, 0, 0, 0), "fruit_brown": (None, "#5B4030", .7, 0, 0, 0), "brass": (None, "#7A6238", .35, 0, 0, .8),
     "dvw_walk": ("concrete", "#7F7C77", .36, .5, .20, 0),
     "stone_dark": (None, "#39393B", .92, 0, 0, 0), "stone_mid": (None, "#545352", .92, 0, 0, 0), "stone_pale": (None, "#72706C", .92, 0, 0, 0), "town_paving": ("concrete", "#686662", .26, .35, .15, 0), "roof_grey": ("rooffelt", "#4C4B49", .95, 1, 0, 0),
@@ -203,6 +203,23 @@ def mat(name):
         L.new(geo.outputs["Backfacing"], one.inputs[1]), L.new(one.outputs[0], inv.inputs[0]), L.new(lw.outputs["Fresnel"], inv.inputs[1])
         L.new(inv.outputs[0], mx.inputs[0]), L.new(t.outputs[0], mx.inputs[1]), L.new(g.outputs[0], mx.inputs[2]), L.new(mx.outputs[0], out.inputs[0])
         N.remove(b)
+        return m
+    if name == "treetops":                        # forest seen from far away: crowns as bumps, haze with distance (colour set in render.mode)
+        geo, v, r = N.new("ShaderNodeNewGeometry"), N.new("ShaderNodeTexVoronoi"), N.new("ShaderNodeValToRGB")
+        v.inputs["Scale"].default_value = .24
+        r.color_ramp.elements[0].color, r.color_ramp.elements[1].color = (.060, .092, .033, 1), (.006, .011, .005, 1)
+        r.color_ramp.elements[1].position = .75
+        bp = N.new("ShaderNodeBump")
+        bp.invert, bp.inputs["Distance"].default_value = True, 5
+        cam, k, ex, hz, mx = N.new("ShaderNodeCameraData"), N.new("ShaderNodeMath"), N.new("ShaderNodeMath"), N.new("ShaderNodeEmission"), N.new("ShaderNodeMixShader")
+        k.operation, k.inputs[1].default_value, ex.operation, ex.inputs[0].default_value = "MULTIPLY", -1 / 15000, "SUBTRACT", 1
+        e = N.new("ShaderNodeMath")
+        e.operation = "EXPONENT"
+        L.new(geo.outputs["Position"], v.inputs["Vector"]), L.new(v.outputs["Distance"], r.inputs[0]), L.new(r.outputs[0], b.inputs["Base Color"])
+        L.new(v.outputs["Distance"], bp.inputs["Height"]), L.new(bp.outputs[0], b.inputs["Normal"])
+        L.new(cam.outputs["View Distance"], k.inputs[0]), L.new(k.outputs[0], e.inputs[0]), L.new(e.outputs[0], ex.inputs[1])
+        L.new(ex.outputs[0], mx.inputs[0]), L.new(b.outputs[0], mx.inputs[1]), L.new(hz.outputs[0], mx.inputs[2]), L.new(mx.outputs[0], N["Material Output"].inputs[0])
+        b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = 1, 0
         return m
     if name in ("chainlink", "meshpanel"):
         im, uv = N.new("ShaderNodeTexImage"), N.new("ShaderNodeUVMap")

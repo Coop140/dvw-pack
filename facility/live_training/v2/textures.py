@@ -16,7 +16,7 @@ TILE = {
     "siding": (2.4, 1.6), "shingle": (2.0, 2.0), "corrugated": (2.0, 4.0), "planks": (1.6, 2.4),
     "plywood": (2.44, 2.44), "tile": (1.2, 1.2), "woodfloor": (1.6, 1.6), "carpet": (1.0, 1.0),
     "rooffelt": (4.0, 4.0), "paint": (2.0, 2.0), "rust": (2.0, 2.0), "bark": (1.0, 1.0), "claytile": (1.6, 1.6),
-    "panel": (4.8, 4.8), "board": (3.0, 3.0), "stone": (3.0, 3.0), "batten": (1.2, 2.4),
+    "panel": (4.8, 4.8), "board": (3.0, 3.0), "stone": (3.0, 3.0), "batten": (1.2, 2.4), "plate": (6.0, 6.0),
 }
 
 
@@ -311,6 +311,27 @@ def rust(n=1024):
     base = solid(n, n, 210, 208, 204) * (.88 + .16 * b)[..., None]
     rst = ramp(b, (72, 40, 26), (122, 66, 36), (156, 92, 52))
     return mix(base, rst, m), b * .2 + m * .3, 1.0
+
+
+def plate(n=2048):
+    """Painted ship plate: welded strakes 2 m high, small rust spots that gather at the seams, faint runs below them."""
+    rng = np.random.default_rng(211)
+    a, b, f = noise(n, n, 212, 1, 7, 1.2), noise(n, n, 213, 5, 60, .9), noise(n, n, 214, 40, 420, .35)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    s = n / 3
+    row = (yy // s).astype(int) % 3
+    off = rng.uniform(0, n, 3)[row]
+    d = np.minimum(np.abs((yy + s / 2) % s - s / 2), np.abs((xx - off + n / 2) % n - n / 2))
+    weld, near = ss(7, 1, d), np.exp(-d / 60)
+    spot = ss(.655, .74, f * .52 + b * .42 + near * .11 + a * .05)
+    run, w = np.zeros((n, n), np.float32), spot.astype(np.float32)
+    for k in range(1, 90):
+        run = np.maximum(run * .965, np.roll(w, k * 3, 0) * .965 ** k) if k % 3 == 0 else run
+    run = cv2.GaussianBlur(run, (0, 0), 2.2)
+    base = solid(n, n, 206, 205, 202) * (.86 + .14 * a + .08 * b)[..., None]
+    col = mix(base, solid(n, n, 118, 74, 48), np.clip(run * 1.3, 0, 1) * .5)
+    col = mix(col, ramp(f, (74, 44, 30), (112, 64, 38), (140, 86, 52)), spot * .9)
+    return col * (1 - .07 * weld)[..., None], weld * .30 + a * 1.4 + b * .10 - spot * .1, 2.0
 
 
 def claytile(n=1024):
