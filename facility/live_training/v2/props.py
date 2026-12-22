@@ -39,12 +39,6 @@ def lamp(mb, h=6.5, arm=1.4):
     mb.tube((0, 0, h - .05), (0, -arm, h + .22), .035, "galv", 8), mb.box(-.13, -arm - .5, h + .17, .13, -arm + .06, h + .27, "steel_grey"), mb.box(-.10, -arm - .45, h + .16, .10, -arm, h + .172, "ship_white")
 
 
-def floodlight(mb, h=9):
-    mb.tube((0, 0, -.2), (0, 0, h), .11, "galv", 10, .07), mb.box(-.9, -.05, h - .1, .9, .05, h, "galv")
-    for x in (-.7, 0, .7):
-        mb.box(x - .22, -.24, h, x + .22, -.05, h + .34, "steel_grey"), mb.face([(x - .19, -.245, h + .03), (x + .19, -.245, h + .03), (x + .19, -.245, h + .31), (x - .19, -.245, h + .31)], "ship_white", (0, -1, 0))
-
-
 def wire(mb, p, q, sag=.5, r=.011, n=10, m="black"):
     p, q = Vector(p), Vector(q)
     pts = [p.lerp(q, i / n) - Vector((0, 0, sag * 4 * (i / n) * (1 - i / n))) for i in range(n + 1)]
@@ -125,37 +119,6 @@ def line_of_poles(c, pts, M=None, tx=(), h=9.5):
 
 
 # ---- fences and walls --------------------------------------------------------------------
-def chain_fence(c, pts, M, h=2.4, barbed=False, gaps=(), name="fence"):
-    """Chain-link fence along points; gaps = [(segment, from, to)] in metres are left open."""
-    mb, g = MB(), MB()
-    for i, (a, b) in enumerate(zip(pts, pts[1:])):
-        a, b = Vector((*a, 0)), Vector((*b, 0))
-        L = (b - a).length
-        d = (b - a) / L
-        cuts = [(0, L)]
-        for s, u, v in gaps:
-            if s == i:
-                cuts = [r for p, q in cuts for r in ((p, min(q, u)), (max(p, v), q)) if r[1] - r[0] > .1]
-        for u, v in cuts:
-            n = max(1, round((v - u) / 3))
-            for k in range(n + 1):
-                p = a + d * (u + (v - u) * k / n)
-                end = k in (0, n)
-                mb.tube(p - Vector((0, 0, .1)), p + Vector((0, 0, h)), .038 if end else .028, "galv", 6)
-                if barbed:
-                    s = Vector((-d.y, d.x, 0)) * .3
-                    mb.tube(p + Vector((0, 0, h)), p + s + Vector((0, 0, h + .32)), .018, "galv", 4)
-            p, q = a + d * u, a + d * v
-            mb.tube(p + Vector((0, 0, h - .02)), q + Vector((0, 0, h - .02)), .021, "galv", 6)
-            mb.tube(p + Vector((0, 0, .06)), q + Vector((0, 0, .06)), .006, "galv", 3)
-            if barbed:
-                s = Vector((-d.y, d.x, 0)) * .3
-                for f in (.25, .6, 1):
-                    mb.tube(p + s * f + Vector((0, 0, h + .32 * f)), q + s * f + Vector((0, 0, h + .32 * f)), .006, "galv", 3, caps=False)
-            g.face([tuple(p + Vector((0, 0, .03))), tuple(q + Vector((0, 0, .03))), tuple(q + Vector((0, 0, h))), tuple(p + Vector((0, 0, h)))], "chainlink")
-    add(mb.mesh(name + "_posts"), name + "_posts", c, M), add(g.mesh(name + "_mesh"), name + "_mesh", c, M)
-
-
 def board_fence(c, pts, M, h=1.83, m="fence_wood", picket=False, seed=0, name="board_fence"):
     mb, r = MB(), rng("bf", seed)
     for a, b in zip(pts, pts[1:]):
@@ -244,68 +207,6 @@ def wall_run(mb, pts, h, t, m, cap=None, gaps=(), wob=0, seed=0, base=.3, razor=
 
 
 # ---- signs and gates ---------------------------------------------------------------------
-def sign_panel(c, M, x, y, deg, lines, w=2.4, h=1.2, z=1.1, back="sign_black", band=None, posts=True, key=""):
-    """Flat panel on two posts. lines = [(text, size, height above the panel's bottom, colour)]"""
-    mb = MB()
-    mb.box(-w / 2, -.02, z, w / 2, .02, z + h, back)
-    if band:
-        mb.box(-w / 2, -.024, z, w / 2, -.02, z + band[1], band[0])
-    for x0 in ((-w / 2 + .18, w / 2 - .18) if posts else ()):
-        mb.box(x0 - .035, .02, -.2, x0 + .035, .09, z + h - .06, "galv")
-    nm = f"sign_{key}"
-    T = M @ TR(x, y, 0, deg)
-    add(mb.mesh(nm), nm, c, T)
-    for i, (t, sz, hh, col) in enumerate(lines):
-        add(text_mesh(f"{nm}_text{i}", t, sz, col), f"{nm}_text{i}", c, T @ TR(0, -.026, z + hh))
-
-
-def lane_gate(c, M, x, y, deg, lane, title, exit_=False, w=5.6):
-    """Steel portal over the lane road with its sign, a raised barrier arm and block footings."""
-    col, sg, word = ("paint_red", "sign_red", "EXIT") if exit_ else ("paint_green", "sign_green", "ENTRY")
-    T = M @ TR(x, y, 0, deg)
-
-    def frame(mb):
-        for s in (-1, 1):
-            u = s * w / 2
-            mb.box(u - .09, -.09, 0, u + .09, .09, 4.9, col), mb.cbox(u, 0, -.3, .7, .7, .62, "concrete")
-            mb.box(u - .10, -.10, .32, u + .10, .10, 1.0, "paint_yellow"), mb.box(u - .102, -.102, .5, u + .102, .102, .68, "sign_black"), mb.box(u - .102, -.102, .84, u + .102, .102, .92, "sign_black")
-            mb.tube((u, 0, 4.1), (u - s * .8, 0, 4.82), .045, col, 6)
-        mb.box(-w / 2, -.08, 4.74, w / 2, .08, 4.9, col), mb.box(-w / 2, -.05, 4.02, w / 2, .05, 4.12, col)
-        mb.box(-2.2, -.14, 3.95, 2.2, -.09, 4.95, "sign_black"), mb.box(-2.2, -.146, 3.95, -1.02, -.14, 4.95, sg)
-        mb.box(-2.2, .09, 3.95, 2.2, .14, 4.95, "sign_red" if exit_ else "sign_black")
-        u = w / 2 + .75
-        mb.cbox(u, 0, 0, .42, .36, 1.05, "paint_yellow")
-        a = math.radians(83)
-        for i in range(7):
-            p, q = i * .72, (i + 1) * .72
-            mb.tube((u - p * math.cos(a), -.22, 1.0 + p * math.sin(a)), (u - q * math.cos(a), -.22, 1.0 + q * math.sin(a)), .045, "paint_red" if i % 2 else "ship_white", 8)
-    add(proto(f"lane_gate_{word.lower()}", frame), f"L{lane:02d}_gate_{word.lower()}", c, T)
-    n = f"gate_L{lane:02d}_{word}"
-    size = min(.36, 3.0 / (len(title) * .68))
-    for t, sz, u, z in ((word, .27, -1.61, 4.45), (f"LANE {lane}", .30, .62, 4.68), (title.upper(), size, .62, 4.24)):
-        add(text_mesh(f"{n}_{t[:9]}", t, sz, "sign_white"), f"{n}_text", c, T @ TR(u, -.15, z))
-    for t, sz, z in ((("NO ENTRY", .36, 4.62), ("EXIT ONLY", .22, 4.18)) if exit_ else ((f"LANE {lane}", .30, 4.62), ("KEEP CLEAR", .22, 4.20))):
-        add(text_mesh(f"{n}_back_{t[:5]}", t, sz, "sign_white"), f"{n}_text", c, T @ TR(0, .15, z, 180))
-
-
-def shelter(mb, w=6, d=3.4):
-    """Open briefing shelter: steel posts, sheet roof, benches and a board."""
-    mb.box(-w / 2 - .3, -d / 2 - .3, -.25, w / 2 + .3, d / 2 + .3, .06, "concrete")
-    for x in (-w / 2 + .1, 0, w / 2 - .1):
-        for y, h in ((-d / 2 + .1, 2.75), (d / 2 - .1, 2.4)):
-            mb.box(x - .05, y - .05, .06, x + .05, y + .05, h, "steel_grey")
-        mb.tube((x, -d / 2 - .3, 2.82), (x, d / 2 + .3, 2.38), .05, "steel_grey", 4)
-    mb.face([(-w / 2 - .3, -d / 2 - .4, 2.94), (w / 2 + .3, -d / 2 - .4, 2.94), (w / 2 + .3, d / 2 + .4, 2.46), (-w / 2 - .3, d / 2 + .4, 2.46)], "clad_green", (0, 0, 1))
-    mb.face([(-w / 2 - .3, -d / 2 - .4, 2.90), (w / 2 + .3, -d / 2 - .4, 2.90), (w / 2 + .3, d / 2 + .4, 2.42), (-w / 2 - .3, d / 2 + .4, 2.42)], "zinc", (0, 0, -1))
-    mb.box(-w / 2 + .1, d / 2 - .13, .5, w / 2 - .1, d / 2 - .09, 2.1, "plywood")
-    mb.box(-.95, d / 2 - .17, 1.0, .95, d / 2 - .13, 2.0, "ship_white")
-    for y in (-.75, .55):
-        for x0, x1 in ((-w / 2 + .5, -.35), (.35, w / 2 - .5)):
-            mb.box(x0, y - .16, .46, x1, y + .16, .52, "planks")
-            for x in (x0 + .2, x1 - .2):
-                mb.box(x - .04, y - .14, .06, x + .04, y + .14, .46, "steel_grey")
-
-
 # ---- yard kit ----------------------------------------------------------------------------
 def container(mb, L=6.06, m="paint_blue"):
     W, H = 2.44, 2.59
@@ -330,33 +231,6 @@ def container(mb, L=6.06, m="paint_blue"):
         mb.box(L / 2 - .08, y - W / 4 + .1, .16, L / 2 - .02, y + W / 4 - .02, H - .1, m)
         for d in (-.28, .22):
             mb.tube((L / 2 + .005, y + d, .1), (L / 2 + .005, y + d, H - .05), .019, "galv", 6), mb.box(L / 2 - .01, y + d - .02, 1.0, L / 2 + .03, y + d + .26, 1.05, "galv")
-
-
-def trailer(mb, L=12.2):
-    """Box semi-trailer backed to a dock, doors at y = 0 end, floor 1.2 m up."""
-    mb.box(-1.27, -L, 1.15, 1.27, 0, 1.25, "steel_grey"), mb.box(-1.28, -L, 1.25, 1.28, -.02, 3.95, "clad_white"), mb.box(-1.30, -L - .02, 3.9, 1.30, 0, 3.98, "alu")
-    for x in (-1.24, 1.24):
-        for y in (-L + .06, -.08):
-            mb.box(x - .05, y - .05, 1.25, x + .05, y + .05, 3.95, "alu")
-    for x in (-.45, .45):
-        mb.box(x - .06, -L + .5, .9, x + .06, -.5, 1.15, "steel_grey")
-    for y in (-1.6, -2.9):
-        mb.tube((-1.05, y, .52), (1.05, y, .52), .07, "steel_grey", 6)
-        for x in (-1.22, -.90, .62, .94):
-            mb.tube((x, y, .52), (x + .28, y, .52), .52, "rubber", 18), mb.tube((x - .005, y, .52), (x + .285, y, .52), .27, "alu", 12)
-    for x in (-.8, .8):
-        mb.box(x - .06, -L + 2.4, 0, x + .06, -L + 2.55, 1.15, "steel_grey"), mb.cbox(x, -L + 2.47, 0, .3, .3, .05, "steel_grey")
-    mb.box(-1.2, -.35, .5, 1.2, -.28, .62, "paint_red")
-
-
-def forklift(mb):
-    mb.box(-.55, -.9, .28, .55, .95, .95, "paint_yellow"), mb.box(-.52, .45, .3, .52, 1.15, 1.15, "steel_grey"), mb.box(-.25, -.05, .95, .25, .42, 1.12, "rubber"), mb.box(-.25, .38, 1.1, .25, .5, 1.6, "rubber")
-    for x in (-.5, .5):
-        for y in (-.62, .72):
-            mb.tube((x, y, .95), (x, y * .8, 2.15), .03, "trim_dark", 6)
-        mb.tube((x - .1, -.65, .30), (x + .1, -.65, .30), .30, "rubber", 14), mb.tube((x - .08, .8, .25), (x + .08, .8, .25), .25, "rubber", 14)
-        mb.box(x * .7 - .05, -1.05, .05, x * .7 + .05, -.92, 2.15, "steel_grey"), mb.box(x * .55 - .05, -2.1, .06, x * .55 + .05, -1.05, .10, "steel_grey")
-    mb.box(-.52, -.55, 2.13, .52, .62, 2.18, "trim_dark"), mb.box(-.45, -1.1, .5, .45, -1.04, 1.2, "steel_grey"), mb.tube((0, -.45, 1.0), (0, -.3, 1.35), .02, "trim_dark", 5), mb.tube((-.0, -.29, 1.36), (.0, -.27, 1.38), .17, "trim_dark", 12)
 
 
 def pallet(mb, load=0, m="canvas_tan"):
@@ -416,17 +290,6 @@ def block(mb):
     mb.cbox(0, 0, 0, 1.6, .8, .8, "concrete")
     for x in (-.4, .4):
         mb.cbox(x, 0, .8, .18, .18, .06, "concrete")
-
-
-def hesco(mb, n=4):
-    for i in range(n):
-        x = (i - n / 2) * 1.08
-        mb.box(x + .02, -.52, 0, x + 1.05, .52, 1.32, "canvas_tan", top="dirt")
-        for k in range(8):
-            u = x + .02 + k * .147
-            mb.tube((u, -.53, 0), (u, -.53, 1.35), .004, "galv", 3, caps=False)
-        for z in (.2, .5, .8, 1.1, 1.34):
-            mb.tube((x + .02, -.53, z), (x + 1.05, -.53, z), .004, "galv", 3, caps=False)
 
 
 def sandbags(mb, L=3.0, rows=6):
@@ -928,19 +791,6 @@ def bollard(mb, m="paint_yellow", h=1.0):
     mb.tube((0, 0, -.2), (0, 0, h), .085, m, 12), mb.tube((0, 0, h), (0, 0, h + .05), .085, m, 12, .04)
     for z in (.55, .78):
         mb.tube((0, 0, z), (0, 0, z + .1), .088, "sign_black", 12, caps=False)
-
-
-def cabin(mb):
-    """Gate hut 2.4 x 2.4 m."""
-    mb.box(-1.25, -1.25, 0, 1.25, 1.25, .15, "concrete"), mb.box(-1.2, -1.2, .15, 1.2, 1.2, 1.05, "ship_white"), mb.box(-1.2, -1.2, 2.15, 1.2, 1.2, 2.55, "ship_white"), mb.box(-1.4, -1.4, 2.55, 1.4, 1.4, 2.68, "steel_grey")
-    for x in (-1.16, 0, 1.16):
-        for y in (-1.16, 1.16):
-            mb.cbox(x, y, 1.05, .08, .08, 1.1, "ship_white")
-    for y in (-1.15, 1.15):
-        mb.cbox(0, y, 1.05, 2.3, .012, 1.1, "glass_dark")
-    for x in (-1.15, 1.15):
-        mb.cbox(x, 0, 1.05, .012, 2.3, 1.1, "glass_dark")
-    mb.box(-1.23, -.45, .17, -1.2, .45, 2.12, "steel_grey"), mb.box(-1.26, .28, 1.02, -1.23, .38, 1.06, "alu")
 
 
 def flagpole(mb, h=8, m="cloth_red"):

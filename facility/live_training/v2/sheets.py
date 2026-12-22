@@ -13,9 +13,6 @@ from plan import NO_LEAF, stair_numbers
 
 BG, GRID, GRID5, WHITE, DIM, ORANGE, GLASS, FILL = "#101417", "#1a2126", "#26313a", "#f2f4f5", "#93a1ab", "#FF6A0F", "#7fc4e8", "#171d21"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
-GROUPS = {"Entry ": "Entry", "Bath ": "Bath"}
-
-
 class Canvas:
     """Draws the same lines into a PNG and an SVG."""
 
