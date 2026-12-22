@@ -765,7 +765,7 @@ def lane09(s, c):
     s.rect(M, -5, -7.6, 6, 9.4, "conc"), s.rect(M, -6.4, 14.2, 3, 17.4, "conc"), s.rect(M, 18, -8.0, 26.4, -4.8, "conc")
     base = dict(trim="dvw_trim", frame="dvw_trim", door="panel_dark", out_door="panel_dark", roof="mud_roof", parapet=.55, coping="render_band", lit=.6, roller="dvw_trim", eaves="planks_dark")
     looks = {"house_1": dict(ext="render_clay", landing="E"), "house_2": dict(ext="render_bone", landing="W"), "house_3": dict(ext="render_slate", landing="S", cover="zinc"), "house_4": dict(ext="render_ochre"), "house_5": dict(ext="render_stone"),
-             "house_6": dict(ext="render_olive"), "house_7": dict(ext="render_bone"), "house_8": dict(ext="render_rust"), "chapel": dict(ext="render_bone", eaves="render_band")}
+             "house_6": dict(ext="render_olive"), "house_7": dict(ext="render_bone"), "house_8": dict(ext="render_rust"), "chapel": dict(ext="render_bone", eaves="render_band", lit=1)}
     at = {"house_1": TR(0, 0, Z), "house_2": TR(0, 0, Z), "house_3": TR(0, 0, Z), "house_4": spot(v["house_4"], 18.7, 23.2, Z, 5), "house_5": spot(v["house_5"], -19.8, 23.3, Z, -6), "house_6": spot(v["house_6"], -38, 19.5, Z, 10),
           "house_7": spot(v["house_7"], -34.8, -21.6, Z, 176), "house_8": spot(v["house_8"], -14.2, -21.4, Z, 185), "chapel": spot(v["chapel"], -8.7, 1.7, Z, 0)}
     W = {}
@@ -837,14 +837,22 @@ def lane09(s, c):
         P.wall_run(mb, pts, h, .24, m, cap="render_band", gaps=g)
     add(mb.mesh("L09_yard_walls"), "L09_yard_walls", c, M)
     # square, shop and yard life
-    put(c, M, P.well, [(.6, .6, 0)]), put(c, M, P.bench, [(4.8, 4.4, 90), (4.8, -2.6, 90), (-3.6, 7.8, 0)]), put(c, M, P.stall, [(3.6, -5.6, 180), (-.6, -5.8, 176)], m="canvas_tan")
+    put(c, M, P.well, [(.6, .6, 0)]), put(c, M, P.bench, [(4.8, 4.4, 90), (4.8, -2.6, 90), (2.0, 8.4, 0)]), put(c, M, P.stall, [(3.6, -5.6, 180), (-.6, -5.8, 176)], m="canvas_tan")
+    put(c, M, D.tree_ring, [(-1.6, 5.4, 0)], r=1.5, h=.46)
+    for y in (.45, 3.45, 6.95, 10.1):                                    # lanterns along the chapel, bulbs across the square
+        add(proto("lantern", P.lantern), "wall_light", c, W["chapel"] @ face((6.75, y), (1, 0), 2.45))
+    mb, post, wall = MB(), ((5.5, -6.9), (5.6, 1.0)), (-4.4, -1.0, 2.6)
+    for x, y in post:
+        mb.tube((x, y, -.3), (x, y, 4.1), .055, "planks_dark", 8)
+    add(mb.mesh("L09_light_poles"), "L09_light_poles", c, M)
+    P.string_lights(c, M, [((-5.2, wall[0], 3.9), (*post[0], 4.0)), ((*post[0], 4.0), (-5.2, wall[1], 3.9)), ((-5.2, wall[1], 3.9), (*post[1], 4.0)), ((*post[1], 4.0), (-5.2, wall[2], 3.9))], "L09_string_lights", .4)
     P.place(P.awning, c, W["house_2"], 24.2, -4.93, 2.35, 0, w=3.0, d=1.4, m="canvas_green"), D.plate(c, W["house_2"], 21.4, -4.93, 2.75, 0, "SHOP"), D.plate(c, W["house_3"], -3.4, 17.27, 2.86, 0, "GARAGE")
     put(c, M, P.crate, [(27.0, -6.0, 8), (28.2, -5.9, -6), (9.8, 27.6, 12), (11.0, 27.9, -4), (10.3, 27.7, 30, .9), (33, -28.4, 10)]), put(c, M, P.tyres, [(-8.0, 19.0, 0), (-7.9, 20.0, 0), (-8.6, 19.6, 0)]), put(c, M, P.drum, [(7.6, 19.0, 0), (8.2, 19.4, 0), (7.7, 19.8, 0), (-21.6, -2.4, 0)], m="rusty")
     put(c, M, P.firewood, [(-24.6, -5.0, 90), (-24.6, 1.0, 90), (-31.4, 25.6, 0)]), put(c, M, P.oven, [(-28.8, -25.6, 30), (-36, 25.4, 0)]), put(c, M, P.clothesline, [(-19.6, 29.2, 2), (-30.4, 7.4, 0)]), put(c, M, P.trellis, [(-14.0, -27.0, 185)]), put(c, M, P.haystack, [(29.6, 23.4, 0), (31.8, 20.6, 40)], s=.6), put(c, M, P.dumpster, [(36.6, 8.0, 90)])
     put(c, W["house_2"], P.tank, [(29.4, 5.4, 0, 2.904)]), put(c, W["house_1"], P.tank, [(-33.4, 5.0, 0, 2.904)]), put(c, W["house_1"], P.dish, [(-28, -5, 20, 2.904)]), put(c, W["house_2"], P.dish, [(21.4, 5.8, -10, 2.904)]), put(c, W["house_8"], P.dish, [(2, 6.5, 0, 2.904)]), put(c, W["house_1"], P.solar, [(-29.4 + 1.2 * i, 5.0, 0, 2.904) for i in range(3)])
     put(c, M, P.container, [(37.6, -29.4, 2), (37.8, -29.4, 3, 2.6)], m="dvw_clad"), put(c, M, P.jersey, [(32.6, -20.6, 14), (35.8, -28, 8)]), put(c, M, P.pallet, [(31.6, -30.0, 0), (33.1, -30.1, 4)], load=2), put(c, M, D.bollard, [(17.4 + 1.8 * i, -8.3, 0) for i in range(6)])
     put(c, M, P.sandbags, [(-22.6, 14.4, 12), (12.6, -13.4, -4)], L=2.6, rows=6)
-    for x, y, i, k in ((10.4, -3.6, 0, .55), (13.0, -3.4, 1, .5), (15.6, -3.8, 2, .55), (10.6, .6, 1, .5), (15.4, .8, 0, .52), (10.2, 5.2, 2, .55), (13.2, 5.6, 0, .5), (15.8, 5.0, 1, .55), (-2.2, 4.2, 0, .85), (-22.6, -14.8, 1, .8), (-41, 13.6, 2, .7), (28, 16.6, 0, .75), (-9.6, 27.0, 1, .7), (39.6, 2.0, 2, .8), (40.4, -7.4, 0, .75), (-45, -24, 1, .85), (-24.4, -23.0, 2, .7), (4, -18.4, 1, .8), (-3, -17.0, 0, .7), (33.6, 28.6, 1, .85)):
+    for x, y, i, k in ((10.4, -3.6, 0, .55), (13.0, -3.4, 1, .5), (15.6, -3.8, 2, .55), (10.6, .6, 1, .5), (15.4, .8, 0, .52), (10.2, 5.2, 2, .55), (13.2, 5.6, 0, .5), (15.8, 5.0, 1, .55), (-1.6, 5.4, 0, .85), (-22.6, -14.8, 1, .8), (-41, 13.6, 2, .7), (28, 16.6, 0, .75), (-9.6, 27.0, 1, .7), (39.6, 2.0, 2, .8), (40.4, -7.4, 0, .75), (-45, -24, 1, .85), (-24.4, -23.0, 2, .7), (4, -18.4, 1, .8), (-3, -17.0, 0, .7), (33.6, 28.6, 1, .85)):
         s.tree(M, x, y, "oak", i, k)
     for x, y in ((-23.6, 21), (-15.8, 28.6), (24.4, 21), (-40.4, -20), (-29.6, -26), (-19.6, -25), (12, -13.8), (20, -14.4), (-22, 9.6), (7, 9.8)):
         s.bush(M, x, y, 0, .8)
