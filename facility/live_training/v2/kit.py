@@ -59,7 +59,7 @@ def lin(h):
 # DVW facility look and the dark real-world finishes: (texture, sRGB shade, roughness, relief, weather, metal)
 DARK = {
     "dvw_clad": ("corrugated", "#26282C", .46, 1, .12, .15), "dvw_seam": ("batten", "#3A3D42", .50, 1, .10, .2), "dvw_block": ("cmu", "#6A6967", .88, 1, .35, 0), "dvw_batten": ("batten", "#24262A", .40, 1, .08, .2), "dvw_panel": ("panel", "#2C2E32", .42, 1, .10, .1), "dvw_black": ("panel", "#1D1E20", .36, 1, .08, .15), "dvw_trim": ("paint", "#1D1E20", .42, .4, .05, .2),
-    "dvw_roof": ("rooffelt", "#33353A", .92, 1, 0, 0), "dvw_conc": ("concrete", "#7C7A76", .62, .8, .35, 0), "dvw_board": ("board", "#6A6967", .80, 1, .35, 0), "dvw_stone": ("stone", "#77716A", .86, 1, .25, 0), "dvw_paving": ("concrete", "#8B8883", .22, .35, .15, 0),
+    "dvw_roof": ("rooffelt", "#33353A", .92, 1, 0, 0), "dvw_conc": ("concrete", "#7C7A76", .62, .8, .35, 0), "dvw_board": ("board", "#6A6967", .80, 1, .35, 0), "tunnel_wall": ("board", "#737577", .85, .35, .55, 0), "dvw_stone": ("stone", "#77716A", .86, 1, .25, 0), "dvw_paving": ("concrete", "#8B8883", .22, .35, .15, 0),
     "dvw_gloss": ("concrete", "#353536", .13, .25, 0, 0), "dvw_in": ("stucco", "#7A7A79", .85, .5, 0, 0), "dvw_floor": ("concrete", "#8B8883", .20, .3, 0, 0), "dvw_ceil": ("paint", "#2C2D2F", .8, .4, 0, 0), "dvw_letter": (None, "#C9C8C4", .55, 0, 0, 0), "dvw_ply": ("plywood", "#C39D68", .75, 1, 0, 0),
     "render_char": ("stucco", "#3E4043", .9, 1, .45, 0), "render_black": ("stucco", "#26272A", .9, 1, .35, 0), "render_grey": ("stucco", "#555657", .9, 1, .55, 0), "render_stone": ("stucco", "#5F594F", .9, 1, .55, 0), "render_clay": ("stucco", "#4F3C33", .9, 1, .6, 0),
     "render_olive": ("stucco", "#4B4E40", .9, 1, .6, 0), "render_slate": ("stucco", "#3C444B", .9, 1, .6, 0), "render_ochre": ("stucco", "#5D503B", .9, 1, .6, 0), "render_bone": ("stucco", "#69645C", .9, 1, .65, 0), "render_rust": ("stucco", "#4A322A", .9, 1, .6, 0), "render_band": ("stucco", "#2B2A29", .9, 1, .4, 0),
@@ -74,7 +74,7 @@ DARK = {
     "shingle_grey": ("shingle", "#4A4C4F", .95, 1, 0, 0), "shingle_brown": ("shingle", "#3F3730", .95, 1, 0, 0), "shingle_dark": ("shingle", "#303133", .95, 1, 0, 0), "claytile": ("claytile", "#3D2E27", .85, 1, 0, 0),
     "zinc": ("corrugated", "#55585B", .5, 1, .5, .25), "clad_white": ("corrugated", "#6F7173", .55, 1, .2, 0), "clad_rust": ("corrugated", "#5A3E30", .78, 1, .7, 0), "clad_green": ("corrugated", "#39433C", .5, 1, .4, 0), "clad_blue": ("corrugated", "#2E3B49", .5, 1, .35, 0), "clad_grey": ("corrugated", "#55585B", .5, 1, .4, 0),
     "hull_blue": ("plate", "#1E2023", .45, 1, 0, 0), "hull_red": ("plate", "#3A2B27", .6, 1, 0, 0), "deck_green": ("plate", "#3F4346", .7, 1, 0, 0), "deck_red": ("plate", "#34373A", .7, 1, 0, 0), "ship_buff": ("plate", "#3B3E42", .5, 1, 0, 0), "ship_grey": ("plate", "#54575B", .5, 1, 0, 0),
-    "paint_yellow": ("rust", "#8A7434", .5, 1, .3, 0), "paint_red": ("rust", "#4E2622", .5, 1, .3, 0), "paint_green": ("paint", "#26352B", .5, 1, .3, 0), "paint_blue": ("rust", "#28323E", .5, 1, .3, 0), "paint_olive": ("rust", "#43463A", .6, 1, .4, 0), "paint_orange": ("rust", "#5A4632", .5, 1, .3, 0), "rusty": ("rust", "#5A4438", .8, 1, .5, .2),
+    "paint_yellow": ("rust", "#8A7434", .5, 1, .3, 0), "paint_red": ("rust", "#4E2622", .5, 1, .3, 0), "paint_green": ("paint", "#26352B", .5, 1, .3, 0), "machine": ("paint", "#55625A", .42, 1, .3, 0), "paint_blue": ("rust", "#28323E", .5, 1, .3, 0), "paint_olive": ("rust", "#43463A", .6, 1, .4, 0), "paint_orange": ("rust", "#5A4632", .5, 1, .3, 0), "rusty": ("rust", "#5A4438", .8, 1, .5, .2),
     "cloth_dark": ("carpet", "#2A2A2B", .95, 1, 0, 0), "cloth_red": ("carpet", "#4A2A2A", .95, 1, 0, 0), "cloth_blue": ("carpet", "#36424F", .95, 1, 0, 0), "cloth_white": ("carpet", "#A7A39A", .95, 1, 0, 0), "canvas_tan": ("carpet", "#7C6F5A", .95, 1, 0, 0), "canvas_green": ("carpet", "#454A3B", .95, 1, 0, 0), "sand_bag": ("carpet", "#7A6E58", .95, 1, .4, 0),
     "planks": ("planks", "#6B5642", .8, 1, .4, 0), "planks_grey": ("planks", "#625C54", .85, 1, .5, 0), "planks_dark": ("planks", "#352B24", .75, 1, .3, 0), "timber": ("planks", "#6E573F", .7, .6, .1, 0), "soil": ("dirt", "#3A332B", .97, 1, 0, 0),
     "ship_white": ("plate", "#83827E", .5, 1, .2, 0), "sign_black": (None, "#17181A", .5, 0, 0, 0), "sign_white": (None, "#E9E6DD", .55, 0, 0, 0), "sign_green": (None, "#1E3527", .55, 0, 0, 0), "sign_red": (None, "#17181A", .55, 0, 0, 0), "trim_dark": ("paint", "#1B1C1E", .42, .4, .05, .1), "steel_grey": ("paint", "#4A4D51", .48, .6, .2, .3), "galv": ("paint", "#77797B", .45, .6, .3, .5),
@@ -89,10 +89,11 @@ for _n, (_t, _h, *_r) in DARK.items():
     MATS[_n] = (_t, tuple(a / b for a, b in zip(_c, MEAN[_t])) if _t else tuple(_c), *_r)
 MATS["line_light"] = MATS["spot_light"] = (None, (1.0, .584, .254), .5, 0, 0, 0)       # warm light #FFC98A
 MATS["room_light"] = (None, (1.0, .68, .40), .5, 0, 0, 0)            # rooms seen from outside: the same light, a little whiter
+MATS["work_light"] = (None, (1.0, .80, .60), .5, 0, 0, 0)            # plain work light below ground: bare concrete stays gray
 MATS["lantern"] = (None, (1.0, .56, .24), .5, 0, 0, 0)               # small bulbs in lanterns and light strings
 MATS["dvw_orange"] = (None, (1.0, .1441, .0048), .5, 0, 0, 0)
 MATS["neon_pink"] = MATS["neon_blue"] = MATS["bulb"] = MATS["line_light"]
-EMIT = {"spot_light": 150.0, "bulb": 8.0, "neon_pink": 6.0, "neon_blue": 6.0, "line_light": 10.0, "room_light": 170.0, "lantern": 55.0, "dvw_orange": 3.0, "glass_milk": 1.1}
+EMIT = {"spot_light": 150.0, "bulb": 8.0, "neon_pink": 6.0, "neon_blue": 6.0, "line_light": 10.0, "work_light": 10.0, "room_light": 170.0, "lantern": 55.0, "dvw_orange": 3.0, "glass_milk": 1.1}
 
 
 def set_lights(k, rooms=1.0):

@@ -174,10 +174,23 @@ def sawtooth(mb, gl, x0, y0, x1, y1, z, tooth, cover, wall, glaze=2.3):
     """North-light roof: glass faces look along +x, slopes fall back to the next gutter."""
     n = round((x1 - x0) / tooth)
     w = (x1 - x0) / n
+    frames = max(2, round((y1 - y0) / 4.5))
     for i in range(n):
         a, b = x0 + i * w, x0 + (i + 1) * w
+        low = lambda x: z + .13 + (x - a) * (glaze + .10) / (w - .15)        # underside of the boards
+        for t in (.12, .40, .68, .93):                                       # steel under them: purlins, then a frame every 4.5 m
+            x = a + w * t
+            mb.box(x - .04, y0 + .28, low(x) - .13, x + .04, y1 - .28, low(x) + .02, "dvw_trim")
+        for j in range(1, frames):
+            y, m = y0 + (y1 - y0) * j / frames, (a + b) / 2
+            mb.profile([(a + .02, low(a) - .02), (a + .02, low(a) - .10), (b - .32, low(b) - .30), (b - .32, low(b) - .14)], y - .05, y + .05, "dvw_trim", "y")
+            mb.box(a + .02, y - .04, z + .04, b - .30, y + .04, z + .14, "dvw_trim"), mb.tube((m, y, z + .12), (m, y, low(m) - .15), .035, "dvw_trim", 8)
+            mb.tube((m, y, z + .12), (b - .34, y, low(b) - .26), .03, "dvw_trim", 8), mb.box(b - .30, y - .05, z + .30, b - .20, y + .05, z + glaze + .20, "dvw_trim")
         _slab(mb, ((a, y0, z + .25), (a, y1, z + .25), (b - .15, y1, z + glaze + .35), (b - .15, y0, z + glaze + .35)), cover, "planks_grey", "trim_dark", .10)
-        mb.box(b - .30, y0, z, b, y1, z + .35, wall)
+        if i == n - 1:
+            mb.box(b - .30, y0, z, b, y1, z + .35, wall)
+        else:
+            mb.box(b - .30, y0 + .28, z, b, y1 - .28, z + .35, "dvw_trim")   # the gutter beam rests on the columns
         m = max(3, round((y1 - y0) / 1.1))
         gl.face([(b - .15, y0, z + .35), (b - .15, y1, z + .35), (b - .15, y1, z + glaze + .30), (b - .15, y0, z + glaze + .30)], "glass_milk", (1, 0, 0))
         for j in range(m + 1):

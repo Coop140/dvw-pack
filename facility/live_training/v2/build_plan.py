@@ -84,8 +84,8 @@ def stair(mb, cl, st, z, H, last, m="concrete", rl="steel_grey"):
 
 
 # ---- windows -----------------------------------------------------------------------------
-def window(B, a, b, z0, z1, t, kind, trim, rg, curtains=True):
-    """B(u0, v0, z0, u1, v1, z1, mat) draws a box; v is metres out from the wall centre."""
+def window(B, a, b, z0, z1, t, kind, trim, rg, curtains=True, cloth="cloth_white"):
+    """B(u0, v0, z0, u1, v1, z1, mat) draws a box; v is metres out from the wall centre. cloth = the room's curtains."""
     o = t / 2                                   # outside face
     f, d = .055, .06
     v0 = o - .13 if t > .22 else o - .09
@@ -180,7 +180,7 @@ def window(B, a, b, z0, z1, t, kind, trim, rg, curtains=True):
     if kind in ("casement", "grille", "alum", "hotel"):
         B(a - .05, o - .10, z0 - .05, b + .05, o + .06, z0, "concrete_new" if kind != "alum" else "trim_dark")
     if curtains and kind not in ("port", "bridge", "wood") and rg.random() < .72:
-        c = rg.choice(["cloth_white", "cloth_white", "cloth_white", "canvas_tan", "cloth_blue"] if kind != "hotel" else ["cloth_white"])
+        c = "cloth_white" if kind == "hotel" else cloth
         q = rg.uniform(.18, .45) if rg.random() < .75 else 1.0
         v = -o + .06
         for u0, u1 in ([(a, b)] if q == 1.0 else [(a, a + w * q), (b - w * q, b)]):
@@ -240,7 +240,7 @@ def pick(v, *k):
 # ---- the building ------------------------------------------------------------------------
 def build(plan, style, c, M=None, seed=0):
     """style keys: ext (material or f(level, seg, room)), trim, door, out_door, frame, parapet, wall (house walls),
-    curtains, coping, stair_mat, ceiling, windows(kind, level), skirting (material), round_lamps"""
+    curtains, coping, stair_mat, ceiling, windows(kind, level), skirting (material), round_lamps, lit_rooms (names)"""
     M = M or Matrix.Identity(4)
     ext, trim = style.get("ext", "stucco_white"), style.get("trim", "trim_white")
     rg = rng(plan.name, seed)
@@ -300,15 +300,18 @@ def build(plan, style, c, M=None, seed=0):
                 if not win and o.leaf == "gap":
                     continue
                 za, zb = z0 + sill, z0 + top
-                mb.face([P(a, -t, za), P(a, t, za), P(a, t, zb), P(a, -t, zb)], rm, U), mb.face([P(b, -t, za), P(b, t, za), P(b, t, zb), P(b, -t, zb)], rm, nU)
-                mb.face([P(a, -t, zb), P(b, -t, zb), P(b, t, zb), P(a, t, zb)], rm, (0, 0, -1))
-                mb.face([P(a, -t, za), P(b, -t, za), P(b, t, za), P(a, t, za)], rm if win else "concrete", (0, 0, 1))
+                inner, sash = 0 if sg > 0 else 1, sg * (t - (.10 if g.t > .22 else .06))
+                sides = [(-sg * t, sash, ms[inner], trim), (sash, sg * t, exm, exm)] if win and any(out) else [(-t, t, rm, rm if win else "concrete")]
+                for v0, v1, m, m_sill in sides:                  # around a window: outside finish up to the sash, room finish behind it
+                    mb.face([P(a, v0, za), P(a, v1, za), P(a, v1, zb), P(a, v0, zb)], m, U), mb.face([P(b, v0, za), P(b, v1, za), P(b, v1, zb), P(b, v0, zb)], m, nU)
+                    mb.face([P(a, v0, zb), P(b, v0, zb), P(b, v1, zb), P(a, v1, zb)], m, (0, 0, -1)), mb.face([P(a, v0, za), P(b, v0, za), P(b, v1, za), P(a, v1, za)], m_sill, (0, 0, 1))
 
                 def B(u0, v0, y0, u1, v1, y1, m, sg=sg, P=P):
                     p, q = P(u0, sg * v0, y0), P(u1, sg * v1, y1)
                     (gl if "glass" in m else mb).box(*p, *q, m)
                 if win:
-                    window(B, a, b, za, zb, g.t, pick(style.get("windows", lambda kd, lv: kd), o.kind, k), trim, rg, style.get("curtains", True))
+                    cloth = rng("cloth", plan.name, k, R[inner].name if R[inner] else "").choice(["cloth_white", "cloth_white", "cloth_white", "canvas_tan", "cloth_blue"])
+                    window(B, a, b, za, zb, g.t, pick(style.get("windows", lambda kd, lv: kd), o.kind, k), trim, rg, style.get("curtains", True), cloth)
                 else:
                     door(plan, f, g, o, B, mb, gl, style, c, M, P, U, z0, sg, any(out), tag, rg, k)
         for r in f.rooms.values():
@@ -339,7 +342,7 @@ def build(plan, style, c, M=None, seed=0):
                 zc = f.z + f.h - SLAB
                 mb.face([(x0, y0, zc), (x1, y0, zc), (x1, y1, zc), (x0, y1, zc)], style.get("under_ceiling", "dvw_conc") if under else style.get("ceiling", "ceiling"), (0, 0, -1))
             lit = style.get("lit", 0)
-            if lit and not up and r.kind != "open" and not (r.h and not under) and (r.kind in ("hall",) or under or rg.random() < lit):
+            if lit and not up and r.kind != "open" and not (r.h and not under) and (r.kind in ("hall",) or under or rg.random() < lit or r.name in style.get("lit_rooms", ())):
                 zc, lm = f.z + f.h - SLAB, style.get("lamp", "line_light" if under or r.kind == "hall" else "room_light")
                 W_, L_ = sorted((x1 - x0, y1 - y0))
                 n = 1 if L_ < 4 else max(1, round(L_ / 3.4))

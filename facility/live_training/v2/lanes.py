@@ -779,8 +779,22 @@ def lane09(s, c):
     hang_ac(v["house_2"], c, W["house_2"], .5), hang_ac(v["house_7"], c, W["house_7"], .4, 3), hang_ac(v["house_5"], c, W["house_5"], .4, 4)
     # tunnels
     U = M @ TR(0, 0, Z)
-    BP.build(v["tunnels"], dict(ext="dvw_board", trim="dvw_trim", frame="dvw_trim", door="steel", out_door="steel", roller="dvw_trim", walls={"plaster": "dvw_board"}, floors={"concrete": "dvw_conc"}, lit=1, stair_mat="dvw_conc", curtains=False), c, U, 9)
+    BP.build(v["tunnels"], dict(ext="tunnel_wall", trim="dvw_trim", frame="dvw_trim", door="steel", out_door="steel", roller="dvw_trim", walls={"plaster": "tunnel_wall"}, floors={"concrete": "dvw_conc"}, lit=1, lamp="work_light", stair_mat="dvw_conc", curtains=False), c, U, 9)
     furnish(v["tunnels"], c, U), s.prints.append((v["tunnels"].name, U.copy(), v["tunnels"]))
+    mb, zc = MB(), -3.6 + 2.6 - BP.SLAB                                  # pipes on one side, a cable tray on the other, all along the ceiling
+    for a, b, lo, hi, turn, drop in ((-21.35, 23.85, -.85, .85, True, 0), (-29.85, 25.85, .15, 1.85, False, .03), (2.15, 16.85, -21.85, -20.15, True, 0), (-21.85, -1.15, 15.15, 16.85, False, .03)):
+        at = (lambda u, w, z: (w, u, zc - z)) if turn else (lambda u, w, z: (u, w, zc - z))
+        for w, r_, m in ((hi - .07, .035, "galv"), (hi - .16, .022, "trim_dark")):
+            mb.tube(at(a, w, .075), at(b, w, .075), r_, m, 10)
+        mb.box(*at(a, lo + .04, .13 + drop), *at(b, lo + .20, .118 + drop), "galv"), mb.box(*at(a, lo + .19, .118 + drop), *at(b, lo + .20, .095 + drop), "galv")
+        for k, r_ in enumerate((.012, .009, .014, .010)):
+            mb.tube(at(a, lo + .06 + .035 * k, .118 + drop - r_), at(b, lo + .06 + .035 * k, .118 + drop - r_), r_, "rubber", 6)
+        n = round((b - a) / 2.4)
+        for k in range(n):
+            u = a + (b - a) * (k + .5) / n
+            mb.box(*at(u - .015, hi - .20, .125), *at(u + .015, hi - .02, .112), "dvw_trim"), mb.box(*at(u - .015, hi - .20, .112), *at(u + .015, hi - .19, 0), "dvw_trim")
+            mb.box(*at(u - .015, lo + .20, .13 + drop), *at(u + .015, lo + .21, 0), "dvw_trim")
+    add(mb.mesh("L09_tunnel_pipes"), "L09_tunnel_pipes", c, U)
     for r in ((-35.4, -.4, -30.0, 2.4), (26.0, -.4, 31.4, 2.4), (-1.4, 24.0, 1.4, 29.4), (6.3, -27.5, 29.7, -22.9)):
         s.rect(M, *r, "hole", "keep")
     mb = MB()
@@ -872,7 +886,7 @@ def lane10(s, c):
     s.road(M, [(-39, -14), (-33, -14.2), (-28, -17.6), (-20, -20.8), (0, -21), (24, -21), (31.6, -18.6), (34, -12), (34, 10), (31.4, 17.6), (24, 20.4), (0, 20.5), (-20, 20.4), (-28, 17.4), (-33, 14.2), (-39, 14)], 4.6)
     T = TR(-22, -14, Z)
     front = lambda g: g.axis == "y" and abs(g.c) < 1e-6
-    style = dict(ext=lambda k, g, r: "brick_ox" if front(g) or (r and r.name in ("Canteen", "Locker room", "Drawing office", "Accounts")) else "brick_char", trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", parapet=0, roller="dvw_trim", curtains=False, roof="dvw_roof",
+    style = dict(ext=lambda k, g, r: "brick_ox" if front(g) or (r and r.name in ("Canteen", "Locker room", "Drawing office", "Accounts")) else "brick_char", trim="dvw_trim", frame="dvw_trim", door="steel", out_door="steel", parapet=0, roller="dvw_trim", curtains=False, roof="dvw_roof",
                  walls={"brick_paint": "brick_paint"}, lit=.7, ceiling="ceiling")
     W = house(s, c, M, plan, style, T, Z, stoop=False)
     mb, gl = MB(), MB()
@@ -918,6 +932,9 @@ def lane10(s, c):
     for x in (8.6, 25.4):
         lt.box(x - .12, .3, 4.5, x + .12, 26.7, 4.78, "paint_yellow")
     lt.box(8.6, 15.4, 4.55, 25.4, 15.75, 4.95, "paint_yellow"), lt.cbox(17, 15.55, 4.1, .8, .8, .45, "dvw_trim"), lt.tube((17, 15.55, 4.1), (17, 15.55, 3.0), .02, "galv", 5), lt.cbox(17, 15.55, 2.75, .25, .25, .3, "dvw_trim")
+    for u in (-.27, .27):                                                # slings down to the casting
+        for v in (-.27, .27):
+            lt.tube((17, 15.55, 2.78), (17 + u, 15.55 + v, 1.12), .012, "galv", 5)
     add(lt.mesh("L10_inside"), "L10_inside", c, W)
     # chimney, water tower, yard
     add(proto("brick_chimney", chimney), "brick_chimney", c, M @ TR(27, -3.2)), add(proto("water_tower", water_tower), "water_tower", c, M @ TR(33.4, 25.0, 0, 0))
@@ -1111,9 +1128,41 @@ def lane11(s, c):
     s.rect(M, 14, 8.4, 30, 11.4, "conc"), s.rect(M, -28, -11.4, -12, -8.4, "conc")
     T = TR(-3, 0, 0)
     U = 2.7
-    style = dict(ext=lambda k, g, r: "ship_grey" if k >= 2 else "hull_red", trim="dvw_trim", frame="dvw_trim", door="steel", out_door="steel", roof="deck_green", parapet=0, curtains=False, stair_mat="steel_floor", floors={"tile": "tile_floor"}, ceiling="steel_wall", lit=.75, lamp="line_light")
+    style = dict(ext=lambda k, g, r: "ship_grey" if k >= 2 else "hull_red", trim="dvw_trim", frame="dvw_trim", door="steel", out_door="steel", roof="deck_green", parapet=0, curtains=False, stair_mat="steel_floor", floors={"tile": "tile_floor"}, ceiling="steel_wall", lit=.75, lamp="line_light", lit_rooms=("Engine room", "Engine room fwd", "Control room", "Wheelhouse"))
     W = M @ T
     BP.build(plan, style, c, W, 11), door_lights(plan, c, W, 2.45), furnish(plan, c, W), s.prints.append((plan.name, W.copy(), plan))
+    top, mb = DECK - BP.SLAB, MB()                                        # engine room, two decks high: light lines, exhausts, air duct
+    for x0, x1, y in ((-38.3, -33.7, -1.9), (-38.3, -33.7, 1.9), (-32.3, -26.7, 1.7)):
+        D.strip(mb, (x0, y, 5.90), (x1, y, 5.90), .07), mb.box(x0 - .1, y - .06, 5.935, x1 + .1, y + .06, 6.01, "dvw_trim")
+        for x in (x0 + .4, x1 - .4):
+            mb.tube((x, y, 6.0), (x, y, top), .008, "galv", 4)
+    for x in (-29.7, -26.6):
+        mb.tube((x, 3.7, 4.2), (x, 3.7, top), .09, "galv", 14)
+    mb.tube((-34.71, .10, 4.6), (-34.71, .10, top), .19, "galv", 18)
+    for z in (5.4, 6.5):
+        mb.tube((-34.71, .10, z), (-34.71, .10, z + .06), .23, "steel_grey", 18)
+    mb.box(-38.4, 2.55, 6.55, -26.5, 3.15, 7.05, "galv")
+    for x in (-37.5, -34.5, -31.5, -28.5):
+        mb.box(x - .02, 2.52, 6.52, x + .02, 3.18, top, "dvw_trim"), mb.box(x + .9, 2.53, 6.68, x + 1.5, 2.55, 6.92, "trim_dark")
+    for s_, y, x0, x1 in ((1, 3.52, -38.9, -33.1), (-1, 3.52, -38.9, -33.1), (1, 4.52, -32.9, -26.1)):        # hull frames above the lining, pipes in front
+        Y = lambda a, b: sorted((s_ * (y - a), s_ * (y - b)))
+        n = round((x1 - x0) / .72)
+        for i in range(n):
+            x, (a, b), (p, q) = x0 + (x1 - x0) * (i + .5) / n, Y(0, .15), Y(.15, .17)
+            mb.box(x - .008, a, 4.02, x + .008, b, top, "steel_wall"), mb.box(x - .05, p, 4.02, x + .05, q, top, "steel_wall")
+        a, b = Y(0, .20)
+        mb.box(x0, a, 3.96, x1, b, 4.02, "dvw_trim")
+        for z, r_, m in ((4.24, .055, "machine"), (4.42, .04, "galv"), (4.57, .03, "paint_blue"), (4.70, .025, "galv")):
+            mb.tube((x0, s_ * (y - .24), z), (x1, s_ * (y - .24), z), r_, m, 12)
+            for i in range(1, 3):                                         # valves
+                x = x0 + (x1 - x0) * i / 3 + (z - 4.4)
+                mb.tube((x - .05, s_ * (y - .24), z), (x + .05, s_ * (y - .24), z), r_ + .025, "steel_grey", 12), mb.tube((x, s_ * (y - .24), z), (x, s_ * (y - .40), z), .010, "alu", 6), mb.tube((x, s_ * (y - .39), z), (x, s_ * (y - .405), z), .055, "trim_dark", 14)
+    for y in (-1.12, 1.12):                                               # hand rails along the engine
+        for z in (2.72, 3.22):
+            mb.tube((-38.5, y, z), (-34.1, y, z), .019, "alu", 8)
+        for i in range(5):
+            mb.tube((-38.5 + 1.1 * i, y, 2.2), (-38.5 + 1.1 * i, y, 3.22), .019, "alu", 8)
+    add(mb.mesh("L11_engine_room"), "L11_engine_room", c, W)
     WAY_IN, WAY_OUT = 22.0, -20.0                                         # plan x of the two gangways
     sh = MB()
     hull(sh, [(1, WAY_IN - .75, WAY_IN + .75), (-1, WAY_OUT - .75, WAY_OUT + .75)])

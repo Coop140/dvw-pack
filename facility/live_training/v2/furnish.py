@@ -18,12 +18,20 @@ IT = {
     "kitchen": (P.kitchen_run, {"w": 2.4}, 2.42, .64, .6, .92), "kitchen3": (P.kitchen_run, {"w": 3.6}, 3.62, .64, .6, .92), "kitchen1": (P.kitchen_run, {"w": 1.8}, 1.82, .64, .6, .92),
     "wc": (P.toilet, {}, .42, .62, .16, .8), "basin": (P.basin, {}, .60, .46, 0, .9), "tub": (P.tub, {}, 1.72, .74, 0, .55), "shower": (P.shower, {}, .92, .92, 0, 2.0), "stall": (P.stall_wc, {}, .92, 1.46, 0, 2.0), "urinal": (P.urinal, {}, .5, .34, 0, 1.15),
     "washer": (P.washer, {}, .64, .62, 0, .85), "workbench": (P.workbench, {}, 2.0, .72, 0, .95), "reception": (P.reception, {"w": 2.6}, 2.7, 1.3, .95, 1.16),
-    "lathe": (P.lathe, {}, 2.25, .8, .5, 1.35), "press": (P.press, {}, 1.55, 1.3, .8, 2.9), "generator": (P.generator, {}, 2.85, 1.2, .8, 2.05), "boiler": (P.boiler, {}, 3.0, 1.9, 1.0, 3.0), "crate": (P.crate, {}, .96, .96, .50, .9), "drum": (P.drum, {}, .62, .62, .32, .88), "tyres": (P.tyres, {}, .7, .7, .35, .9),
+    "lathe": (P.lathe, {}, 2.26, .78, .32, 1.45), "press": (P.press, {}, 1.66, 1.20, .64, 2.8), "mill": (P.mill, {}, 1.44, 1.24, .64, 2.16), "drill": (P.drill, {}, .54, .86, .44, 1.78),
+    "stock": (P.stock_rack, {}, 3.02, .60, .04, 1.9), "cabinet": (P.tool_cabinet, {}, .82, .52, .01, 1.03), "generator": (P.generator, {}, 2.85, 1.2, .8, 2.05), "boiler": (P.boiler, {}, 3.0, 1.9, 1.0, 3.0), "crate": (P.crate, {}, .96, .96, .50, .9), "drum": (P.drum, {}, .62, .62, .32, .88), "tyres": (P.tyres, {}, .7, .7, .35, .9),
     "ac": (P.roof_plant, {}, 2.3, 1.5, .8, 1.6), "server": (P.lockers, {"n": 3}, 1.22, .52, 0, 1.85), "pallet": (P.pallet, {"load": 2}, 1.25, 1.05, .52, .9),
 }
 # key: (function, arguments, width, depth) stands in the open
 MID = {"dine2": (P.dining, {"n": 1, "w": .8, "d": .8}, .9, 1.9), "dine4": (P.dining, {}, 1.5, 1.95), "dine6": (P.dining, {"w": 1.8, "n": 2, "ends": True}, 2.6, 1.95), "meet8": (P.dining, {"w": 2.8, "d": 1.1, "n": 3, "ends": True}, 3.6, 2.2), "meet12": (P.dining, {"w": 4.2, "d": 1.2, "n": 5, "ends": True}, 5.0, 2.3),
-       "round": (P.round_table, {}, 1.9, 1.9), "pupils": (P.school_desk, {}, 1.3, 1.25), "counter": (P.shop_counter, {}, 2.0, 1.5), "rug": (P.rug, {}, 2.4, 1.6)}
+       "round": (P.round_table, {}, 1.9, 1.9), "pupils": (P.school_desk, {}, 1.3, 1.25), "counter": (P.shop_counter, {}, 2.0, 1.5), "rug": (P.rug, {}, 2.4, 1.6), "casting": (P.casting, {}, 1.6, 1.5), "skid": (P.pump_skid, {}, 3.24, 1.08),
+       "engine": (P.ship_engine, {}, 4.4, 1.6), "bridge": (P.bridge_console, {}, 5.2, 1.1), "helm": (P.helm_chair, {}, .7, .7)}
+# rows that stand in the middle of a hall: (building, room): [(piece, x, y, turn)]
+ROWS = {("L10_warehouse_b", "Machine shop"): [*(("lathe", 11.6, y, 90) for y in (6.6, 9.4, 15.8, 18.6)), *(("mill", 22.4, y, 270) for y in (7.2, 9.6, 12.0, 14.4)), ("casting", 17, 15.55, 90), ("pallet", 14, 7.4, 90), ("pallet", 20, 10.6, 90), ("cabinet", 14.6, 16.6, 90), ("cabinet", 19.4, 7.2, 270)],
+        ("L11_ship", "Engine room"): [("engine", -36.4, 0, 0)], ("L11_ship", "Engine room fwd"): [("generator", -30.6, 3.7, 0), ("generator", -27.5, 3.7, 0)],
+        ("L11_ship", "Wheelhouse"): [("bridge", -27.35, 0, 270), ("helm", -28.45, .95, 270), ("helm", -28.45, -1.4, 270)],
+        ("L09_tunnels", "Loading bay"): [*(("pallet", -4.3, y, 90) for y in (-27.2, -25.6, -24.0)), ("pallet", -2.4, -27.7, 0), ("crate", 1.0, -27.9, 0), ("crate", 2.1, -27.9, 0)],
+        ("L10_warehouse_b", "Assembly"): [("skid", 30.8, 23.6, 0), ("skid", 37.2, 23.6, 180), ("skid", 35.4, 13.2, 90), ("skid", 41.8, 13.2, 270), ("cabinet", 34.0, 24.0, 0), ("cabinet", 37.2, 13.2, 90)]}
 
 
 SMALLER = {"kitchen3": "kitchen", "kitchen": "kitchen1", "kitchen1": "chest", "bed": "bed1", "shelf3": "shelf", "shelf": "shelf1", "wardrobe": "closet", "tub": "shower", "lounge": "sofa", "sofa": "sofa1", "desk2": "desk", "desk": "shelf1", "lockers": "closet", "workbench": "shelf"}
@@ -59,7 +67,11 @@ def wants(plan, r, a, rg):
         if has("changing"):
             return ["lockers", "lockers"], []
         if has("wheelhouse"):
-            return [], []
+            return ["shelf1"], []
+        if has("engine room fwd"):
+            return ["server", "server"], []
+        if has("engine room"):
+            return ["workbench", "drum", "drum"], []
         if has("control", "office"):
             return ["desk", "shelf1", "server"], []
         if has("chart"):
@@ -120,9 +132,9 @@ def wants(plan, r, a, rg):
     if has("lobby") and L == "L01":
         return ["bench"] if a > 8 else [], []
     if has("machine shop"):
-        return ["lathe"] * 5 + ["workbench"] * 3 + ["press"] * 2, []
+        return ["press"] * 2 + ["stock"] * 2 + ["workbench"] * 4 + ["drill"] * 3 + ["cabinet"] * 2, []
     if has("assembly"):
-        return ["workbench"] * 4 + ["press", "crate", "crate", "pallet", "pallet"], []
+        return ["stock"] + ["workbench"] * 4 + ["drill", "cabinet", "cabinet", "crate", "crate", "pallet", "pallet"], []
     if has("workshop", "garage", "paint"):
         return ["workbench", "shelf", "tyres", "drum"] + (["workbench", "crate", "shelf"] if a > 30 else []), []
     if has("boiler"):
@@ -181,7 +193,8 @@ def layout(plan):
             a = (c[2] - c[0]) * (c[3] - c[1])
             rg = rng("furnish", plan.name, k, r.name)
             wall, mid = wants(plan, r, a, rg)
-            if not wall and not mid:
+            rows = ROWS.get((plan.name, r.name), ())
+            if not wall and not mid and not rows:
                 continue
             full, no = box(*c), unary_union(stop.get(r.name, [])) if stop.get(r.name) else Polygon()
             used, ps = [], pts.get(r.name, [])
@@ -195,6 +208,12 @@ def layout(plan):
                     return True
                 return any(all(p.distance(Point(*v)) < .42 for v in ps) for p in parts if not p.is_empty)
 
+            for key, x, y, deg in rows:
+                w, d, back = IT[key][2:5] if key in IT else (*MID[key][2:4], MID[key][3] / 2)
+                s, t = round(math.sin(math.radians(deg))), round(math.cos(math.radians(deg)))
+                q = Polygon([(x + u * t - v * s, y + u * s + v * t) for u, v in ((-w / 2, back - d), (w / 2, back - d), (w / 2, back), (-w / 2, back))])
+                assert fits(q), f"{plan.name}, {r.name}: no room for {key} at {x}, {y}"
+                used.append(q), out.append((k, r.name, key, x, y, f.z, deg))
             todo = list(wall)
             while todo:
                 key = todo.pop(0)

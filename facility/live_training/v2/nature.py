@@ -285,6 +285,7 @@ def backdrop(x0, x1, y0, y1, c, seed=5):
     hill = lambda k, a: np.sin(x / k + a) * np.cos(y / k * .83 + a * 1.7) + .5 * np.sin(x / k * 2.3 + y / k * 1.4 + a * 3) + .25 * np.cos(x / k * 4.7 - y / k * 5.1 + a)
     far = np.clip((d - 350) / 2600, 0, 1)[:, None] ** 1.3
     z = 9.5 + g.uniform(-3.2, 3.2, x.shape) * np.clip(1.2 - d / 5200, .35, 1)[:, None] + far * (105 + 74 * hill(620, 1.1) + 62 * hill(1500, 4.0))
+    z += np.clip((d - 3600) / 2900, 0, 1)[:, None] ** 1.6 * (330 + 60 * hill(900, 2.2))     # a last ridge closes the horizon
     z[0] = 2.0
     v = np.stack([x, y, z], -1).reshape(-1, 3)
     a, i = np.meshgrid(np.arange(len(d) - 1) * n, np.arange(n), indexing="ij")
