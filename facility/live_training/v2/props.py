@@ -4,8 +4,10 @@ Each function draws one item into a mesh builder, standing on z = 0 with its fro
 place() puts a shared copy of it in the world.
 """
 import math
+import os
 from shapely.geometry import LinearRing, LineString
 from shapely.ops import unary_union
+import kit
 from kit import LINES, MB, TR, add, proto, rng, text_mesh  # before mathutils: it loads bpy
 from mathutils import Matrix, Vector
 
@@ -905,7 +907,9 @@ def ship_engine(mb):
 
 
 def bridge_console(mb, w=5.2):
-    """Ship's bridge desk, operator side at -y: sloped panel with dark screens, engine levers and a small wheel."""
+    """Ship's bridge desk, operator side at -y: sloped panel with lit screens, engine levers and a small wheel."""
+    kit.screen_mat("screen_bridge", os.path.join(kit.TEX, "bridge_screens.png"), .9)
+    tile = lambda i: [((i % 4 + a) / 4, 1 - (i // 4 + 1 - b) / 2) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
     mb.box(-w / 2 + .05, -.24, 0, w / 2 - .05, .30, .10, "trim_dark", skip="zZ")
     mb.profile([(-.30, .10), (-.30, .70), (-.44, .78), (-.44, .84), (.08, .99), (.16, 1.24), (.34, 1.24), (.34, .10)], -w / 2, w / 2, "ship_grey")
     up = lambda y: .84 + (y + .44) * .15 / .52                            # height of the sloped top
@@ -913,9 +917,9 @@ def bridge_console(mb, w=5.2):
         x = -w / 2 + .46 + i * (w - .92) / 5
         if i in (2, 3):
             q = lambda x_, y: (x_, y, up(y) + .012)
-            mb.face([q(x - .26, -.34), q(x + .26, -.34), q(x + .26, -.02), q(x - .26, -.02)], "dvw_gloss", (0, 0, 1))
+            mb.face([q(x - .26, -.34), q(x + .26, -.34), q(x + .26, -.02), q(x - .26, -.02)], "screen_bridge", (0, 0, 1), tile(i + 4))
         f = lambda x_, t: (x_, .08 + .08 * t - .012, .99 + .25 * t + .004)  # screens on the upright part
-        mb.face([f(x - .30, .10), f(x + .30, .10), f(x + .30, .92), f(x - .30, .92)], "dvw_gloss", (0, -1, .3))
+        mb.face([f(x - .30, .10), f(x + .30, .10), f(x + .30, .92), f(x - .30, .92)], "screen_bridge", (0, -1, .3), tile(i))
     for x in (-.10, .02):
         mb.box(x - .015, -.24, up(-.22), x + .015, -.20, up(-.22) + .16, "alu"), mb.ball((x, -.22, up(-.22) + .17), .026, "trim_dark")
     mb.box(-.20, -.32, up(-.3) - .01, .12, -.10, up(-.12) + .02, "trim_dark")

@@ -26,6 +26,7 @@ Status: concept. **Not approved, not exported, nothing in the game.** All bluepr
 Needs Python with `bpy` 5.2, `numpy`, `opencv-python`, `pillow` and `shapely` 2.
 
 ```
+python textures.py tex                             # makes every texture, once
 python check_plans.py                              # door, stair and room rules on every plan
 python sheets.py blueprints                        # one sheet per building; for the Mock Town a map and a book with all 129 buildings
 python build.py --out out --save live_training.blend --check out/check.json      # also writes out/layout.json
@@ -33,7 +34,7 @@ python site_plan.py out/layout.json blueprints     # one sheet of the whole area
 python build.py --out out --lanes 5 --shots 05_front,05_lobby --size 1600x900 --samples 40
 ```
 
-`LT_TEX` can point to a folder that keeps the generated textures between runs.
+Set `LT_TEX` to keep the textures in another folder than `tex`.
 
 ## For the game export
 

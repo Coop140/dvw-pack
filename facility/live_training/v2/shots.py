@@ -52,7 +52,7 @@ SHOTS = {
     "11_deck": S(11, (6.7, -3.3, 11.0), (-20, .6, 9.9), 18, 262, plan="L11_ship"),
     "11_hold": S(11, (3.4, 2.2, 3.9), (-24, -1.0, 5.6), 19, 262, plan="L11_ship", mode="inside"),
     "11_engine": S(11, (-33.4, 2.6, 3.9), (-37.0, -.7, 3.4), 16, 262, dict(exposure=1.15), plan="L11_ship", mode="inside"),
-    "11_bridge": S(11, (-28.55, -4.8, 17.4), (-27.3, 2.0, 16.75), 18, 262, plan="L11_ship", mode="inside"),
+    "11_bridge": S(11, (-28.5, -4.1, 17.35), (-27.2, 1.6, 16.6), 18, 262, dict(exposure=1.0), plan="L11_ship", mode="inside"),
     # plain daylight, sun behind the camera
     "01_main_day": S(1, (-40.5, -16.9, 1.75), (-8, -8.6, 3.0), 24, 205, mode="day"),
     "04_street_day": S(4, (46, 26.8, 1.75), (-2, 25.2, 2.4), 26, 140, mode="day"),

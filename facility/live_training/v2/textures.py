@@ -485,6 +485,79 @@ def mesh_panel(out, n=1024):
     cv2.imwrite(os.path.join(out, "meshpanel.png"), np.dstack([np.full((n, n), 120, np.uint8)] * 3 + [a]))
 
 
+def bridge_screens(out, w=640, h=420):
+    """Pictures for the ship's bridge desk, 4 x 2 tiles: radar, chart, engine, alarms, depth, steering, chart, engine."""
+    rng = np.random.default_rng(71)
+    back, line, dim, soft, warm = (17, 15, 13), (196, 204, 188), (96, 104, 88), (60, 64, 52), (60, 150, 235)          # BGR
+    im = np.full((2 * h, 4 * w, 3), back, np.uint8)
+    word = lambda t, s, x, y, c=line, k=1: cv2.putText(t, s, (x, y), cv2.FONT_HERSHEY_DUPLEX, .62 * k, c, 1, cv2.LINE_AA)
+
+    def radar(t):
+        c = (w // 2 - 60, h // 2)
+        cv2.ellipse(t, c, (180, 180), 0, 250, 292, soft, -1, cv2.LINE_AA)
+        for r in (60, 120, 180):
+            cv2.circle(t, c, r, dim, 1, cv2.LINE_AA)
+        for a in range(0, 360, 30):
+            p = np.array([np.cos(np.radians(a)), np.sin(np.radians(a))])
+            cv2.line(t, tuple((p * 172 + c).astype(int)), tuple((p * 188 + c).astype(int)), line, 1, cv2.LINE_AA)
+        for _ in range(26):
+            a, r = rng.uniform(3.4, 5.4), rng.uniform(95, 170)
+            cv2.ellipse(t, (int(c[0] + r * np.cos(a)), int(c[1] + r * np.sin(a))), (int(rng.integers(3, 12)), 3), float(np.degrees(a) + 90), 0, 360, line, -1, cv2.LINE_AA)
+        cv2.line(t, c, (c[0], c[1] - 180), line, 2, cv2.LINE_AA)
+        for i, s in enumerate(("RADAR", "RANGE 6 NM", "HDG 274", "SPD 0.0")):
+            word(t, s, w - 178, 60 + 40 * i, line if i == 0 else dim)
+
+    def chart(t):
+        x = np.arange(0, w + 8, 8)
+        for k, c in enumerate((soft, dim, dim, dim)):
+            y = 150 + 46 * k + 34 * np.sin(x / 90 + .5 * k) + 16 * np.sin(x / 31 + k)
+            p = np.stack([x, y], -1).astype(np.int32)
+            if k == 0:
+                cv2.fillPoly(t, [np.vstack([p, [[w, 0], [0, 0]]])], soft, cv2.LINE_AA)
+            cv2.polylines(t, [p], False, c, 1, cv2.LINE_AA)
+        q = [(90, 380), (220, 330), (330, 346), (470, 300), (580, 322)]
+        for a, b in zip(q, q[1:]):
+            cv2.line(t, a, b, warm, 2, cv2.LINE_AA)
+        for a in q:
+            cv2.circle(t, a, 7, line, 1, cv2.LINE_AA)
+        word(t, "CHART", 24, 44)
+
+    def engine(t):
+        for i in range(6):
+            v = rng.uniform(.52, .72)
+            cv2.rectangle(t, (40 + 58 * i, 110), (76 + 58 * i, 340), dim, 1), cv2.rectangle(t, (44 + 58 * i, int(336 - 222 * v)), (72 + 58 * i, 336), line, -1)
+            word(t, str(i + 1), 52 + 58 * i, 372, dim)
+        cv2.ellipse(t, (510, 220), (92, 92), 0, 150, 390, dim, 2, cv2.LINE_AA), cv2.ellipse(t, (510, 220), (92, 92), 0, 150, 262, line, 6, cv2.LINE_AA)
+        word(t, "ENGINE", 24, 44), word(t, "RPM", 482, 232)
+
+    def alarms(t):
+        word(t, "ALARMS", 24, 44)
+        for i in range(8):
+            y = 90 + 38 * i
+            cv2.rectangle(t, (28, y - 12), (44, y + 4), warm if i == 2 else dim, -1), cv2.rectangle(t, (64, y - 8), (64 + int(rng.integers(180, 420)), y), line if i == 2 else dim, -1)
+
+    def depth(t):
+        x = np.arange(0, w, 4)
+        y = 250 + 40 * np.sin(x / 110) + 14 * np.sin(x / 23) + rng.uniform(-5, 5, len(x))
+        for d, c in ((0, line), (16, dim), (40, soft)):
+            cv2.polylines(t, [np.stack([x, y + d], -1).astype(np.int32)], False, c, 3 if d == 0 else 6, cv2.LINE_AA)
+        word(t, "DEPTH", 24, 44), word(t, "18.4 M", 24, 92, line, 1.5)
+
+    def steering(t):
+        c = (w // 2, 130)
+        cv2.ellipse(t, c, (210, 210), 0, 30, 150, dim, 2, cv2.LINE_AA)
+        for a in range(30, 151, 15):
+            p = np.array([np.cos(np.radians(a)), np.sin(np.radians(a))])
+            cv2.line(t, tuple((p * 196 + c).astype(int)), tuple((p * 212 + c).astype(int)), line, 2, cv2.LINE_AA)
+        cv2.line(t, c, (c[0] + 22, c[1] + 188), line, 3, cv2.LINE_AA), word(t, "RUDDER", 24, 44), word(t, "274", c[0] - 44, 88, line, 2)
+
+    for i, f in enumerate((radar, chart, engine, alarms, depth, steering, chart, engine)):
+        t = np.full((h, w, 3), back, np.uint8)
+        f(t)
+        im[i // 4 * h:(i // 4 + 1) * h, i % 4 * w:(i % 4 + 1) * w] = t
+    cv2.imwrite(os.path.join(out, "bridge_screens.png"), im)
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     for k, sz in TILE.items():
@@ -496,6 +569,7 @@ def main(out):
         write(os.path.join(out, k + "_nrm.png"), normal_map(h, sz, s))
     chainlink(out)
     mesh_panel(out)
+    bridge_screens(out)
 
 
 if __name__ == "__main__":
