@@ -1,3 +1,5 @@
 __pycache__/
 tex/
 out/
+*.blend
+*.blend1
