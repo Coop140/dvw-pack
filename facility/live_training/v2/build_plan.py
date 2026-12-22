@@ -240,7 +240,7 @@ def pick(v, *k):
 # ---- the building ------------------------------------------------------------------------
 def build(plan, style, c, M=None, seed=0):
     """style keys: ext (material or f(level, seg, room)), trim, door, out_door, frame, parapet, wall (house walls),
-    curtains, coping, stair_mat, ceiling, windows(kind, level)"""
+    curtains, coping, stair_mat, ceiling, windows(kind, level), skirting (material), round_lamps"""
     M = M or Matrix.Identity(4)
     ext, trim = style.get("ext", "stucco_white"), style.get("trim", "trim_white")
     rg = rng(plan.name, seed)
@@ -283,6 +283,10 @@ def build(plan, style, c, M=None, seed=0):
                         for y0, y1, mm in ((q0, min(q1, f.h), m), (max(q0, f.h), q1, exm)) if low else ((q0, q1, m),):
                             if y1 - y0 > 1e-4:
                                 mb.face([P(a, v, z0 + y0), P(b, v, z0 + y0), P(b, v, z0 + y1), P(a, v, z0 + y1)], mm, nrm[s])
+                        if style.get("skirting") and not out[s] and q0 == 0 and q1 > .2:
+                            w = v + (.010 if s else -.010)
+                            mb.face([P(a, w, z0), P(b, w, z0), P(b, w, z0 + .09), P(a, w, z0 + .09)], style["skirting"], nrm[s])
+                            mb.face([P(a, v, z0 + .09), P(b, v, z0 + .09), P(b, w, z0 + .09), P(a, w, z0 + .09)], style["skirting"], (0, 0, 1))
                 if (yard or R[0] and R[0].h or R[1] and R[1].h) and (not o or o[3] < H - 1e-4):
                     zt = z1 - .006 * under                                                # tunnel walls end just below the house floor
                     mb.face([P(a, -t, zt), P(b, -t, zt), P(b, t, zt), P(a, t, zt)], ms[0], (0, 0, 1))
@@ -339,16 +343,18 @@ def build(plan, style, c, M=None, seed=0):
                 zc, lm = f.z + f.h - SLAB, style.get("lamp", "line_light" if under or r.kind == "hall" else "room_light")
                 W_, L_ = sorted((x1 - x0, y1 - y0))
                 n = 1 if L_ < 4 else max(1, round(L_ / 3.4))
+                along = x1 - x0 >= y1 - y0
+                at = lambda u, v: (x0 + (x1 - x0) * u, y0 + (y1 - y0) * v) if along else (x0 + (x1 - x0) * v, y0 + (y1 - y0) * u)
                 for i in range(n):
-                    m0, h0 = (i + .5) / n, min(1.5, L_ / n * .36)
-                    rows = (.5,) if W_ < 5.5 else (.28, .72)
-                    for q in rows:
-                        if x1 - x0 >= y1 - y0:
-                            cx, cy = x0 + (x1 - x0) * m0, y0 + (y1 - y0) * q
-                            mb.box(cx - h0, cy - .035, zc - .03, cx + h0, cy + .035, zc - .002, lm, skip="Z")
-                        else:
-                            cx, cy = x0 + (x1 - x0) * q, y0 + (y1 - y0) * m0
-                            mb.box(cx - .035, cy - h0, zc - .03, cx + .035, cy + h0, zc - .002, lm, skip="Z")
+                    if style.get("round_lamps") and r.kind != "hall":
+                        cx, cy = at((i + .5) / n, .5)
+                        mb.tube((cx, cy, zc - .025), (cx, cy, zc + .04), .20, "dvw_trim", 16), mb.tube((cx, cy, zc - .085), (cx, cy, zc - .025), .14, lm, 16, r2=.18)
+                        continue
+                    h0 = min(1.5, L_ / n * .36)
+                    for q in (.5,) if W_ < 5.5 else (.28, .72):
+                        cx, cy = at((i + .5) / n, q)
+                        hx, hy = (h0, .035) if along else (.035, h0)
+                        mb.box(cx - hx, cy - hy, zc - .03, cx + hx, cy + hy, zc - .002, lm, skip="Z")
             if up:
                 H = r.h if r.stair.get("up") else f.h
                 stair(mb, cl, r.stair, f.z, H, k == nf - 2 or r.stair.get("top") or r.stair.get("up"), style.get("stair_mat", "concrete"))
