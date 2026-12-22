@@ -10,9 +10,8 @@ from shapely import STRtree, affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 import kit
-from kit import MB, TR, add, coll, mat
+from kit import MB, TR, add, coll
 import nature
-import props as P
 from site_smooth import offset, smooth
 from textures import noise, ss
 
@@ -209,7 +208,6 @@ class Site:
         # heights
         h, w = H // STEP + 1, W // STEP + 1
         gy, gx = np.mgrid[0:h, 0:w]
-        wx, wy = X0 + gx * PX * STEP, Y0 + gy * PX * STEP
         z = np.zeros((h, w))
         rolling = cv2.resize((noise(H // 16, W // 16, 31, 1, 14, 1.5) - .5).astype(np.float32), (w, h)) * .9
         inlane = cv2.resize(cv2.GaussianBlur(cv2.resize(s.lanes, (w, h), interpolation=cv2.INTER_AREA), (0, 0), 5), (w, h)).astype(float) / 255
@@ -357,7 +355,6 @@ class Site:
         inside = lambda x, y: (x > X0) & (x < X1) & (y > Y0) & (y < Y1)
         keep = cv2.dilate(s.keep, np.ones((9, 9), np.uint8))
         lane = cv2.dilate(s.lanes, np.ones((25, 25), np.uint8))
-        corr = lambda x, y: (y > -300) & (y < -262) & (x > 150)
         # forest outside the plot, thinner belts between the lanes
         k = 9000 if fast else 42000
         x, y = g.uniform(-260, 540, k), g.uniform(-880, 250, k)
@@ -435,7 +432,6 @@ class Site:
 def road_furniture(s):
     """Culverts, poles along the main road, junction signs."""
     mb = MB()
-    M0 = Matrix.Identity(4)
     for p, wd, dt in s.roads:
         if dt:
             continue

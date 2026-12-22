@@ -13,7 +13,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 import shapely
 from shapely.affinity import affine_transform
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import LineString, Polygon, box
 from shapely.ops import linemerge, unary_union
 import town
 from site_smooth import offset, smooth

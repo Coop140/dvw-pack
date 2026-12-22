@@ -517,10 +517,10 @@ def clothesline(mb, L=6):
         while x < L / 2 - 1.2:
             w, h = r.uniform(.5, 1.3), r.uniform(.6, 1.35)
             if r.random() < .7:
-                n = 5
+                n, cloth = 5, r.choice(["cloth_white", "cloth_blue", "cloth_red", "canvas_tan"])
                 for i in range(n):
                     a, b = x + w * i / n, x + w * (i + 1) / n
-                    mb.face([(a, y + .03 * (i % 2), 2.05 - h), (b, y + .03 * ((i + 1) % 2), 2.05 - h), (b, y, 2.06), (a, y, 2.06)], m := r.choice(["cloth_white", "cloth_blue", "cloth_red", "canvas_tan"]) if i == 0 else m, (0, -1, 0))
+                    mb.face([(a, y + .03 * (i % 2), 2.05 - h), (b, y + .03 * ((i + 1) % 2), 2.05 - h), (b, y, 2.06), (a, y, 2.06)], cloth, (0, -1, 0))
             x += w + .2
 
 

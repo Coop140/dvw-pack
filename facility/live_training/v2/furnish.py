@@ -7,7 +7,7 @@ import math
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 import props as P
-from kit import MB, TR, add, proto, rng
+from kit import TR, add, proto, rng
 
 # key: (function, arguments, width, depth in front of the wall, y of the back edge, height)
 IT = {

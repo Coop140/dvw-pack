@@ -34,7 +34,7 @@ def facility(s, c, info, out):
     """What is the same in every lane: entry, start panel, exit, number slab, road fence and light lines. Returns their roof outlines."""
     roofs = []
     for n, d in info.items():
-        M, (a, b, o) = SG.lane_matrix(n), SG.gates(n)
+        M, (a, b, _) = SG.lane_matrix(n), SG.gates(n)
         _, _, w, dp, _, side, _ = SG.LANES[n]
         e = side == "e"
         face = {"e": 90, "w": -90, "s": 0}[side]

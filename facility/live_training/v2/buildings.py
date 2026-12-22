@@ -395,8 +395,6 @@ STR = lambda d="N", **k: {"dir": d, "type": "straight", **k}
 
 
 def suburb():
-    out = []
-
     def ranch():
         p = Part()
         (p.r("Living room", 0, 0, 5.4, 4.8, floor="woodfloor").r("Kitchen", 0, 4.8, 5.4, 8.4, floor="tile").r("Hall", 5.4, 3.7, 14.4, 5.0, "hall", "woodfloor")

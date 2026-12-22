@@ -7,6 +7,7 @@ Numbers used for the Live Training buildings, with the page each one was read on
 | Cargo ship (lane 11) | 89.8 x 13 m, draught 5 m, hold 63 x 10 x 8 m | 88.5 x 13.0 m, two holds 31 and 32 m long and 10 m wide, stands on dry ground | Damen Combi Freighter 3850, damen.com |
 | Steel warehouses (lanes 2, 10) | spans 20 to 40 m, bays 6 to 8 m, roof pitch about 6 degrees | see the blueprint sheets | designingbuildings.co.uk, "Design considerations for steel-framed warehouses" |
 | Loading docks (lanes 2, 10) | dock height 46 to 52 in (1.17 to 1.32 m), doors 8 to 10 ft wide, at least 12 ft apart, canopy at least 4 ft deep | dock floor at 1.20 m, five doors 2.70 m wide, one in every 6 m bay | Dock Planning 101, mhi.org |
+| Wheel guides at the docks (lane 2) | cranked steel tube 140 mm thick, 2.0 m long, top at 150 mm | same tube, 2.0 m long, top about 150 mm above the slab | IAE cranked wheel guides, source.thenbs.com |
 | Panel-built flats (lane 7) | blocks 11.5 to 12 m deep, storeys 2.7 to 3.2 m, cross walls 2.7 to 3.6 m apart, 4 to 9 storeys | see the blueprint sheets | World Housing Encyclopedia, report 55, world-housing.net |
 | Hotel (lane 5) | rooms 3.6 to 4.2 m wide and 7.5 to 10 m deep, corridor 1.5 to 1.8 m | rooms 3.9 x 7.5 m, corridor 2.35 m so a team can pass and doors keep 1.2 m clear | archgyan.com, "How to design a hotel" |
 | Hotel, room area and heights | 27.9 to 30.2 m2 a room, ceiling at least 2.4 m, lobby at least 3.1 m | 29.3 m2, lobby 3.66 m | UFC 4-720-01, wbdg.org |

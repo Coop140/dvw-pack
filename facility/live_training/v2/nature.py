@@ -45,8 +45,16 @@ class _Acc:
         j = (i + 1) % k
         s.tris(v, np.vstack([np.stack([i, j, j + k], -1), np.stack([i, j + k, i + k], -1)]), m)
 
-    def leaves(s, c, d, up, ln, wd, m):
-        """Diamond leaves: centre, direction, side vector."""
+    def leaves(s, c, d, up, ln, wd, m, fold=.22):
+        """Pointed leaves creased along the middle: centre, direction, side vector."""
+        ln, wd, i = ln[:, None], wd[:, None], np.arange(len(c)) * 6
+        a, lift = c - d * ln / 2, np.cross(d, up) * wd * fold
+        side = lambda t, w: a + d * ln * t + up * wd * w + lift
+        s.tris(np.stack([a, side(.34, .5), side(.70, .34), a + d * ln, side(.70, -.34), side(.34, -.5)], 1).reshape(-1, 3),
+               np.vstack([np.stack([i, i + j, i + j + 1], -1) for j in range(1, 5)]), m)
+
+    def needles(s, c, d, up, ln, wd, m):
+        """Thin diamond blades: centre, direction, side vector."""
         a, b = c - d * ln[:, None] / 2, c + d * ln[:, None] / 2
         l, r = c - up * wd[:, None] / 2, c + up * wd[:, None] / 2
         n = len(c)
@@ -82,7 +90,7 @@ def conifer(name, h, spread, seed, needle="needle", bare=.08, full=1.0):
         s = np.linspace(.10, 1, k)
         p0 = ax(z)
         pts = p0 + d * (s * L)[:, None] + np.array([0, 0, 1.]) * (drop * s * L + .20 * L * s ** 3)[:, None]
-        if L > .7:
+        if L > .22:
             A.limb(p0, pts[-1], .010 + .008 * L, .004, 0, 3)
         side = np.array([-d[1], d[0], 0])
         m = 9
@@ -91,12 +99,15 @@ def conifer(name, h, spread, seed, needle="needle", bare=.08, full=1.0):
             sg = np.array([1, -1, .8, -.8, .5, -.5, .25, -.25, 0])
             dr = unit(d * g.uniform(.25, .95, m)[:, None] + side * (sg * g.uniform(.7, 1.1, m))[:, None] + np.array([0, 0, 1.]) * g.uniform(-.75, .22, m)[:, None])
             up = unit(np.cross(dr, np.array([0, 0, 1.]) + g.normal(0, .55, (m, 3))))
-            A.leaves(pts[j] + dr * w[:, None] * .45, dr, up, w, .045 + .13 * w, 1)
+            for fan, size in ((0, 1), (.34, .82), (-.34, .82)):
+                e = unit(dr + up * fan)
+                A.needles(pts[j] + e * (w * size)[:, None] * .45, e, unit(up - dr * fan), w * size, .022 + .062 * w, 1)
     return A.mesh(name, ["bark", needle])
 
 
-def broadleaf(name, h, spread, seed, leaf="leaf_oak", n_leaf=15000, size=.13):
-    g, A = np.random.default_rng(seed), _Acc()
+def broadleaf(name, h, spread, seed, leaf="leaf_oak", n_twig=2000, size=.125):
+    """Forking limbs; every leaf sits on a twig that starts at the end of a limb."""
+    g, A, per = np.random.default_rng(seed), _Acc(), 14
     tips = []
 
     def grow(p, d, L, r, lvl):
@@ -117,10 +128,18 @@ def broadleaf(name, h, spread, seed, leaf="leaf_oak", n_leaf=15000, size=.13):
             grow(p, e, L * (g.uniform(.92, 1.2) if lvl == 0 else g.uniform(.60, .84)), r * .60, lvl + 1)
     grow(np.array([0, 0, 0.]), np.array([0, 0, 1.]), h * .23, h * .017, 0)
     T = np.array(tips)
-    c = T[g.integers(0, len(T), n_leaf)] + np.clip(g.normal(0, 1, (n_leaf, 3)), -1.7, 1.7) * np.array([1, 1, .75]) * spread * .088
-    d, u = unit(g.normal(0, 1, (n_leaf, 3)) + np.array([0, 0, -.25])), unit(g.normal(0, 1, (n_leaf, 3)))
-    u = unit(np.cross(d, u))
-    A.leaves(c, d, u, size * g.uniform(.7, 1.4, n_leaf), size * .62 * g.uniform(.7, 1.3, n_leaf), 1)
+    p = T[g.integers(0, len(T), n_twig)]
+    out = unit((p - T.mean(0)) * np.array([1, 1, .8]))
+    e = unit(out * .8 + g.normal(0, .75, (n_twig, 3)) + np.array([0, 0, .12]))
+    L = spread * g.uniform(.09, .20, n_twig)
+    for a, b in zip(p, p + e * L[:, None]):
+        A.limb(a, b, .007, .003, 0, 3)
+    t = (np.arange(per) + g.uniform(0, .9, (n_twig, per))) / per
+    base = (p[:, None] + e[:, None] * (L[:, None] * (.08 + .95 * t))[..., None]).reshape(-1, 3)
+    ax, n = np.repeat(e, per, 0), n_twig * per
+    d = unit(ax * .55 + unit(np.cross(ax, g.normal(0, 1, (n, 3)))) + np.array([0, 0, -.18]))
+    ln = size * g.uniform(.7, 1.35, n)
+    A.leaves(base + d * ln[:, None] * .55, d, unit(np.cross(d, g.normal(0, 1, (n, 3)))), ln, ln * g.uniform(.46, .66, n), 1)
     return A.mesh(name, ["bark", leaf])
 
 
@@ -203,7 +222,7 @@ def library():
         for m in meshes:
             add(m, m.name, c)
     group("lib_pine", [conifer(f"pine_{i}", h, s, 10 + i, n, b) for i, (h, s, n, b) in enumerate(((13.5, 2.9, "needle", .07), (16.5, 3.3, "needle_blue", .10), (15.0, 2.9, "needle", .46), (18.5, 3.4, "needle", .52), (8.0, 2.2, "needle_blue", .04), (4.6, 1.6, "needle", .03)))])
-    group("lib_oak", [broadleaf(f"oak_{i}", h, s, 40 + i, l, n) for i, (h, s, l, n) in enumerate(((8.5, 5.2, "leaf_oak", 21000), (7.0, 4.6, "leaf_light", 17000), (10.5, 6.2, "leaf_oak", 26000)))])
+    group("lib_oak", [broadleaf(f"oak_{i}", h, s, 40 + i, l, n) for i, (h, s, l, n) in enumerate(((8.5, 5.2, "leaf_oak", 2300), (7.0, 4.6, "leaf_light", 1900), (10.5, 6.2, "leaf_oak", 2900)))])
     group("lib_bush", [bush(f"bush_{i}", r, 60 + i, l) for i, (r, l) in enumerate(((.75, "leaf_oak"), (.55, "leaf_light"), (1.0, "leaf_oak"), (.45, "leaf_light")))])
     group("lib_grass", [tuft(f"tuft_{i}", h, r, n, 70 + i, m) for i, (h, r, n, m) in enumerate(((.20, .22, 60, "grass_blade"), (.28, .20, 50, "grass_blade"), (.16, .25, 70, "grass_dry"), (.34, .16, 40, "grass_dry"), (.24, .24, 64, "grass_blade")))])
     group("lib_tall", [fountain(f"orn_{i}", h, n, 90 + i, sp) for i, (h, n, sp) in enumerate(((1.05, 300, .60), (.80, 260, .75), (1.25, 320, .50)))])

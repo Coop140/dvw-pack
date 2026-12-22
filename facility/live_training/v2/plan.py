@@ -5,11 +5,10 @@ south-west corner, +y north). Walls come from the room edges, so a wall can neve
 outside of the building. The same plan feeds the rule checks, the JSON, the drawn sheet and the
 Blender geometry (kit.build_plan).
 """
-import json
 import math
 from collections import defaultdict
 from dataclasses import dataclass, field
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import Polygon, box
 
 EXT, INT, SLAB = .30, .15, .20
 DOOR_W, DOOR_H = 1.00, 2.30          # the game's door opening, never resized

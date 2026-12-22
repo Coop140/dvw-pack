@@ -3,14 +3,14 @@
 Positions are lane-local metres (x along the lane's width, y north before the lane is turned).
 """
 import math
-from mathutils import Matrix, Vector
+from mathutils import Vector
 import build_plan as BP
 import buildings as B
 import dvw as D
 import props as P
 import roofs as RF
 from furnish import furnish
-from kit import MB, TR, add, coll, proto, rng, text_mesh
+from kit import MB, TR, add, proto, rng, text_mesh
 from site_ground import lane_matrix
 
 
@@ -159,6 +159,19 @@ def letters(c, M, txt, size, x, y, z, deg=0, m="dvw_letter", depth=.05):
 
 
 # ---- lane 2: distribution warehouse ------------------------------------------------------
+def dock_apron(mb):
+    """Steel wheel guides in front of every dock and a drain across the slab."""
+    for i in range(B.DOCKS):
+        for s_ in (-1, 1):
+            x = B.DOCK(i) - 35 + s_ * 1.42
+            pts = (x, -5.75, .10), (x, -7.25, .10), (x + s_ * .26, -7.72, .10)
+            for p, q in zip(pts, pts[1:]):
+                mb.tube(p, q, .07, "steel_grey", 12)
+            for p in pts:
+                mb.box(p[0] - .11, p[1] - .07, 0, p[0] + .11, p[1] + .07, .07, "steel_grey")
+    mb.box(-34.4, -11.15, 0, 1.0, -10.85, .026, "steel_grey"), mb.box(-34.37, -11.11, .02, .97, -10.89, .033, "black")
+
+
 def lane02(s, c):
     M, plan = lane_matrix(2), B.warehouse_a()
     Z = 1.2
@@ -222,6 +235,10 @@ def lane02(s, c):
     D.fence(c, [(-37, -28), (37, -28), (37, 28), (-37, 28), (-37, -28)], M, gaps=[(1, 10.7, 17.3), (1, 36.85, 45.98)], name="L02_fence")
     put(c, M, P.container, [(29, -25.9, 0), (22.6, -25.9, 180), (29.2, -23.2, 180, 0), (29, -25.9, 0, 2.6)], m="dvw_clad"), put(c, M, P.container, [(16.2, -25.9, 0), (22.8, -25.9, 0, 2.6)], m="clad_rust")
     put(c, M, P.pallet, [(-34.5 + 1.5 * i, -26.6, 0) for i in range(4)] + [(-34.5, -26.6, 0, .13), (-33.0, -26.6, 0, .13)], load=0), put(c, M, P.ibc, [(-27, -26.3, 0), (-25.7, -26.3, 0), (-27, -26.3, 0, 1.17)]), put(c, M, P.drum, [(-23.9, -26.5, 0), (-23.2, -26.6, 0), (-23.6, -26.0, 0)])
+    mb, r = MB(), rng("dock apron")
+    dock_apron(mb), add(mb.mesh("L02_dock_apron"), "L02_dock_apron", c, M)
+    for i, n in ((0, 10), (2, 6), (3, 8)):                              # stacks of empty pallets between the docks
+        put(c, M, P.pallet, [(B.DOCK(i) - 31.98 + r.uniform(-.03, .03), -5.95 + r.uniform(-.03, .03), r.uniform(-2, 2), .02 + .13 * k) for k in range(n)], load=0)
     put(c, M, P.dumpster, [(-12, -26.4, 180), (-9.4, -26.4, 180)]), put(c, M, D.bollard, [(13.9, 16.0, 0), (13.9, 22.0, 0), (24.2, 16.0, 0), (24.2, 22.0, 0)] + [(-35 + B.DOCK(i) + s_ * 2.05, -6.2, 0) for i in range(B.DOCKS) for s_ in (-1, 1)])
     put(c, M, P.reel, [(33.5, 3.5, 90), (33.5, 2.0, 90)]), put(c, M, P.crate, [(18.2, 26.0, 5), (19.4, 26.1, -8), (18.8, 26.0, 12, .9), (22, 26.2, 0)])
     masts(c, M, [(-35.6, -26.6, 180), (1.5, -26.8, 180), (35.6, -3, 90), (15.5, 26.6, 0)])
@@ -248,8 +265,8 @@ def lane03(s, c):
         mb.box(-2.35, y - .06, -.2, -2.23, y + .06, 2.72, "dvw_trim")
     add(mb.mesh("L03_main_trim"), "L03_main_trim", c, W)
     G = house(s, c, M, guest, st, spot(guest, -5.5, -20.35, .12, 178.8), .12)
-    H = house(s, c, M, gate, st, spot(gate, -20.8, -21.0, .12, 178.8), .12)
-    K = house(s, c, M, shop, {**st, "roller": "dvw_trim"}, spot(shop, 32.1, -10.2, .1, -91), .1)
+    house(s, c, M, gate, st, spot(gate, -20.8, -21.0, .12, 178.8), .12)
+    house(s, c, M, shop, {**st, "roller": "dvw_trim"}, spot(shop, 32.1, -10.2, .1, -91), .1)
     hang_ac(main, c, W, .35), hang_ac(guest, c, G, .5)
     # walls
     mb = MB()

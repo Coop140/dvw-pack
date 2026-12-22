@@ -309,7 +309,7 @@ def flats(r, sd):
     nf, ky = r.choice((3, 4)), u(r, .97, 1.06)
     ka, kb, L = u(r, .92, 1.12), u(r, .92, 1.12), 6.3 * ky
     XA, XB, d = 7.5 * ka, 7.5 * kb, round(12 * ky, 2)
-    w, out, ps = round(XA + 3.0 + XB, 2), [], 0
+    w, out = round(XA + 3.0 + XB, 2), []
     for k in range(nf):
         last, c = k == nf - 1, Part()
         c.r("Stair", XA, 0, XA + 3.0, L, "stair", floor="tile", stair=ST(near=1.9, **({"top": True} if last else {})))

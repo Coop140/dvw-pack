@@ -62,7 +62,7 @@ def stair(mb, cl, st, z, H, last, m="concrete", rl="steel_grey"):
             mb.tube(Q(a, s, z + r + .92), Q(e, s, z + H + .92), .022, rl, 6)
         return
     sg = 1 if st.get("first", "r") == "r" else -1
-    k, hw = n["n"] // 2, n["width"]
+    k = n["n"] // 2
     A = sorted((sg * .05, sg * W / 2))
     B = sorted((-sg * .05, -sg * W / 2))
     flight(mb, Q, a, k, r, g, *A, z, m)

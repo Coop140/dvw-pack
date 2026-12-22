@@ -8,7 +8,6 @@ import dvw as D
 import facades as F
 import props as P
 import roofs as RF
-import town
 import town_plots as TP
 from furnish import furnish
 from kit import LINES, MB, TR, add, proto, rng
@@ -118,7 +117,6 @@ def lane01(s, c):
     M = lane_matrix(1)
     t = TP.load()
     r = rng("mock town", 3)
-    put = lambda fn, spots, W=M, z=0, **k: [P.place(fn, c, W, q[0], q[1], q[3] if len(q) > 3 else z, q[2] if len(q) > 2 else 0, **k) for q in spots]
 
     # ---- ground ----------------------------------------------------------------------------
     s.poly(M, [(-117, -71), (117, -71), (117, 71), (-117, 71)], "keep")
