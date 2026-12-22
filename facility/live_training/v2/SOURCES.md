@@ -15,12 +15,17 @@ Numbers used for the Live Training buildings, with the page each one was read on
 | US street (lane 4) | 24 ft of road in a 60 ft strip, 25 ft corner radius | gravel instead of asphalt, as Cooper asked | municipal code at ecode360.com/12920027 |
 | Gravel roads | crown about 4 percent, 6 at most | 3.6 percent | FHWA Gravel Roads guide, ots15002, fhwa.dot.gov |
 | Walled compound (lane 3) | plot about 3,500 m2, walls 3.7 to 5.5 m, three storeys, 2.1 m privacy wall on the terrace, two gates | wall 4.6 m, privacy wall 2.1 m, two gates. General type only, not a copy of a real place | Wikipedia, Abbottabad compound |
+| Mud village (lane 8) | rammed mud walls 0.50 to 0.70 m thick, mud brick 0.35 to 0.50 m, compound walls 3 to 5 m high | house walls 0.50 m, yard walls 3.0 to 3.2 m | Buildings 2026, 16(1), 11, mdpi.com |
+| American houses (lane 4) | ranch about 14.6 x 6.7 m, bungalow 7.3 to 7.9 x 9.1 m, two-storey 12.8 x 10.7 m | ranch 14.4 x 8.4 m, bungalow 9.0 x 12.0 m, two-storey 11.4 x 9.0 m plus garage | measuringstuff.com, "Average House Length And Width". A general guide, not a survey |
+| Hallways in homes | at least 36 in (0.91 m) | 1.20 m at the narrowest | building code handout, MSRC R311.6, duluthmn.gov |
+| Bars (lanes 5, 6) | counter 42 to 45 in (1.07 to 1.14 m) high, 42 to 48 in (1.07 to 1.22 m) behind it for two staff, back bar 18 to 24 in deep | counter 1.11 m, 1.10 m behind it, back bar 0.45 m | foyr.com, "Bar Floor Plan" |
+| Beds, tables, chairs | queen mattress 60 x 80 in (1.52 x 2.03 m), long twin 38 x 80 in (0.97 x 2.03 m), dining table 29 in (0.74 m) high, seat 18 in (0.46 m), chair back 36 in (0.91 m) | bed with frame 1.56 x 2.10 m, bunk 0.95 x 2.05 m, table 0.75 m, seat 0.46 m, back 0.92 m | Bassett Furniture, "Standard Furniture Sizes and Dimensions", bassettfurniture.com |
 | Tunnels (lane 9) | often 2 m high and 1 m wide, concrete lined, electric light | built wider so a team can move | Wikipedia, tunnels in Gaza |
 | Training towns (lane 1) | streets, squares, mosque, school, police, shops, houses of one to four floors | layout idea only | US Army TC 90-1 (2002); army.mil articles 8222 and 6464 on Fort Irwin; Muscatatuck, in.gov |
 
 ## Unchecked
 
-No source found yet, so these are reasoned guesses: thickness and height of the mud walls and the room sizes in the village, footprints of the American houses, depth of the bars, ditch sizes, hallway widths outside the hotel, and the house sizes in the Mock Town.
+No source found yet, so these are reasoned guesses: room sizes in the village, house sizes in the Mock Town, ditch sizes, and the sofas, desks and wardrobes.
 
 ## Fixed by the DVW rules
 
