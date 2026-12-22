@@ -10,12 +10,13 @@ from shapely.geometry import LineString, box
 from sheets import BG, DIM, GRID5, ORANGE, WHITE, Canvas
 
 PLOT = (0, 0, 272, 617)                                # metres: x to the east, z to the south from the north-west corner
-ROAD, PAD, LANE, HOUSE = "#3a444a", "#2b3338", "#171d21", "#c3ccd2"
+ROAD, PAD, LANE, HOUSE, WALL, FENCE = "#3a444a", "#2b3338", "#171d21", "#c3ccd2", "#93a1ab", "#5d6a73"
 S, TOP, SIDE = 4, 150, 640                             # pixels per metre, title height, list width
 
 
 def collect(s, info, lanes, gates, matrix):
     """Everything on the ground in plot metres, taken from the finished build."""
+    from kit import LINES
     from mathutils import Vector
     vec = lambda p: Vector((*p[:2], 0))
     r = lambda p: [round(p[0], 2), round(-p[1], 2)]    # Blender y points north, z on the plan points south
@@ -30,6 +31,7 @@ def collect(s, info, lanes, gates, matrix):
         rooms = [q for q in plan.floors[0].rooms.values() if q.kind != "open"]
         out["buildings"].append(dict(name=name, lane=int(name[1:3]), floors=sum(f.name != "Roof" and any(q.kind not in ("open", "shaft") for q in f.rooms.values()) for f in plan.floors), below=name.endswith("tunnels"),
                                      rooms=[[r(T @ vec(p)) for p in ((q.x0, q.y0), (q.x1, q.y0), (q.x1, q.y1), (q.x0, q.y1))] for q in rooms]))
+    out["walls"], out["fences"] = [[r(M @ vec(p)) for p in q] for k, M, q in LINES if k == "wall"], [[r(M @ vec(p)) for p in q] for k, M, q in LINES if k == "fence"]
     for M, shape, _ in s.pads:
         for g in getattr(shape, "geoms", [shape]):
             out["pads"].append([r(M @ vec(p)) if M else r(p) for p in g.exterior.coords])
@@ -54,6 +56,9 @@ def draw(d, path):
             g = LineString([a, b]).buffer(q["width"] / 2, quad_segs=4).intersection(box(*PLOT))
             if not g.is_empty:
                 c.poly([X(v) for v in g.exterior.coords], ROAD)
+    for k, col, wd in (("fences", FENCE, 1), ("walls", WALL, 2)):
+        for q in d[k]:
+            c.line([X(p) for p in q], col, wd)
     for b in d["buildings"]:
         for q in b["rooms"]:
             if b["below"]:
@@ -66,7 +71,7 @@ def draw(d, path):
     c.poly([X(p) for p in ((0, 0), (w, 0), (w, h), (0, h))], None, WHITE, 2)
     c.text(50, 44, "Live Training - the whole area", 34, WHITE, True, "lm")
     c.text(50, 88, f"layout v2   not approved yet   {w} x {h} m   11 lanes on one straight gravel road, every lane with its own way in and way out", 17, DIM, anchor="lm")
-    c.text(50, 116, f"{sum(not b['below'] for b in d['buildings'])} buildings   grid 20 m   orange: way in   white: way out   dashed grey: tunnels below ground", 17, DIM, anchor="lm")
+    c.text(50, 116, f"{sum(not b['below'] for b in d['buildings'])} buildings   grid 20 m   orange: way in   white: way out   grey lines: walls and fences   grey outlines in lane 09: tunnels below ground", 17, DIM, anchor="lm")
     c.text(X((w - 6, 0))[0], X((0, 270))[1], "road to HQ", 17, WHITE, anchor="rm")
     for q in d["lanes"]:
         ox, oy = q["outward"][0], -q["outward"][1]

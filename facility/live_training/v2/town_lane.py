@@ -11,7 +11,7 @@ import roofs as RF
 import town
 import town_plots as TP
 from furnish import furnish
-from kit import MB, TR, add, proto, rng
+from kit import LINES, MB, TR, add, proto, rng
 from site_ground import lane_matrix
 from town_plots import STREETS, lines_of
 
@@ -284,6 +284,7 @@ def walls(s, c, M, t, fronts, r):
                 w = 3.0 if wide else 1.2
                 p = ln.interpolate(q.uniform(w / 2 + .5, ln.length - w / 2 - .5))
                 cut.append(p.buffer(w / 2, quad_segs=2))
+        LINES.extend(("wall", M, list(q.coords)) for ln, _ in items for q in lines_of(ln.difference(unary_union(cut))))
         g = unary_union(solid).difference(unary_union(cut))
         g = unary_union([p for p in getattr(g, "geoms", [g]) if p.area > .06])
         mb = mbs.setdefault(m, MB())

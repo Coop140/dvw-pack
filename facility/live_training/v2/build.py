@@ -110,6 +110,7 @@ def main():
     info = {}
     for n in [int(q) for q in a.lanes.split(",") if q]:
         info[n] = (town_lane.lane01 if n == 1 else getattr(L, f"lane{n:02d}"))(s, kit.coll(f"lane_{n:02d}"))
+        kit.LINES[:] = [(k, M or SG.lane_matrix(n), p) for k, M, p in kit.LINES]
         say("lane", n, info[n]["name"])
     s.trim_trees(facility(s, kit.coll("dvw_facility"), info, a.out))
     cams = []

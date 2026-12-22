@@ -7,7 +7,7 @@ import math
 from mathutils import Matrix, Vector
 from shapely.geometry import LinearRing, LineString
 from shapely.ops import unary_union
-from kit import MB, TR, add, proto, rng, text_mesh
+from kit import LINES, MB, TR, add, proto, rng, text_mesh
 
 
 ROUND = {"sacks", "market_table", "drum", "well", "oven", "haystack", "tyres", "keg"}      # drawn with smooth sides
@@ -196,6 +196,7 @@ def wall_run(mb, pts, h, t, m, cap=None, gaps=(), wob=0, seed=0, base=.3, razor=
     if loop and gaps and len(runs) > 1:
         runs = [runs[-1] + runs[0][1:]] + runs[1:-1]
     runs = [q for q in runs if len(q) > 1]
+    LINES.extend(("wall", None, [tuple(p[:2]) for p in q]) for q in runs)
     if not wob:
         g = unary_union([LineString([p[:2] for p in q]).buffer(t / 2, cap_style="flat", join_style="mitre") if not (loop and len(runs) == 1 and not gaps) else LinearRing([p[:2] for p in q[:-1]]).buffer(t / 2, join_style="mitre") for q in runs])
         if not loop:                                                     # ends reach half a thickness past the last point

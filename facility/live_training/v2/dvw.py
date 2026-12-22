@@ -9,7 +9,7 @@ from mathutils import Matrix, Vector
 from shapely.geometry import Point
 import bpy
 import kit
-from kit import MB, TR, add, numerals, proto, rng, text_mesh
+from kit import LINES, MB, TR, add, numerals, proto, rng, text_mesh
 
 
 def words(c, T, items, key, m="dvw_letter"):
@@ -230,6 +230,7 @@ def fence(c, pts, M, h=2.4, gaps=(), name="fence", m="meshpanel"):
                 cuts = [e for p, w in cuts for e in ((p, min(w, u)), (max(p, v), w)) if e[1] - e[0] > .05]
         mb.M = g.M = TR(a.x, a.y, 0, math.degrees(math.atan2((b - a).y, (b - a).x)))
         for u, v in cuts:
+            LINES.append(("fence", M, [tuple(a.lerp(b, k / L)[:2]) for k in (u, v)]))
             n = max(1, round((v - u) / 2.5))
             for k in range(n + 1):
                 x = u + (v - u) * k / n

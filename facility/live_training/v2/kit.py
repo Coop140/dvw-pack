@@ -504,6 +504,7 @@ def proto(name, fn, *a, smooth=False, **k):
     return PROTO[name]
 
 
+LINES = []                                          # free-standing walls and fences for the site plan: (kind, frame or None for the lane's own, points)
 FONTS = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "BarlowCondensed-ExtraBold.ttf"), "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/ariblk.ttf")
 
 
