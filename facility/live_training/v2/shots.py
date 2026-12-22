@@ -15,7 +15,7 @@ def S(lane, pos, look, lens=24, az=None, **k):
 
 
 SHOTS = {
-    "site_air": dict(S(0, (345, -806, 188), (134, -395, 47), 27, grass=False), light=dict(az=318, sun_el=7, sun=1.5, sky=1.75, exposure=1.55, lights=2.6)),
+    "site_air": dict(S(0, (345, -806, 188), (134, -395, 47), 27, grass=False), light=dict(az=318, sun_el=7, sun=1.5, sky=1.75, exposure=1.7, lights=2.8)),
     "site_day": dict(S(0, (345, -806, 188), (134, -395, 47), 27, mode="day", grass=False), light=dict(az=235)),
     "site_top": S(0, (136, -308.6, 900), (136, -308.5, 0), 48, mode="day", grass=False),
     "main_road": S(0, (133.4, -289, 1.75), (143, -334, 3.6), 24, 196),
@@ -42,7 +42,6 @@ SHOTS = {
     "08_square": S(8, (13.6, -1.9, 1.7), (-5, 2.4, 2.1), 22, 280),
     "09_ramp": S(9, (32.4, -25.0, 1.8), (8, -25.3, -.2), 23, 268),
     "09_square": S(9, (7.4, 4.6, 1.7), (-9, -4.6, 3.0), 21, 262),
-    "09_x": S(9, (-8.6, -8.4, 1.7), (6, 4, 3.0), 21, 62),
     "09_tunnel": S(9, (.35, -20.6, -1.95), (-.1, 4, -2.25), 20, 268, plan="L09_tunnels", mode="inside"),
     "10_front": S(10, (-35.6, -11.6, 1.7), (-19, 2.6, 4.4), 20, 62),
     "10_shop": S(10, (8.9, 1.2, 1.7), (24.5, 24, 3.0), 19, 62, plan="L10_warehouse_b", mode="inside"),

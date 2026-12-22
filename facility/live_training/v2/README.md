@@ -17,8 +17,8 @@ Status: concept. **Not approved, not exported, nothing in the game.** All bluepr
 | `site_ground.py`, `site_smooth.py`, `nature.py` | gravel roads, ground, slabs, grass, stand-in trees |
 | `kit.py`, `textures.py`, `coplanar.py` | mesh helper, materials, removal of overlapping surfaces |
 | `render.py`, `shots.py` | light, camera and the list of pictures |
-| `check_plans.py`, `check_build.py` | rule check of the plans, and check of the finished scene (names, glass, triangles, flicker) |
-| `sheets.py` | blueprint sheets (PNG, SVG, JSON) |
+| `check_plans.py`, `check_build.py` | rule check of the plans, and check of the finished scene (names, glass, triangles, flicker, things that float) |
+| `sheets.py`, `site_plan.py` | blueprint sheets (PNG, SVG, JSON) of every building and of the whole area |
 | `SOURCES.md` | real sizes with their sources, and what is unchecked |
 
 ## Run it
@@ -28,7 +28,8 @@ Needs Python with `bpy` 5.2, `numpy`, `opencv-python`, `pillow` and `shapely` 2.
 ```
 python check_plans.py                              # door, stair and room rules on every plan
 python sheets.py blueprints                        # one sheet per building, one map for the Mock Town
-python build.py --out out --save live_training.blend --check out/check.json
+python build.py --out out --save live_training.blend --check out/check.json      # also writes out/layout.json
+python site_plan.py out/layout.json blueprints     # one sheet of the whole area
 python build.py --out out --lanes 5 --shots 05_front,05_lobby --size 1600x900 --samples 40
 ```
 
@@ -37,6 +38,7 @@ python build.py --out out --lanes 5 --shots 05_front,05_lobby --size 1600x900 --
 ## For the game export
 
 - Doors are `door_slot_*`: put the game door there, 1.00 x 2.30 m. Nothing else has "door" or "leaf" in its name.
+- The collection `backdrop` (treetops and hills far away) is only there for the pictures. Do not export it.
 - Trees in Blender are stand-ins. `tree_spots.json` lists every tree position so the game's own trees can go there.
 - Colors in `kit.py` are plain daylight estimates of the picked materials. Colors set with `Material.SetColor` came out too strong in the game before, so check them there first.
-- Run `check_build.py` through `--check` before any export. Flicker, name and glass faults must be 0.
+- Run `check_build.py` through `--check` before any export. Flicker, name, glass and floating faults must be 0.

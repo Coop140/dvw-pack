@@ -207,12 +207,12 @@ def mat(name):
     if name == "treetops":                        # forest seen from far away: crowns as bumps, haze with distance (colour set in render.mode)
         geo, v, r = N.new("ShaderNodeNewGeometry"), N.new("ShaderNodeTexVoronoi"), N.new("ShaderNodeValToRGB")
         v.inputs["Scale"].default_value = .24
-        r.color_ramp.elements[0].color, r.color_ramp.elements[1].color = (.060, .092, .033, 1), (.006, .011, .005, 1)
+        r.color_ramp.elements[0].color, r.color_ramp.elements[1].color = (.034, .050, .019, 1), (.004, .007, .003, 1)
         r.color_ramp.elements[1].position = .75
         bp = N.new("ShaderNodeBump")
         bp.invert, bp.inputs["Distance"].default_value = True, 5
         cam, k, ex, hz, mx = N.new("ShaderNodeCameraData"), N.new("ShaderNodeMath"), N.new("ShaderNodeMath"), N.new("ShaderNodeEmission"), N.new("ShaderNodeMixShader")
-        k.operation, k.inputs[1].default_value, ex.operation, ex.inputs[0].default_value = "MULTIPLY", -1 / 15000, "SUBTRACT", 1
+        k.operation, k.inputs[1].default_value, ex.operation, ex.inputs[0].default_value = "MULTIPLY", -1 / 24000, "SUBTRACT", 1
         e = N.new("ShaderNodeMath")
         e.operation = "EXPONENT"
         L.new(geo.outputs["Position"], v.inputs["Vector"]), L.new(v.outputs["Distance"], r.inputs[0]), L.new(r.outputs[0], b.inputs["Base Color"])
