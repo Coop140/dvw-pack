@@ -1153,10 +1153,10 @@ def lane11(s, c):
         for x in (x0 + .4, x1 - .4):
             mb.tube((x, y, 6.0), (x, y, top), .008, "galv", 4)
     for x in (-29.7, -26.6):
-        mb.tube((x, 3.7, 4.2), (x, 3.7, top), .09, "galv", 14)
-    mb.tube((-34.71, .10, 4.6), (-34.71, .10, top), .19, "galv", 18)
+        mb.tube((x, 3.7, 4.2), (x, 3.7, top), .09, "galv", 24)
+    mb.tube((-34.71, .10, 4.6), (-34.71, .10, top), .19, "galv", 36)
     for z in (5.4, 6.5):
-        mb.tube((-34.71, .10, z), (-34.71, .10, z + .06), .23, "steel_grey", 18)
+        mb.tube((-34.71, .10, z), (-34.71, .10, z + .06), .23, "steel_grey", 36)
     mb.box(-38.4, 2.55, 6.55, -26.5, 3.15, 7.05, "galv")
     for x in (-37.5, -34.5, -31.5, -28.5):
         mb.box(x - .02, 2.52, 6.52, x + .02, 3.18, top, "dvw_trim"), mb.box(x + .9, 2.53, 6.68, x + 1.5, 2.55, 6.92, "trim_dark")
@@ -1168,6 +1168,9 @@ def lane11(s, c):
             mb.box(x - .008, a, 4.02, x + .008, b, top, "steel_wall"), mb.box(x - .05, p, 4.02, x + .05, q, top, "steel_wall")
         a, b = Y(0, .20)
         mb.box(x0, a, 3.96, x1, b, 4.02, "dvw_trim")
+        for i in range(3):                                                # wall lamps under the frames, so the engine sides are lit too
+            x, (a, b) = x0 + (x1 - x0) * (i + .5) / 3, Y(0, .06)
+            mb.box(x - .42, a, 3.66, x + .42, b, 3.80, "dvw_trim"), D.strip(mb, (x - .36, s_ * (y - .085), 3.73), (x + .36, s_ * (y - .085), 3.73), .045, "work_light")
         for z, r_, m in ((4.24, .055, "machine"), (4.42, .04, "galv"), (4.57, .03, "paint_blue"), (4.70, .025, "galv")):
             mb.tube((x0, s_ * (y - .24), z), (x1, s_ * (y - .24), z), r_, m, 12)
             for i in range(1, 3):                                         # valves
