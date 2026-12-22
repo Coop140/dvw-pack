@@ -4,10 +4,10 @@ Each function draws one item into a mesh builder, standing on z = 0 with its fro
 place() puts a shared copy of it in the world.
 """
 import math
-from mathutils import Matrix, Vector
 from shapely.geometry import LinearRing, LineString
 from shapely.ops import unary_union
-from kit import LINES, MB, TR, add, proto, rng, text_mesh
+from kit import LINES, MB, TR, add, proto, rng, text_mesh  # before mathutils: it loads bpy
+from mathutils import Matrix, Vector
 
 
 ROUND = {"sacks", "market_table", "drum", "well", "oven", "haystack", "tyres", "keg"}      # drawn with smooth sides

@@ -6,8 +6,8 @@ swapped for the game's own textures by name.
 import math
 import os
 import random
+import bpy  # first: it brings bmesh and mathutils
 import bmesh
-import bpy
 import numpy as np
 import shapely
 from mathutils import Matrix, Vector

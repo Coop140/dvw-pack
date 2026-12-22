@@ -9,10 +9,14 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 import town_plots
 from check_plans import all_plans
+from furnish import IT, MID, layout
 from plan import NO_LEAF, stair_numbers
 
 BG, GRID, GRID5, WHITE, DIM, ORANGE, GLASS, FILL = "#101417", "#1a2126", "#26313a", "#f2f4f5", "#93a1ab", "#FF6A0F", "#7fc4e8", "#171d21"
+PIECE, EDGE = "#262f36", "#5d6b75"                       # furniture
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
+
+
 class Canvas:
     """Draws the same lines into a PNG and an SVG."""
 
@@ -49,6 +53,34 @@ class Canvas:
             f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}">' + "".join(s.svg) + "</svg>")
 
 
+def pieces(key):
+    """Seen from above: the rectangles (x0, y0, x1, y1) that make up a piece of furniture, back at +y."""
+    chair = lambda x, y: (x - .22, y - .22, x + .22, y + .22)
+    if key in MID:
+        kw, w, d = MID[key][1:4]
+        if key.startswith(("dine", "meet")):
+            w, d, n = kw.get("w", 1.4), kw.get("d", .85), kw.get("n", 2)
+            seats = [chair(-w / 2 + w * (i + .5) / n, s * (d / 2 + .12)) for i in range(n) for s in (-1, 1)]
+            return seats + [chair(s * (w / 2 + .12), 0) for s in (-1, 1) if kw.get("ends")] + [(-w / 2, -d / 2, w / 2, d / 2)]
+        if key == "round":
+            return [chair(.62 * math.cos(a), .62 * math.sin(a)) for a in (1.9, 4.0, 6.1)] + [(-.4, -.4, .4, .4)]
+        if key == "pupils":
+            return [chair(-.3, -.52), chair(.3, -.52), (-.6, -.25, .6, .25)]
+        return [(-w / 2, -d / 2, w / 2, d / 2)]
+    kw, w, d, back = IT[key][1:5]
+    if key == "lounge":
+        return [(-1, .53, 1, 1.4), (-1, 1.17, 1, 1.4), (-1.8, -.62, -.93, .23), (-1.8, -.62, -1.57, .23), (-.55, -.35, .55, .2)]
+    if key.startswith("desk"):
+        w = kw.get("w", 1.4)
+        return [chair(-.12, -.60), (-w / 2, -.38, w / 2, .38)]
+    body = [(-w / 2, back - d, w / 2, back)]
+    if key.startswith("bed"):
+        body += [(x - .31, .53, x + .31, .95) for x in ((-.38, .38) if w > 1.1 else (0,))]
+    if key.startswith("sofa"):
+        body += [(-w / 2, back - .22, w / 2, back)]
+    return body
+
+
 def panel(c, plan, k, ox, oy, S):
     """One floor. ox, oy is the pixel of the building's south-west corner."""
     f = plan.floors[k]
@@ -65,6 +97,12 @@ def panel(c, plan, k, ox, oy, S):
             c.line([X(a, b), X(e, g)], DIM), c.line([X(a, g), X(e, b)], DIM)
         elif r.kind != "open":
             c.poly([X(a, b), X(e, b), X(e, g), X(a, g)], FILL)
+    for o in f.objects:
+        if o["type"] == "furniture":
+            (x, y), a = o["at"], math.radians(o["deg"])
+            at = lambda u, v: X(x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a))
+            for u0, v0, u1, v1 in pieces(o["note"]):
+                c.poly([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], None if o["note"] == "rug" else PIECE, EDGE, 1)
     # walls, cut at every opening
     for g in f.segs:
         lo, hi, t = g.u0 - g.off[0], g.u1 + g.off[1], g.t / 2
@@ -166,7 +204,7 @@ def sheet(plan, out, checks):
     y = h - 46
     c.line([(40, y), (40 + 5 * S, y)], WHITE, 3), c.text(46 + 5 * S, y, "5 m", 13, anchor="lm")
     x = 100 + 5 * S
-    for col, t in ((WHITE, "outside wall"), ("#c3ccd2", "wood wall"), (GLASS, "window"), (ORANGE, "door and swing, stairs")):
+    for col, t in ((WHITE, "outside wall"), ("#c3ccd2", "wood wall"), (GLASS, "window"), (ORANGE, "door and swing, stairs"), (EDGE, "furniture")):
         c.line([(x, y), (x + 22, y)], col, 4), c.text(x + 28, y, t, 13, DIM, anchor="lm")
         x += 46 + c.width(t, 13)
     c.text(x + 10, y, checks, 13, DIM, anchor="lm")
@@ -196,6 +234,7 @@ def town_sheet(out, S=15):
     data = []
     for n, h in enumerate(t.houses, 1):
         b, d, s = h.plan.check()
+        layout(h.plan)
         bad, nd, ns = bad + len(b), nd + d, ns + s
         fill(h.shape, FILL, WHITE)
         for r in h.plan.floors[0].rooms.values():
@@ -223,6 +262,7 @@ def main(out, only=()):
         if only and not any(o in p.name for o in only):
             continue
         bad, nd, ns = p.check()
+        layout(p)
         txt = f"rule check: {nd} doors and {ns} stair flights, {'all pass' if not bad else str(len(bad)) + ' breaks'}"
         sheet(p, out, txt)
         with open(os.path.join(out, f"{p.name}_blueprint_v2.json"), "w") as f:

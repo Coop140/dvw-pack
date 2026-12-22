@@ -18,7 +18,7 @@ Status: concept. **Not approved, not exported, nothing in the game.** All bluepr
 | `kit.py`, `textures.py`, `coplanar.py` | mesh helper, materials, removal of overlapping surfaces |
 | `render.py`, `shots.py` | light, camera and the list of pictures |
 | `check_plans.py`, `check_build.py` | rule check of the plans, and check of the finished scene (names, glass, triangles, flicker, things that float) |
-| `sheets.py`, `site_plan.py` | blueprint sheets (PNG, SVG, JSON) of every building and of the whole area |
+| `sheets.py`, `site_plan.py` | blueprint sheets (PNG, SVG, JSON) of every building, with its furniture, and of the whole area |
 | `SOURCES.md` | real sizes with their sources, and what is unchecked |
 
 ## Run it
