@@ -155,7 +155,7 @@ def mode(name, w=1600, h=900, samples=96, az=None, **k):
 def camera(pos, look, lens=28, name="cam"):
     s = bpy.context.scene
     cd = bpy.data.cameras.get(name) or bpy.data.cameras.new(name)
-    cd.lens, cd.clip_start, cd.clip_end = lens, .05, 5000
+    cd.lens, cd.clip_start, cd.clip_end = lens, .05, 12000          # the last hills stand up to 8 km away
     c = bpy.data.objects.get(name)
     if not c:
         c = bpy.data.objects.new(name, cd)

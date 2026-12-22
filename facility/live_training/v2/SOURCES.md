@@ -20,12 +20,15 @@ Numbers used for the Live Training buildings, with the page each one was read on
 | Hallways in homes | at least 36 in (0.91 m) | 1.20 m at the narrowest | building code handout, MSRC R311.6, duluthmn.gov |
 | Bars (lanes 5, 6) | counter 42 to 45 in (1.07 to 1.14 m) high, 42 to 48 in (1.07 to 1.22 m) behind it for two staff, back bar 18 to 24 in deep | counter 1.11 m, 1.10 m behind it, back bar 0.45 m | foyr.com, "Bar Floor Plan" |
 | Beds, tables, chairs | queen mattress 60 x 80 in (1.52 x 2.03 m), long twin 38 x 80 in (0.97 x 2.03 m), dining table 29 in (0.74 m) high, seat 18 in (0.46 m), chair back 36 in (0.91 m) | bed with frame 1.56 x 2.10 m, bunk 0.95 x 2.05 m, table 0.75 m, seat 0.46 m, back 0.92 m | Bassett Furniture, "Standard Furniture Sizes and Dimensions", bassettfurniture.com |
+| Sofas | 72 to 90 in (1.83 to 2.29 m) wide, 32 to 40 in (0.81 to 1.02 m) deep, 30 to 36 in (0.76 to 0.91 m) high, seat 17 to 19 in (0.43 to 0.48 m) | 2.00 x 0.89 m, 0.83 m high, seat 0.465 m | sierralivingconcepts.com, "Standard Sofa Dimensions" |
+| Desks | 28 to 30 in (0.71 to 0.76 m) high, 48 to 72 in (1.22 to 1.83 m) wide, 24 to 30 in (0.61 to 0.76 m) deep | 0.75 m high, 1.40 and 1.80 m wide, 0.76 m deep | woodbin.com, "Standard Dimensions of Desks" |
+| Wardrobes | 36 to 60 in (0.91 to 1.52 m) wide, 20 to 24 in (0.51 to 0.61 m) deep, 72 to 84 in (1.83 to 2.13 m) high | 0.90 and 1.20 m wide, 0.60 m deep plus the grips, 2.05 m high | tribesigns.com, "Wardrobe Sizes Guide" |
 | Tunnels (lane 9) | often 2 m high and 1 m wide, concrete lined, electric light | built wider so a team can move | Wikipedia, tunnels in Gaza |
 | Training towns (lane 1) | streets, squares, mosque, school, police, shops, houses of one to four floors | layout idea only | US Army TC 90-1 (2002); army.mil articles 8222 and 6464 on Fort Irwin; Muscatatuck, in.gov |
 
 ## Unchecked
 
-No source found yet, so these are reasoned guesses: room sizes in the village, house sizes in the Mock Town, ditch sizes, and the sofas, desks and wardrobes.
+No source found yet, so these are reasoned guesses: room sizes in the village, house sizes in the Mock Town and ditch sizes.
 
 ## Fixed by the DVW rules
 
