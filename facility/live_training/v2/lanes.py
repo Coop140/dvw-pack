@@ -257,7 +257,7 @@ def lane03(s, c):
     s.poly(M, [(14, -31), (34, -32), (35, -2), (24, 0), (19, -8), (13, -23)], "gravel"), s.poly(M, [(-1, -7), (20.5, -6), (20.5, 11), (-1, 10)], "conc")
     st = dict(ext="render_stone", trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", roof="dvw_roof", parapet=.95, coping="dvw_trim", lit=.85, **HOME)
     main_ext = lambda k, g, r: ("dvw_stone", "render_char", "render_stone", "render_char")[k]
-    W = house(s, c, M, main, {**st, "ext": main_ext, "door": "panel_dark"}, TR(2, -4, .15, 4), .15)
+    W = house(s, c, M, main, {**st, "ext": main_ext, "door": "panel_dark", "lit": .97}, TR(2, -4, .15, 4), .15)
     mb = MB()
     for z in (3.1, 6.2):                                                 # floor bands, balcony edge and light
         for a in ((-.21, -.21, 16.41, -.15), (-.21, 12.75, 16.41, 12.81), (-.21, -.15, -.15, 12.75), (16.35, -.15, 16.41, 12.75)):
