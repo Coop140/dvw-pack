@@ -39,6 +39,6 @@ python build.py --out out --lanes 5 --shots 05_front,05_lobby --size 1600x900 --
 
 - Doors are `door_slot_*`: put the game door there, 1.00 x 2.30 m. Nothing else has "door" or "leaf" in its name.
 - The collection `backdrop` (treetops and hills far away) is only there for the pictures. Do not export it.
-- Trees in Blender are stand-ins. `tree_spots.json` lists every tree position so the game's own trees can go there.
+- Trees in Blender are stand-ins. `blueprints/tree_spots.json` lists every tree position (`build.py` writes it to its out folder), so the game's own trees can go there.
 - Colors in `kit.py` are plain daylight estimates of the picked materials. Colors set with `Material.SetColor` came out too strong in the game before, so check them there first.
 - Run `check_build.py` through `--check` before any export. Flicker, name, glass and floating faults must be 0.

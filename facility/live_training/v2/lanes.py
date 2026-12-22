@@ -252,7 +252,7 @@ def lane03(s, c):
     A, B_, C_, E = (-25, -31), (36, -33), (37, 29), (-23, 33)
     s.poly(M, [A, B_, C_, E], "dirt", "keep"), s.road(M, [(-41, -20), (-35.5, -21), (-32.6, -26.4), (-26, -27.5), (0, -28), (14, -28.6)], 4.6), s.road(M, [(-34.5, -20), (-33.2, -8), (-33.2, 8), (-35, 18), (-41, 20)], 4.6), s.road(M, [(-41, 20), (-34, 19.6), (-22, 19.4)], 4)
     s.poly(M, [(14, -31), (34, -32), (35, -2), (24, 0), (19, -8), (13, -23)], "gravel"), s.poly(M, [(-1, -7), (20.5, -6), (20.5, 11), (-1, 10)], "conc")
-    st = dict(ext="render_stone", trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", roof="dvw_roof", parapet=.95, coping="dvw_trim", lit=.85)
+    st = dict(ext="render_stone", trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", roof="dvw_roof", parapet=.95, coping="dvw_trim", lit=.85, walls={"plaster": "drywall"})
     main_ext = lambda k, g, r: ("dvw_stone", "render_char", "render_stone", "render_char")[k]
     W = house(s, c, M, main, {**st, "ext": main_ext, "door": "panel_dark"}, TR(2, -4, .15, 4), .15)
     mb = MB()
@@ -353,7 +353,7 @@ def lane04(s, c):
     for i, (row, x, y, deg, kind, look) in enumerate(lots):
         p = hs[kind]
         T = spot(p, x, y, Z, deg if row in "SB" and deg else 0, "front") if row in "NB" else spot(p, x, y, Z, 180, "front")
-        W = house(s, c, M, p, {**looks[look], "frame": "dvw_trim", "door": "panel_white", "parapet": 0, "roller": "dvw_black", "lit": .6, "posts": False}, T, Z, seed=i)
+        W = house(s, c, M, p, {**looks[look], "frame": "dvw_trim", "door": "panel_white", "parapet": 0, "roller": "dvw_black", "lit": .6, "posts": False, "walls": {"plaster": "drywall"}}, T, Z, seed=i)
         x0, y0, x1, y1 = p.box
         L = 7.3
         doors = [(d.at, q[1]) for d, q, n in outside(p) if n == (0, -1) and d.leaf == "leaf"]
@@ -426,7 +426,7 @@ def lane05(s, c):
     s.road(M, [(-36, -10.5), (-28, -10.6), (-18, -10.95), (0, -10.95), (18, -10.95), (28, -10.6), (33.0, -6), (34.0, 2), (33.4, 11), (28, 15.4), (16, 15.6), (-10, 15.4), (-24, 13), (-30, 10.8), (-36, 10.5)], 4.6)
     s.rect(M, 20.5, 11.4, 31.5, 14, "gravel"), s.rect(M, -3, -8.6, 16, -6, "conc"), s.rect(M, -18, -8.0, 31, -6, "conc"), s.rect(M, -25.6, -6, -18, 3.6, "conc")
     style = dict(ext=lambda k, g, r: "dvw_stone" if k == 0 else "dvw_panel" if k < 5 else "dvw_clad", trim="dvw_trim", frame="dvw_trim", door="flush", out_door=lambda o, k: "glazed" if o.a == "Lobby" else "steel",
-                 roof="dvw_roof", parapet=1.0, coping="dvw_trim", lit=.78, floors={"woodfloor": "wood_floor", "gloss": "dvw_gloss"}, walls={"dark": "render_char"}, ceiling="ceiling")
+                 roof="dvw_roof", parapet=1.0, coping="dvw_trim", lit=.78, floors={"woodfloor": "wood_floor", "gloss": "dvw_gloss"}, walls={"dark": "render_char", "plaster": "drywall"}, ceiling="ceiling")
     W = house(s, c, M, plan, style, TR(-18, -6, .15), .15)
     X = [0, 3.0] + [3.0 + 3.9 * i for i in range(1, 12)] + [48.9]
     mb = MB()
@@ -586,7 +586,7 @@ def lane07(s, c):
     s.road(M, [(47, 17), (40, 15.4), (30, 15), (-20, 15)] + arc(-20, 8, 7, 90, 180)[1:] + arc(-20, -8, 7, 180, 270) + [(30, -15), (40, -15.4), (47, -17)], 5, curve=False)
     s.rect(M, -41, 17.5, -3, 19, "conc"), s.rect(M, -41, -19, -3, -17.5, "conc"), s.rect(M, -32, -10, -29.5, 10, "conc"), s.rect(M, 6, 17.4, 33, 24, "gravel")
     s.line(M, [(-18, 0), (38, 0)], 2.0, "conc"), s.line(M, [(8, 12.6), (8, -12.6)], 2.0, "conc"), s.poly(M, [(p[0] * 7 + 23, p[1] * 4.8 + 7.2) for p in [(math.cos(i * .524), math.sin(i * .524)) for i in range(12)]], "dirt")
-    base = dict(trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", roof="dvw_roof", parapet=.85, coping="dvw_trim", lit=.7)
+    base = dict(trim="dvw_trim", frame="dvw_trim", door="flush", out_door="steel", roof="dvw_roof", parapet=.85, coping="dvw_trim", lit=.7, walls={"plaster": "drywall"})
     for plan, T, mats, tag, seed in ((A, TR(-40, 19, .15), ("cpanel_dark", "cpanel"), "A", 1), (B2, TR(-4, -19, .15, 180), ("dvw_stone", "cpanel_dark"), "B", 2), (C3, spot(C3, -38, 0, .15, 90), ("cpanel_dark", "cpanel_light"), "C", 3)):
         W = house(s, c, M, plan, {**base, "ext": lambda k, g, r, m=mats: "dvw_clad" if r and r.name.startswith("Stair") and g.axis == "x" else m[0] if k == 0 else m[1]}, T, .15, seed)
         balconies(plan, c, W, seed=seed), hang_ac(plan, c, W, .22, seed, floors=range(1, 6))

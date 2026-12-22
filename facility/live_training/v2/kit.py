@@ -69,6 +69,7 @@ DARK = {
     "mud_wall": ("mud", "#5F5345", .96, 1, .45, 0), "mud_light": ("mud", "#6B5E4E", .96, 1, .45, 0), "mud_dark": ("mud", "#4C4238", .96, 1, .35, 0), "mud_roof": ("mud", "#544D44", .97, 1, 0, 0),
     "cpanel": ("panel", "#5F6061", .86, 1, .55, 0), "cpanel_dark": ("panel", "#3F4144", .84, 1, .45, 0), "cpanel_light": ("panel", "#7B7B78", .86, 1, .6, 0),
     "plaster": ("stucco", "#8E8A82", .9, .5, 0, 0), "plaster_dark": ("stucco", "#1D1C1F", .8, .5, 0, 0), "ceiling": ("stucco", "#A29F98", .92, .4, 0, 0), "tile_wall": ("tile", "#9C9B97", .4, .8, 0, 0), "steel_wall": ("paint", "#7E8280", .5, 1, 0, 0),
+    "veneer": ("planks", "#6A533C", .5, .35, .05, 0), "drywall": (None, "#A5A096", .92, 0, 0, 0),
     "tile_floor": ("tile", "#5F5E5B", .3, .8, 0, 0), "wood_floor": ("woodfloor", "#5C4634", .42, 1, 0, 0), "carpet": ("carpet", "#3B3A3D", .95, 1, 0, 0), "carpet_grey": ("carpet", "#565A5E", .95, 1, 0, 0), "steel_floor": ("rust", "#44474A", .55, 1, 0, .2),
     "shingle_grey": ("shingle", "#4A4C4F", .95, 1, 0, 0), "shingle_brown": ("shingle", "#3F3730", .95, 1, 0, 0), "shingle_dark": ("shingle", "#303133", .95, 1, 0, 0), "claytile": ("claytile", "#3D2E27", .85, 1, 0, 0),
     "zinc": ("corrugated", "#55585B", .5, 1, .5, .25), "clad_white": ("corrugated", "#6F7173", .55, 1, .2, 0), "clad_rust": ("corrugated", "#5A3E30", .78, 1, .7, 0), "clad_green": ("corrugated", "#39433C", .5, 1, .4, 0), "clad_blue": ("corrugated", "#2E3B49", .5, 1, .35, 0), "clad_grey": ("corrugated", "#55585B", .5, 1, .4, 0),
@@ -291,11 +292,12 @@ def screen_mat(name, path, glow=1.6):
 MESHES = {}
 
 
-def _board(lo, hi):
-    """UVs for a single sawn board: the grain runs along its length and the whole board shows one plank of the texture."""
+def _board(lo, hi, sheet=False):
+    """UVs for a single sawn board: the grain runs along its length and the whole board shows one plank of the texture.
+    sheet = wide veneered panels get one plank too."""
     d = [b - a for a, b in zip(lo, hi)]
     thin, wide, long = sorted(range(3), key=lambda i: d[i])
-    if d[wide] > .30 or d[long] < 2 * d[wide]:
+    if not sheet and (d[wide] > .30 or d[long] < 2 * d[wide]):
         return lambda pts, k: None                     # a panel: keep the planks as they are
     h = int(abs(lo[0] * 31.7 + lo[1] * 17.3 + lo[2] * 57.1) * 50)
     u, v, z = (h % 8 + .5) * .2, h % 13 * .37, min(1, .17 / d[wide])
@@ -310,7 +312,7 @@ class MB:
     """Collects faces and turns them into one mesh. UVs are in metres on each face's own plane."""
 
     def __init__(s):
-        s.v, s.f, s.uv, s.mi, s.mats, s.M, s.clean = [], [], [], [], [], None, False
+        s.v, s.f, s.uv, s.mi, s.mats, s.M, s.clean, s.round = [], [], [], [], [], None, False, False
 
     def _m(s, name):
         if name not in s.mats:
@@ -350,7 +352,7 @@ class MB:
             y0, y1 = y1, y0
         if z1 < z0:
             z0, z1 = z1, z0
-        uv = _board((x0, y0, z0), (x1, y1, z1)) if MATS.get(m, " ")[0] == "planks" else lambda pts, k: None
+        uv = _board((x0, y0, z0), (x1, y1, z1), m == "veneer") if MATS.get(m, " ")[0] == "planks" else lambda pts, k: None
         if "x" not in skip:
             q = [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)]
             s.face(q, m, uv=uv(q, 0))
@@ -369,6 +371,30 @@ class MB:
         if "Z" not in skip:
             q = [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
             s.face(q, top or m, uv=None if top else uv(q, 2))
+
+    def soft(s, x0, y0, z0, x1, y1, z1, m, r=.05, puff=0):
+        """Cushion: a box with round edges, shaded smooth. puff = how far the middle of the top swells."""
+        lo, hi = Vector((x0, y0, z0)), Vector((x1, y1, z1))
+        r, s.round = min(r, .49 * min(hi - lo)), True
+
+        def at(p):
+            c = Vector([min(max(v, a + r), b - r) for v, a, b in zip(p, lo, hi)])
+            return c + (p - c).normalized() * r
+        for k in range(3):
+            i, j = (k + 1) % 3, (k + 2) % 3
+            for sg, w in ((-1, lo[k]), (1, hi[k])):
+                swell = puff if k == 2 and sg > 0 else 0
+                U, V = ([lo[a], lo[a] + r] + [(lo[a] + hi[a]) / 2] * (swell > 0) + [hi[a] - r, hi[a]] for a in (i, j))
+                n = Vector([sg * (a == k) for a in range(3)])
+                q = [[None] * len(V) for _ in U]
+                for a, u in enumerate(U):
+                    for b, v in enumerate(V):
+                        p = Vector((0, 0, 0))
+                        p[i], p[j], p[k] = u, v, w
+                        q[a][b] = at(p) + n * swell * {4: 1, 3: .4}.get(min(a, 4 - a) + min(b, 4 - b), 0)
+                for a in range(len(U) - 1):
+                    for b in range(len(V) - 1):
+                        s.face([tuple(p) for p in (q[a][b], q[a + 1][b], q[a + 1][b + 1], q[a][b + 1])], m, n)
 
     def cbox(s, cx, cy, z0, w, d, h, m, **k):
         s.box(cx - w / 2, cy - d / 2, z0, cx + w / 2, cy + d / 2, z0 + h, m, **k)
@@ -474,10 +500,10 @@ class MB:
         for m in s.mats:
             me.materials.append(bpy.data.materials[m] if m.startswith("screen_") else mat(m))
         me.update(calc_edges=True)
-        if smooth:                                 # round things: weld the corners, keep edges sharper than 45 degrees
+        if smooth or s.round:                      # round things: weld the corners, keep the hard edges
             bm = bmesh.new()
             bm.from_mesh(me), bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4), bm.to_mesh(me), bm.free()
-            me.shade_smooth(), me.set_sharp_from_angle(angle=math.radians(45))
+            me.shade_smooth(), me.set_sharp_from_angle(angle=math.radians(50 if s.round else 45))
         me.validate()
         return me
 

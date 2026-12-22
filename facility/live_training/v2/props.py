@@ -610,48 +610,58 @@ def rubble(mb, r=1.4, m="cmu", n=60, seed=0):
 
 # ---- fixed furniture ---------------------------------------------------------------------
 def bed(mb, w=1.5):
-    mb.box(-w / 2, -1.02, .12, w / 2, 1.0, .34, "timber"), mb.box(-w / 2 + .03, -1.0, .34, w / 2 - .03, .98, .56, "cloth_white"), mb.box(-w / 2 - .02, -1.03, .40, w / 2 + .02, .35, .60, "cloth_blue"), mb.box(-w / 2, .98, 0, w / 2, 1.05, 1.05, "timber")
+    """Head end at +y."""
+    mb.box(-w / 2, .99, 0, w / 2, 1.05, 1.05, "veneer"), mb.box(-w / 2, -1.03, .14, w / 2, .99, .32, "veneer")
+    for x in (-w / 2 + .03, w / 2 - .09):
+        mb.box(x, -1.0, 0, x + .06, -.94, .14, "trim_dark")
+    mb.soft(-w / 2 + .02, -1.01, .30, w / 2 - .02, .98, .54, "cloth_white", .06)
+    mb.soft(-w / 2 - .025, -1.045, .35, w / 2 + .025, .36, .60, "cloth_blue", .07, .012), mb.soft(-w / 2 - .028, .24, .42, w / 2 + .028, .46, .615, "cloth_white", .05)
     for x in ((-w / 4, w / 4) if w > 1.1 else (0,)):
-        mb.box(x - .3, .52, .56, x + .3, .93, .69, "cloth_white")
+        mb.soft(x - .31, .53, .53, x + .31, .95, .69, "cloth_white", .08, .02)
 
 
 def bunk(mb):
     for z in (.35, 1.35):
-        mb.box(-.45, -1.0, z, .45, 1.0, z + .06, "steel_grey"), mb.box(-.42, -.97, z + .06, .42, .97, z + .18, "canvas_green")
+        mb.box(-.45, -1.0, z, .45, 1.0, z + .06, "steel_grey"), mb.soft(-.42, -.97, z + .05, .42, .97, z + .19, "canvas_green", .04), mb.soft(-.28, .60, z + .17, .28, .94, z + .29, "cloth_white", .05, .015)
     for x in (-.45, .45):
         for y in (-1, 1):
             mb.box(x - .025, y - .025, 0, x + .025, y + .025, 1.8, "steel_grey")
 
 
 def desk(mb, w=1.5):
-    mb.box(-w / 2, -.38, .71, w / 2, .38, .75, "timber")
+    mb.box(-w / 2, -.38, .71, w / 2, .38, .75, "veneer")
     for x in (-w / 2 + .03, w / 2 - .06):
         mb.box(x, -.35, 0, x + .03, .35, .71, "steel_grey")
     mb.box(w / 2 - .5, -.3, .15, w / 2 - .08, .33, .70, "steel_grey")
 
 
 def chair(mb, m="cloth_blue"):
-    mb.box(-.22, -.22, .43, .22, .22, .48, m), mb.box(-.22, .18, .48, .22, .23, .92, m)
-    for x in (-.2, .2):
-        for y in (-.2, .2):
-            mb.box(x - .015, y - .015, 0, x + .015, y + .015, .43, "trim_dark")
+    """Back at +y."""
+    mb.soft(-.225, -.23, .425, .225, .205, .485, m, .024, .008), mb.soft(-.215, .175, .60, .215, .222, .92, m, .02)
+    for x in (-.19, .19):
+        mb.box(x - .016, -.205, 0, x + .016, -.173, .43, "trim_dark"), mb.box(x - .016, .178, 0, x + .016, .21, .89, "trim_dark"), mb.box(x - .011, -.173, .385, x + .011, .178, .42, "trim_dark")
 
 
 def table(mb, w=1.6, d=.9):
-    mb.box(-w / 2, -d / 2, .71, w / 2, d / 2, .75, "timber")
-    for x in (-w / 2 + .08, w / 2 - .08):
-        for y in (-d / 2 + .08, d / 2 - .08):
-            mb.box(x - .03, y - .03, 0, x + .03, y + .03, .71, "timber")
+    mb.box(-w / 2, -d / 2, .715, w / 2, d / 2, .75, "veneer")
+    for s in (-1, 1):
+        mb.box(-w / 2 + .09, s * (d / 2 - .07) - .01, .63, w / 2 - .09, s * (d / 2 - .07) + .01, .715, "veneer"), mb.box(s * (w / 2 - .07) - .01, -d / 2 + .09, .63, s * (w / 2 - .07) + .01, d / 2 - .09, .715, "veneer")
+        for y in (-d / 2 + .07, d / 2 - .07):
+            mb.box(s * (w / 2 - .07) - .03, y - .03, 0, s * (w / 2 - .07) + .03, y + .03, .715, "veneer")
 
 
 def sofa(mb, w=2.0, m="canvas_tan"):
-    mb.box(-w / 2 + .06, -.36, 0, w / 2 - .06, .36, .08, "trim_dark", skip="zZ"), mb.box(-w / 2, -.42, .08, w / 2, .42, .40, m), mb.box(-w / 2, .22, .40, w / 2, .45, .85, m)
-    for x in (-w / 2, w / 2 - .18):
-        mb.box(x, -.42, .40, x + .18, .42, .62, m)
-    n = max(1, round((w - .36) / .8))
+    """Sofa or arm chair, back at +y."""
+    mb.soft(-w / 2 + .02, -.41, .11, w / 2 - .02, .43, .32, m, .03), mb.soft(-w / 2 + .03, .24, .26, w / 2 - .03, .45, .80, m, .07)
+    for s in (-1, 1):
+        a, b = sorted((s * w / 2, s * (w / 2 - .17)))
+        mb.soft(a, -.43, .12, b, .42, .60, m, .06)
+        for y in (-.34, .36):
+            mb.box(s * (w / 2 - .08) - .025, y - .025, 0, s * (w / 2 - .08) + .025, y + .025, .13, "trim_dark")
+    n = max(1, round((w - .34) / .8))
     for i in range(n):
-        a = -w / 2 + .18 + (w - .36) * i / n
-        mb.box(a + .01, -.44, .40, a + (w - .36) / n - .01, .22, .52, m)
+        a, b = (-w / 2 + .17 + (w - .34) * (i + k) / n for k in (0, 1))
+        mb.soft(a + .004, -.44, .30, b - .004, .28, .465, m, .05, .015), mb.soft(a + .012, .08, .45, b - .012, .30, .83, m, .08)
 
 
 def shelf(mb, w=2.0, h=2.0, m="steel_grey", full=True):
@@ -719,9 +729,11 @@ def stool(mb):
 
 def booth(mb):
     """Horseshoe seat with a table."""
-    for a, b in (((-1.1, .75), (1.1, 1.0)), ((-1.1, -.7), (-.85, .75)), ((.85, -.7), (1.1, .75))):
-        mb.box(a[0], a[1], 0, b[0], b[1], 1.1, "cloth_red")
-    mb.box(-.85, .35, 0, .85, .75, .45, "cloth_red"), mb.box(-.85, -.7, 0, -.45, .35, .45, "cloth_red"), mb.box(.45, -.7, 0, .85, .35, .45, "cloth_red"), mb.tube((0, -.2, 0), (0, -.2, .72), .04, "alu", 8), mb.box(-.38, -.6, .72, .38, .2, .76, "trim_dark")
+    for a, b in (((-1.1, .75), (1.1, 1.0)), ((-1.1, -.7), (-.85, .78)), ((.85, -.7), (1.1, .78))):
+        mb.soft(a[0], a[1], 0, b[0], b[1], 1.1, "cloth_red", .07)
+    for a, b in (((-.87, .33), (.87, .78)), ((-.87, -.69), (-.43, .36)), ((.43, -.69), (.87, .36))):
+        mb.box(a[0] + .03, a[1] + .03, 0, b[0] - .03, b[1] - .03, .32, "trim_dark"), mb.soft(a[0], a[1], .30, b[0], b[1], .46, "cloth_red", .05, .012)
+    mb.tube((0, -.2, 0), (0, -.2, .72), .04, "alu", 8), mb.box(-.38, -.6, .72, .38, .2, .76, "trim_dark")
 
 
 def speaker(mb, h=1.9):
@@ -758,10 +770,10 @@ def kitchen_run(mb, w=3.0, m="trim_white"):
 
 
 def wardrobe(mb, w=1.2):
-    mb.box(-w / 2, 0, 0, w / 2, .58, 2.05, "timber")
+    mb.box(-w / 2, 0, 0, w / 2, .58, 2.05, "veneer")
     for i in range(2):
         a = -w / 2 + i * w / 2
-        mb.box(a + .01, -.018, .06, a + w / 2 - .01, 0, 2.0, "timber"), mb.box(a + (w / 2 - .08 if i == 0 else .06), -.04, .95, a + (w / 2 - .06 if i == 0 else .08), -.018, 1.15, "alu")
+        mb.box(a + .01, -.018, .06, a + w / 2 - .01, 0, 2.0, "veneer"), mb.box(a + (w / 2 - .08 if i == 0 else .06), -.04, .95, a + (w / 2 - .06 if i == 0 else .08), -.018, 1.15, "alu")
 
 
 def lathe(mb):
@@ -937,11 +949,11 @@ def washer(mb):
 
 
 def sideboard(mb, w=1.6):
-    mb.box(-w / 2, -.42, .1, w / 2, 0, .72, "timber"), mb.box(-w / 2 - .02, -.44, .72, w / 2 + .02, 0, .75, "timber")
+    mb.box(-w / 2, -.42, .1, w / 2, 0, .72, "veneer"), mb.box(-w / 2 - .02, -.44, .72, w / 2 + .02, 0, .75, "veneer")
     n = max(2, round(w / .5))
     for i in range(n):
         a = -w / 2 + w * i / n
-        mb.box(a + .01, -.435, .14, a + w / n - .01, -.42, .70, "timber"), mb.box(a + w / n - .06, -.45, .40, a + w / n - .04, -.435, .52, "alu")
+        mb.box(a + .01, -.435, .14, a + w / n - .01, -.42, .70, "veneer"), mb.box(a + w / n - .06, -.45, .40, a + w / n - .04, -.435, .52, "alu")
     for x in (-w / 2 + .05, w / 2 - .09):
         mb.box(x, -.38, 0, x + .04, -.34, .1, "trim_dark"), mb.box(x, -.08, 0, x + .04, -.04, .1, "trim_dark")
 
@@ -1004,14 +1016,14 @@ def lounge(mb, m="canvas_tan"):
     mb.M = TR(-1.35, -.2, 0, 90)
     sofa(mb, .85, m)
     mb.M = None
-    mb.box(-.55, -.35, .36, .55, .2, .40, "timber")
+    mb.box(-.55, -.35, .36, .55, .2, .40, "veneer")
     for x in (-.5, .46):
         for y in (-.3, .11):
             mb.box(x, y, 0, x + .04, y + .04, .36, "timber")
 
 
 def mattress(mb, m="cloth_red"):
-    mb.box(-.45, -.98, 0, .45, .98, .14, m), mb.box(-.32, .62, .14, .32, .94, .24, "canvas_tan")
+    mb.soft(-.45, -.98, 0, .45, .98, .15, m, .045), mb.soft(-.32, .60, .13, .32, .94, .26, "canvas_tan", .055, .015)
 
 
 def chest(mb):

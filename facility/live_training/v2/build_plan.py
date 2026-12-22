@@ -196,7 +196,7 @@ def leaf_mesh(mb, kind, sg):
     w, h, t = .98, 2.27, .045
     Y = lambda v: -sg * v
     B = lambda x0, v0, z0, x1, v1, z1, m: mb.box(x0, Y(v0), z0, x1, Y(v1), z1, m)
-    main = {"panel_white": "trim_white", "panel_dark": "trim_brown", "panel_red": "siding_red", "flush": "timber", "flush_white": "trim_white", "steel": "steel_grey", "glazed": "trim_dark", "plank": "planks_dark", "sheet_green": "paint_green",
+    main = {"panel_white": "trim_white", "panel_dark": "trim_brown", "panel_red": "siding_red", "flush": "veneer", "flush_white": "trim_white", "steel": "steel_grey", "glazed": "trim_dark", "plank": "planks_dark", "sheet_green": "paint_green",
             "sheet_blue": "paint_blue", "ship": "ship_white", "fire": "paint_red"}[kind]
     if kind == "glazed":
         for a in ((0, 0, .07, h), (w - .07, 0, w, h), (.07, 0, w - .07, .22), (.07, h - .09, w - .07, h), (.07, 1.0, w - .07, 1.06)):

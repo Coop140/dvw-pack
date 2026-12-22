@@ -5,18 +5,17 @@ az = compass side of the sunset, picked so the sky glows behind the subject.
 """
 
 
-def S(lane, pos, look, lens=24, az=None, **k):
-    d = dict(pos=pos, look=look, lens=lens, **k)
+def S(lane, pos, look, lens=24, az=None, light=None, **k):
+    d = dict(pos=pos, look=look, lens=lens, light={**({} if az is None else {"az": az}), **(light or {})}, **k)
     if lane:
         d["lane"] = lane
-    if az is not None:
-        d["light"] = dict(az=az)
     return d
 
 
+ROOM = dict(rooms=.34)                                  # homes: lit by their own ceiling lamps
 SHOTS = {
-    "site_air": dict(S(0, (345, -806, 188), (134, -395, 47), 27, grass=False), light=dict(az=318, sun_el=7, sun=1.5, sky=1.75, exposure=1.7, lights=2.8)),
-    "site_day": dict(S(0, (345, -806, 188), (134, -395, 47), 27, mode="day", grass=False), light=dict(az=235)),
+    "site_air": S(0, (345, -806, 188), (134, -395, 47), 27, 318, dict(sun_el=7, sun=1.5, sky=1.75, exposure=1.7, lights=2.8), grass=False),
+    "site_day": S(0, (345, -806, 188), (134, -395, 47), 27, 235, mode="day", grass=False),
     "site_top": S(0, (136, -308.6, 900), (136, -308.5, 0), 48, mode="day", grass=False),
     "main_road": S(0, (133.4, -289, 1.75), (143, -334, 3.6), 24, 196),
     "01_plaza": S(1, (12.6, -4.0, 1.85), (-13, 14, 4.6), 21, 300),
@@ -29,9 +28,9 @@ SHOTS = {
     "02_racking": S(2, (34.6, 3.2, 1.7), (12, 20, 2.6), 20, 300, plan="L02_warehouse_a", mode="inside"),
     "03_gate": S(3, (-38.6, -22.6, 1.75), (-14, -23.4, 4.4), 21, 85),
     "03_yard": S(3, (-10.2, -10.4, 1.75), (3.0, 1.2, 4.3), 20, 55),
-    "03_family": S(3, (10.6, .7, 1.6), (7.0, 4.3, 1.25), 18, 60, plan="L03_main_house", mode="inside"),
+    "03_family": S(3, (10.6, .7, 1.6), (7.0, 4.3, 1.25), 18, 60, ROOM, plan="L03_main_house", mode="inside"),
     "04_street": S(4, (46, 26.8, 1.75), (-2, 25.2, 2.4), 26, 272),
-    "04_home": S(4, (4.0, 1.0, 1.6), (1.3, 7.6, 1.2), 19, 60, plan="L04_house_colonial", mode="inside"),
+    "04_home": S(4, (4.0, 1.0, 1.6), (1.3, 7.6, 1.2), 19, 60, ROOM, plan="L04_house_colonial", mode="inside"),
     "05_front": S(5, (-27.5, -13.6, 1.7), (6, -5.2, 6.6), 20, 70),
     "05_entry": S(5, (-52, -17.5, 1.75), (-33, -9.4, 3.0), 26, 62),
     "05_start": S(5, (-33.6, -8.0, 1.75), (-30.4, -18, 1.6), 24, 200),
@@ -40,7 +39,7 @@ SHOTS = {
     "06_front": S(6, (-27.6, -7.0, 1.7), (-12, 2.8, 4.4), 21, 62),
     "06_floor": S(6, (10.0, 19.0, 1.7), (28, 9.6, 2.5), 19, 60, plan="L06_night_club", mode="inside"),
     "07_yard": S(7, (34.6, -.9, 1.7), (-24, 5.0, 6.0), 23, 280),
-    "07_flat": S(7, (17.6, .6, 1.6), (14.3, 3.7, 1.15), 17, 60, plan="L07_block_a", mode="inside"),
+    "07_flat": S(7, (17.6, .6, 1.6), (14.3, 3.7, 1.15), 17, 60, ROOM, plan="L07_block_a", mode="inside"),
     "08_home": S(8, (24.4, 7.6, 1.7), (8.0, 14.0, 2.1), 21, 280, plan="L08_compound_1"),
     "08_alley": S(8, (-25.5, -4.0, 1.7), (4, -.2, 2.3), 24, 92),
     "08_square": S(8, (13.6, -1.9, 1.7), (-5, 2.4, 2.1), 22, 280),
