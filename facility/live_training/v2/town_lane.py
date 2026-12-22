@@ -225,8 +225,8 @@ def landmarks(s, c, M, t, h):
     F.sign(c, B, 12, -3.40, 3.42, 3.6, .42, "TOWN HALL", lit=False)
     put = lambda fn, q, **k: [P.place(fn, c, B, x, v, -FL, d, **k) for x, v, d in q]
     put(P.flagpole, [(5.6, -4.4, 0)], m="cloth_blue"), put(P.flagpole, [(4.4, -4.4, 0)], m="canvas_green")
-    for x in (2.6, 21.4):
-        D.sconce(c, B, x - 1.35 if x < 12 else x + 1.35, y, 1.9)
+    for x in (2.67, 5.33, 18.67, 21.33):                                 # between the windows
+        D.sconce(c, B, x, y, 1.9)
     # school and police fronts
     B, y = A["school"], -.15
     F.sign(c, B, 12.3, y, 2.62, 3.4, .42, "SCHOOL"), D.sconce(c, B, 10.7, y, 1.9), D.sconce(c, B, 13.9, y, 1.9)
@@ -380,13 +380,13 @@ def street_life(s, c, M, t, pave, r):
         q.append((o, n, d))
     for w in (-1, 1):
         for (a, na, _), (b, nb, _) in zip(q, q[1:]):
-            mb.tube(a + na * w * 2.62 + Vector((0, 0, 3.62)), b + nb * w * 2.62 + Vector((0, 0, 3.62)), .045, "dvw_trim", 6)
+            mb.tube(a + na * w * 2.62 + Vector((0, 0, 3.62)), b + nb * w * 2.62 + Vector((0, 0, 3.62)), .045, "dvw_trim", 6), mb.tube(a + na * w * 1.6 + Vector((0, 0, 3.51)), b + nb * w * 1.6 + Vector((0, 0, 3.51)), .012, "dvw_trim", 5)
     add(mb.mesh("L01_market_frame"), "L01_market_frame", c, M)
     for i, ((a, na, d0), (b, nb, d1)) in enumerate(zip(q, q[1:])):
         o = (a + b) / 2
         if i % 4 != 3:
             m = CLOTH[i % len(CLOTH)]
-            add(proto(f"market_cloth_{m}", shade, 3.5, 5.0, m), "market_cloth", c, M @ TR(o.x, o.y, 3.6, (d0 + d1) / 2))
+            add(proto(f"market_cloth_{m}", shade, 3.62, 5.0, m), "market_cloth", c, M @ TR(o.x, o.y, 3.6, (d0 + d1) / 2))
     for i, ((a, na, d0), (b, nb, d1)) in enumerate(zip(q, q[1:])):       # traders on the closed side, walkway kept over 3 m
         o, n = (a + b) / 2, (na + nb).normalized()
         for off, turn in ((1.95, 90), (-1.95, -90)):

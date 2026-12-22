@@ -66,7 +66,7 @@ def door_lights(plan, c, T, h=2.62, k0=0):
         if f.z < -1:
             continue
         for d, p, n in outside(plan, k):
-            if d.leaf in ("leaf", "pair"):
+            if d.leaf in ("leaf", "pair") and f.rooms[d.a].kind != "open":
                 add(proto("door_light", lambda mb: (mb.box(-.55, -.07, 0, .55, 0, .06, "dvw_trim"), mb.box(-.5, -.055, -.012, .5, -.025, 0, "line_light"))), "entrance_light", c, T @ TR(0, 0, f.z) @ face(p, n, h))
 
 
@@ -276,16 +276,16 @@ def lane03(s, c):
     for yy in (-19.5, -12, -4.5, 3, 10.5, 25.5):                          # wall lights along the road side
         D.sconce(c, M, -25 + (yy + 31) / 32 - .215, yy, 2.35, -91.8)
     # yard life
-    put(c, W, P.tank, [(2.6, 10.6, 0, 9.3), (4.6, 10.8, 20, 9.3)]), put(c, W, P.dish, [(9.6, 2.0, 30, 9.3), (6.4, 1.2, 10, 9.3)]), put(c, W, P.solar, [(7 + 1.2 * i, 5.8, 0, 9.3) for i in range(4)] + [(7 + 1.2 * i, 8.0, 0, 9.3) for i in range(3)])
+    put(c, W, P.tank, [(5.4, 10.6, 0, 9.3), (7.4, 10.8, 20, 9.3)]), put(c, W, P.dish, [(9.6, 2.0, 30, 9.3), (6.4, 1.2, 10, 9.3)]), put(c, W, P.solar, [(7 + 1.2 * i, 5.8, 0, 9.3) for i in range(4)] + [(7 + 1.2 * i, 8.0, 0, 9.3) for i in range(3)])
     # front court: ring drive round an old tree, paved way to the house, lit canopy and planters at the entrance
     put(c, M, D.tree_ring, [(-12.4, 1.6, 0)], r=2.4), s.tree(M, -12.4, 1.6, "oak", 2, .95)
     s.road(M, arc(-12.4, 1.6, 6.0, 0, 360, 24), 4.2, tracks=True, curve=False), s.road(M, [(-22, 19.2), (-17.5, 14.5), (-14.4, 7.4)], 4.0, curve=False), s.rect(W, -5.4, 4.1, -.15, 8.5, "conc"), s.rect(W, -2.2, -2.0, 0, 14.0, "conc")
-    put(c, W, P.planter, [(-1.05, 1.6, 90), (-1.05, 11.0, 90)], L=3.4, W=.8), put(c, W, D.bollard, [(-5.2, 3.7, 0), (-5.2, 8.9, 0), (-3.0, 3.7, 0), (-3.0, 8.9, 0)])
+    put(c, W, P.planter, [(-1.05, 1.6, 90, -.132), (-1.05, 11.0, 90, -.132)], L=3.4, W=.8), put(c, W, D.bollard, [(-5.2, 3.7, 0, -.13), (-5.2, 8.9, 0, -.13), (-3.0, 3.7, 0, -.13), (-3.0, 8.9, 0, -.13)])
     for yy in (.4, 1.6, 2.8, 9.8, 11.0, 12.2):
-        shrub(c, W, -1.05, yy, .42, 1, .5, yy * 60)
+        shrub(c, W, -1.05, yy, .29, 1, .5, yy * 60)
     for yy in (4.35, 8.25):
         D.sconce(c, W, -.15, yy, 1.95, -90)
-    for xx in (.9, 5.9, 11.0, 15.4):
+    for xx in (3.0, 6.0, 11.1, 15.4):
         D.sconce(c, W, xx, -.15, 2.05)
     mb = MB()                                                            # covered walk along the guest house
     D.roof(mb, -.5, -2.7, 15.5, -.15, 2.72, .24, [((.2, -2.35), (14.8, -2.35)), ((.2, -.6), (14.8, -.6))])
@@ -439,7 +439,7 @@ def lane05(s, c):
         mb.box(x - .04, 1.0, 16.2, x + .04, 1.08, 20.2, "dvw_trim"), mb.tube((x, 1.04, 20.1), (x, 3.0, 16.25), .03, "dvw_trim", 6)
     mb.box(15.4, 1.0, 17.6, 33.5, 1.08, 17.7, "dvw_trim"), mb.box(15.4, 1.0, 20.1, 33.5, 1.08, 20.2, "dvw_trim")
     add(mb.mesh("L05_facade"), "L05_facade", c, W)
-    letters(c, W, "HOTEL", 3.3, 24.45, .895, 18.9, m="line_light", depth=.10), letters(c, W, "HOTEL", .95, 24.45, -8.32, 5.32), letters(c, W, "05", 3.4, -.20, 3.7, 12.0, -90), letters(c, W, "05", 3.4, 49.10, 3.7, 12.0, 90)
+    letters(c, W, "HOTEL", 3.3, 24.45, .895, 18.9, m="line_light", depth=.10), letters(c, W, "HOTEL", .95, 24.45, -8.32, 5.238), letters(c, W, "05", 3.4, -.20, 3.7, 12.0, -90), letters(c, W, "05", 3.4, 49.10, 3.7, 12.0, 90)
     # lobby
     P.place(P.reception, c, W, 29.4, 7.4, 0, 0, w=5.4)
     lt = MB()
@@ -454,8 +454,17 @@ def lane05(s, c):
     add(lt.mesh("L05_lobby"), "L05_lobby", c, W)
     for x, y, d in ((17.1, 6.5, 0), (17.3, 1.65, 180), (31.8, 1.65, 180)):
         P.place(P.rug, c, W, x, y, 0, 0, w=3.9, d=2.3, m="cloth_dark"), P.place(P.lounge, c, W, x, y, .024, d, m="canvas_tan")
+    # room numbers and a small light at every guest room, all the way down the corridors
+    for f in plan.floors[1:]:
+        rooms = [(d, (d.a if d.b == "Corridor" else d.b).split()[-1]) for d in f.doors if "Corridor" in (d.a, d.b) and "Entry " in d.a + d.b]
+        for d, no in rooms:
+            n = (0, -1) if d.seg.c > 8.7 else (0, 1)
+            near = min((o.at - d.at for o, _ in rooms if o is not d and o.seg.c == d.seg.c), key=abs)
+            x = next(q for q in ((d.at - .77, d.at + .77) if near > 0 else (d.at + .77, d.at - .77)) if .4 < q < 48.5)      # away from the next door, except at the ends
+            T = W @ face((x, d.seg.c + n[1] * d.seg.t / 2), n, f.z)
+            D.plate(c, T @ TR(0, 0, 1.55, 0, .5), 0, 0, 0, 0, no), D.sconce(c, T, 0, 0, 1.92)
     # outside
-    put(c, W, P.roof_plant, [(8, 5.4, 0, 16.05), (12.5, 5.4, 0, 16.05), (37, 6.2, 90, 16.05), (41, 12, 0, 16.05), (9, 12.2, 90, 16.05)]), put(c, W, P.dish, [(34.6, 13.5, 20, 16.05)])
+    put(c, W, P.roof_plant, [(8, 5.4, 0, 16.004), (12.5, 5.4, 0, 16.004), (37, 6.2, 90, 16.004), (41, 12, 0, 16.004), (9, 12.2, 90, 16.004)]), put(c, W, P.dish, [(34.6, 13.5, 20, 16.004)])
     for x in (-15, -9.6, -4.2, 17.6, 23, 28.4):
         P.place(P.planter, c, M, x, -7.1, 0, 0, L=2.6)
         for k in range(3):
@@ -514,8 +523,8 @@ def lane06(s, c):
     add(lt.mesh("L06_stage_and_lights"), "L06_stage_and_lights", c, W)
     put(c, W, P.speaker, [(27.7, 7.6, -90, .55), (27.7, 14.4, -90, .55), (26.3, 16.0, -60), (26.3, 5.0, -120)]), put(c, W, P.truss, [(21.5, 7.4, 90, 5.75), (15.5, 11.5, 90, 5.75)])
     # outside
-    P.place(P.stanchion, c, W, -1.3, 14.9, 0, 90, n=5), put(c, M, D.bollard, [(-19.2, -9 + 2.0 * i, 0) for i in range(10)]), put(c, M, P.bin_, [(5 + .8 * i, 12.0, 0) for i in range(4)]), put(c, M, P.dumpster, [(13.5, 12.6, 0)])
-    put(c, M, P.keg, [(24.2 + .45 * (i % 3), 11.4 + .45 * (i // 3), 0, .54 * (i % 2)) for i in range(6)]), put(c, W, P.roof_plant, [(13, 6, 0, 6.45), (20, 16, 90, 6.45), (4, 4, 0, 6.42), (4, 18, 90, 6.42)]), put(c, M, P.pallet, [(20.5, -12.6, 0), (22.0, -12.6, 0)], load=2), put(c, M, P.bench, [(-15.4, -6.9, 0), (-15.4, -4.4, 180)])
+    P.place(P.stanchion, c, W, -1.3, 14.9, -.10, 90, n=5), put(c, M, D.bollard, [(-19.2, -9 + 2.0 * i, 0) for i in range(10)]), put(c, M, P.bin_, [(5 + .8 * i, 12.0, 0) for i in range(4)]), put(c, M, P.dumpster, [(13.5, 12.6, 0)])
+    put(c, M, P.keg, [(24.2 + .45 * (i % 3), 11.4 + .45 * (i // 3 % 2), 0, .54 * (i // 6)) for i in range(9)]), put(c, W, P.roof_plant, [(13, 6, 0, 6.45), (20, 16, 90, 6.45), (4, 4, 0, 6.42), (4, 18, 90, 6.42)]), put(c, M, P.pallet, [(20.5, -12.6, 0), (22.0, -12.6, 0)], load=2), put(c, M, P.bench, [(-15.4, -6.9, 0), (-15.4, -4.4, 180)])
     for y in (-9.6, 8.6):
         P.place(P.planter, c, M, -14.6, y, 0, 90, L=2.4)
         for k in range(3):
@@ -575,7 +584,7 @@ def lane07(s, c):
             for a in ((-.171, -.171, x1 + .171, -.15), (-.171, y1 + .15, x1 + .171, y1 + .171), (-.171, -.15, -.15, y1 + .15), (x1 + .15, -.15, x1 + .171, y1 + .15)):
                 mb.box(a[0], a[1], z - .06, a[2], a[3], z + .06, "dvw_trim")
         add(mb.mesh(plan.name + "_trim"), plan.name + "_trim", c, W)
-        z = top - 2.6
+        z = 3 * (len(plan.floors) - 2) + 1.53
         letters(c, W, f"07 {tag}", 2.1, -.21, y1 / 2 - (1.6 if tag == "C" else 2.4), z, -90), letters(c, W, f"07 {tag}", 2.1, x1 + .21, y1 / 2 - 2.4, z, 90)
         for i in range(round(x1 / 18) * 2):
             P.place(P.dish, c, W, 4 + 9 * i, 9.2, top + .02, 20 * i), add(proto("vent", lambda mb: (mb.cbox(0, 0, 0, .7, .7, 1.0, "dvw_conc"), mb.cbox(0, 0, 1.0, .85, .85, .1, "dvw_trim"))), "roof_vent", c, W @ TR(6.2 + 9 * i, 8.0, top))
@@ -673,18 +682,19 @@ def lane08(s, c):
     put(c, M, P.rubble, [(-41.0, 23.2, 0), (-43.4, 26.0, 60), (-38.6, 26.4, 20)], m="mud_dark")
     # the square
     put(c, M, P.well, [(-2.6, -4.3, 0)]), put(c, M, P.stall, [(10.6, 3.6, 188)], m="canvas_tan"), put(c, M, P.stall, [(-13.4, 1.6, 184)], m="canvas_green"), put(c, M, P.bench, [(2.6, -4.6, 182), (13.6, -3.4, 184)]), put(c, M, P.handcart, [(-12.6, -3.6, 172), (22.4, 3.5, 12)])
-    put(c, W["bazaar"], P.sacks, [(5.05, -1.0, 0), (12.9, -1.4, 80)]), put(c, W["bazaar"], P.crate, [(.5, -.9, 8), (.6, -.95, -10, .9), (8.6, -1.1, 4)], s=.62)
+    put(c, W["bazaar"], P.sacks, [(5.05, -1.0, 0, .04), (12.9, -1.4, 80, .04)]), put(c, W["bazaar"], P.crate, [(.5, -.9, 8), (.6, -.95, -10, .562), (8.6, -1.1, 4)], s=.62)
     a, b = W["compound_3"] @ Vector((18.6, .2, 3.6)), W["compound_1"] @ Vector((25.8, 21.8, 3.5))
     inv = M.inverted()
     P.string_lights(c, M, [(tuple(inv @ a), tuple(inv @ b)), (tuple(inv @ b), tuple(inv @ (W["bazaar"] @ Vector((3.4, -2.5, 3.0))))), (tuple(inv @ (W["compound_1"] @ Vector((13, 21.8, 3.5)))), tuple(inv @ (W["bazaar"] @ Vector((6.8, -2.5, 3.0))))), (tuple(inv @ (W["compound_1"] @ Vector((1.0, 21.8, 3.5)))), tuple(inv @ (W["bazaar"] @ Vector((13.4, -2.5, 3.0)))))], "L08_string_lights", .35)
-    # yard life
+    # yard life; the yards lie on the ground, 5 cm below the house floors
+    yard = lambda w, f, spots, **k: put(c, w, f, [q if len(q) > 3 else (*q, -.05) for q in spots], **k)
     W1, W2, W3, W4, W5, W6, W7 = (W[f"compound_{i}"] for i in range(1, 8))
-    put(c, W1, P.oven, [(17.6, 14.8, 0)]), put(c, W1, P.haystack, [(17.8, 1.7, 0)], s=.62), put(c, W1, P.trellis, [(9.4, 13.4, 0)]), put(c, W1, P.tank, [(24.4, 14.6, 0)], stand=1.6), put(c, W1, P.clothesline, [(11.0, 9.2, 86)]), put(c, W1, P.firewood, [(23.6, 6.4, 0), (21.6, 6.4, 0)]), put(c, W1, P.solar, [(3, 18.6, 0, 3.12), (4.1, 18.6, 0, 3.12)]), put(c, W1, P.dish, [(13, 20, 0, 3.12)])
-    put(c, W2, P.oven, [(11, 6.8, 0)]), put(c, W2, P.firewood, [(1.6, 6.2, 0)]), put(c, W2, P.trellis, [(5, 14.6, 90)]), put(c, W2, P.solar, [(18, 14, 0, 3.12)]), put(c, W2, P.tank, [(13.6, 16.2, 0)], stand=1.2)
-    put(c, W3, P.haystack, [(2.2, 9.2, 0)], s=.55), put(c, W3, P.well, [(9.4, 4.4, 0)]), put(c, W3, P.oven, [(11.8, 11.4, 0)]), put(c, W3, P.solar, [(2.4, 16, 0, 3.12), (3.5, 16, 0, 3.12)]), put(c, W3, P.clothesline, [(4.6, 6.8, 0)])
-    put(c, W4, P.firewood, [(7.9, 1.2, 90)]), put(c, W4, P.trellis, [(4, 6.4, 90)]), put(c, W4, P.drum, [(1.0, 13.8, 0), (1.7, 14.2, 0)], m="rusty"), put(c, W4, P.dish, [(12, 13, 30, 3.12)])
-    put(c, W5, P.trellis, [(2.0, 4.8, 90)], L=4), put(c, W5, P.oven, [(6.9, 8.0, 0)]), put(c, W5, P.sacks, [(7.2, 5.0, 90)]), put(c, W5, P.solar, [(11, 13.6, 0, 6.02), (12.1, 13.6, 0, 6.02)]), put(c, W5, P.dish, [(9.4, 14, -20, 6.02)]), put(c, W5, P.clothesline, [(2.4, 12.8, 0, 3.12)], L=3.6)
-    put(c, W6, P.oven, [(6.6, 6.2, 0)]), put(c, W6, P.firewood, [(3.2, .75, 0)]), put(c, W6, P.tank, [(11.6, 9.6, 0, 3.12)]), put(c, W6, P.bench, [(.75, 5.0, 270)]), put(c, W7, P.haystack, [(12.4, 6.4, 0)], s=.5), put(c, W7, P.oven, [(6.0, 8.6, 0)]), put(c, W7, P.solar, [(1.6, 6, 0, 3.12), (2.7, 6, 0, 3.12)]), put(c, W7, P.clothesline, [(9.2, 9.4, 90)], L=5)
+    yard(W1, P.oven, [(17.6, 14.8, 0)]), yard(W1, P.haystack, [(17.8, 1.7, 0)], s=.62), yard(W1, P.trellis, [(9.4, 13.4, 0)]), yard(W1, P.tank, [(24.4, 14.6, 0)], stand=1.6), yard(W1, P.clothesline, [(11.0, 9.2, 86)]), yard(W1, P.firewood, [(23.6, 6.4, 0), (21.6, 6.4, 0)]), yard(W1, P.solar, [(3, 18.6, 0, 3.12), (4.1, 18.6, 0, 3.12)]), yard(W1, P.dish, [(13, 20, 0, 3.12)])
+    yard(W2, P.oven, [(11, 6.8, 0)]), yard(W2, P.firewood, [(1.6, 6.2, 0)]), yard(W2, P.trellis, [(5, 14.6, 90)]), yard(W2, P.solar, [(18, 14, 0, 3.12)]), yard(W2, P.tank, [(13.6, 16.2, 0)], stand=1.2)
+    yard(W3, P.haystack, [(2.2, 9.2, 0)], s=.55), yard(W3, P.well, [(9.4, 4.4, 0)]), yard(W3, P.oven, [(11.8, 11.4, 0)]), yard(W3, P.solar, [(2.4, 16, 0, 3.12), (3.5, 16, 0, 3.12)]), yard(W3, P.clothesline, [(4.6, 6.8, 0)])
+    yard(W4, P.firewood, [(7.9, 1.2, 90)]), yard(W4, P.trellis, [(4, 6.4, 90)]), yard(W4, P.drum, [(1.0, 13.8, 0), (1.7, 14.2, 0)], m="rusty"), yard(W4, P.dish, [(12, 13, 30, 3.12)])
+    yard(W5, P.trellis, [(2.0, 4.8, 90)], L=4), yard(W5, P.oven, [(6.9, 8.0, 0)]), yard(W5, P.sacks, [(7.2, 5.0, 90)]), yard(W5, P.solar, [(11, 13.6, 0, 6.02), (12.1, 13.6, 0, 6.02)]), yard(W5, P.dish, [(9.4, 14, -20, 6.02)]), yard(W5, P.clothesline, [(2.4, 12.8, 0, 3.12)], L=3.6)
+    yard(W6, P.oven, [(6.6, 6.2, 0)]), yard(W6, P.firewood, [(3.2, .75, 0)]), yard(W6, P.tank, [(11.6, 9.6, 0, 3.12)]), yard(W6, P.bench, [(.75, 5.0, 270)]), yard(W7, P.haystack, [(12.4, 6.4, 0)], s=.5), yard(W7, P.oven, [(6.0, 8.6, 0)]), yard(W7, P.solar, [(1.6, 6, 0, 3.12), (2.7, 6, 0, 3.12)]), yard(W7, P.clothesline, [(9.2, 9.4, 90)], L=5)
     for w, x, y, i, k in ((W1, 20.6, 12.0, 1, .62), (W1, 7.6, 7.4, 2, .6), (W2, 8, 10.6, 0, .62), (W3, 10, 9.0, 1, .66), (W4, 5.4, 11.0, 2, .6), (W5, 3.6, 7.2, 0, .55), (W6, 4.2, 3.6, 2, .5), (W7, 7.2, 11.4, 1, .58)):
         s.tree(w, x, y, "oak", i, k)
     for i, (x, y) in enumerate((x, y) for x in (36.4, 40.6, 44.6) for y in (-25.0, -20.4, -15.8, -11.2, -6.6) if not (x > 44 and y < -22)):
@@ -754,7 +764,7 @@ def lane09(s, c):
     for r in ((-35.4, -.4, -30.0, 2.4), (26.0, -.4, 31.4, 2.4), (-1.4, 24.0, 1.4, 29.4), (6.3, -27.5, 29.7, -22.9)):
         s.rect(M, *r, "hole", "keep")
     mb = MB()
-    for a in ((-36.1, -.95, -35.52, 2.95), (31.52, -.95, 32.1, 2.95), (-1.95, 29.52, 1.95, 30.1)):
+    for a in ((-36.1, -.95, -35.52, 2.904), (31.52, -.95, 32.1, 2.904), (-1.95, 29.52, 1.95, 30.1)):
         mb.box(a[0], a[1], -.3, a[2], a[3], .05, "dvw_conc")
     way_down(mb, 6.15, 8.6, 30, -27.4, -23.0, -3.48)
     mb.box(5.6, -27.95, -.88, 6.15, -22.45, 1.0, "dvw_stone"), mb.box(5.55, -28.0, 1.0, 6.2, -22.4, 1.07, "dvw_trim")
@@ -770,7 +780,7 @@ def lane09(s, c):
     mb = MB()
     mb.box(15.35, -28.3, 3.72, 15.45, -22.1, 3.80, "dvw_trim")
     add(mb.mesh("L09_sign_rail"), "L09_sign_rail", c, M)
-    letters(c, M, "09 TUNNELS", .95, 15.40, -25.2, 4.15, 90), letters(c, M, "TUNNELS", .60, 6.17, -25.2, .12, 90)
+    letters(c, M, "09 TUNNELS", .95, 15.40, -25.2, 4.10, 90), letters(c, M, "TUNNELS", .60, 6.17, -25.2, .12, 90)
     # bell wall on the chapel
     mb, h = MB(), 4.4 + 3.3 * math.tan(math.radians(28))
     for a in ((2.35, 2.75), (3.85, 4.25)):
@@ -789,7 +799,7 @@ def lane09(s, c):
     P.place(P.awning, c, W["house_2"], 24.2, -4.93, 2.35, 0, w=3.0, d=1.4, m="canvas_green"), D.plate(c, W["house_2"], 21.4, -4.93, 2.75, 0, "SHOP"), D.plate(c, W["house_3"], -3.4, 17.27, 2.86, 0, "GARAGE")
     put(c, M, P.crate, [(27.0, -6.0, 8), (28.2, -5.9, -6), (9.8, 27.6, 12), (11.0, 27.9, -4), (10.3, 27.7, 30, .9), (33, -28.4, 10)]), put(c, M, P.tyres, [(-8.0, 19.0, 0), (-7.9, 20.0, 0), (-8.6, 19.6, 0)]), put(c, M, P.drum, [(7.6, 19.0, 0), (8.2, 19.4, 0), (7.7, 19.8, 0), (-21.6, -2.4, 0)], m="rusty")
     put(c, M, P.firewood, [(-24.6, -5.0, 90), (-24.6, 1.0, 90), (-31.4, 25.6, 0)]), put(c, M, P.oven, [(-28.8, -25.6, 30), (-36, 25.4, 0)]), put(c, M, P.clothesline, [(-19.6, 29.2, 2), (-30.4, 7.4, 0)]), put(c, M, P.trellis, [(-14.0, -27.0, 185)]), put(c, M, P.haystack, [(29.6, 23.4, 0), (31.8, 20.6, 40)], s=.6), put(c, M, P.dumpster, [(36.6, 8.0, 90)])
-    put(c, W["house_2"], P.tank, [(29.4, 5.4, 0, 2.95)]), put(c, W["house_1"], P.tank, [(-33.4, 5.0, 0, 2.95)]), put(c, W["house_1"], P.dish, [(-28, -5, 20, 2.95)]), put(c, W["house_2"], P.dish, [(21.4, 5.8, -10, 2.95)]), put(c, W["house_8"], P.dish, [(2, 6.5, 0, 2.95)]), put(c, W["house_1"], P.solar, [(-29.4 + 1.2 * i, 5.0, 0, 2.95) for i in range(3)])
+    put(c, W["house_2"], P.tank, [(29.4, 5.4, 0, 2.904)]), put(c, W["house_1"], P.tank, [(-33.4, 5.0, 0, 2.904)]), put(c, W["house_1"], P.dish, [(-28, -5, 20, 2.904)]), put(c, W["house_2"], P.dish, [(21.4, 5.8, -10, 2.904)]), put(c, W["house_8"], P.dish, [(2, 6.5, 0, 2.904)]), put(c, W["house_1"], P.solar, [(-29.4 + 1.2 * i, 5.0, 0, 2.904) for i in range(3)])
     put(c, M, P.container, [(37.6, -29.4, 2), (37.8, -29.4, 3, 2.6)], m="dvw_clad"), put(c, M, P.jersey, [(32.6, -20.6, 14), (35.8, -28, 8)]), put(c, M, P.pallet, [(31.6, -30.0, 0), (33.1, -30.1, 4)], load=2), put(c, M, D.bollard, [(17.4 + 1.8 * i, -8.3, 0) for i in range(6)])
     put(c, M, P.sandbags, [(-22.6, 14.4, 12), (12.6, -13.4, -4)], L=2.6, rows=6)
     for x, y, i, k in ((10.4, -3.6, 0, .55), (13.0, -3.4, 1, .5), (15.6, -3.8, 2, .55), (10.6, .6, 1, .5), (15.4, .8, 0, .52), (10.2, 5.2, 2, .55), (13.2, 5.6, 0, .5), (15.8, 5.0, 1, .55), (-2.2, 4.2, 0, .85), (-22.6, -14.8, 1, .8), (-41, 13.6, 2, .7), (28, 16.6, 0, .75), (-9.6, 27.0, 1, .7), (39.6, 2.0, 2, .8), (40.4, -7.4, 0, .75), (-45, -24, 1, .85), (-24.4, -23.0, 2, .7), (4, -18.4, 1, .8), (-3, -17.0, 0, .7), (33.6, 28.6, 1, .85)):
@@ -829,6 +839,10 @@ def water_tower(mb):
     mb.cbox(0, 0, H, 4.6, 4.6, .16, "dvw_trim"), mb.tube((0, 0, H + .16), (0, 0, H + 4.4), 2.1, "dvw_clad", 28), mb.tube((0, 0, H + 4.4), (0, 0, H + 5.4), 2.2, "dvw_roof", 28, .15), mb.tube((0, 0, 0), (0, 0, H), .10, "dvw_trim", 8)
     for z in (H + .22, H + 4.30):
         mb.tube((0, 0, z), (0, 0, z + .05), 2.13, "line_light", 28)
+    for z in (11.35, 12.55):                                             # rails that carry the big number on two sides
+        mb.box(-1.35, -2.21, z, 1.35, -2.15, z + .08, "dvw_trim"), mb.box(-2.21, -1.35, z, -2.15, 1.35, z + .08, "dvw_trim")
+        for u in (-1.2, 1.2):
+            mb.box(u - .04, -2.15, z, u + .04, -1.6, z + .08, "dvw_trim"), mb.box(-2.15, u - .04, z, -1.6, u + .04, z + .08, "dvw_trim")
 
 
 def lane10(s, c):
@@ -1208,7 +1222,7 @@ def lane11(s, c):
         letters(c, W, "MV IRON TIDE", 1.0, 13.0, q, 6.55, a), D.words(c, W @ TR(-8.6, q, 0, a), [("11", 2.05, 0, 6.33)], "L11_number")
     letters(c, W, "IRON TIDE", .8, -44.92, 0, 6.9, -90), D.words(c, W @ TR(-25.98, 0, 0, 90), [("11", 1.5, 3.4, DECK + 1.5)], "L11_number")
     # cargo and yard
-    put(c, W, P.container, [(12, -2.6, 0, DECK + 1.78), (18.6, -2.6, 0, DECK + 1.78), (12, .1, 0, DECK + 1.78), (24.8, 2.4, 0, DECK + 1.78)], m="dvw_clad"), put(c, W, P.container, [(12.4, -1.3, 0, DECK + 4.38), (18.6, 2.6, 0, DECK + 1.78)], m="clad_rust"), put(c, W, P.container, [(12, -3.4, 0, 2.2), (20, 2.6, 0, 2.2), (28, -3.2, 0, 2.2), (-14, 3.4, 0, 2.2)], m="clad_blue"), put(c, W, P.container, [(12, -3.4, 0, 4.8), (-3, -3.3, 0, 2.2), (-20, -3.4, 0, 2.2)], m="clad_rust")
+    put(c, W, P.container, [(12, -2.6, 0, DECK + 1.755), (18.6, -2.6, 0, DECK + 1.755), (12, .1, 0, DECK + 1.755), (24.8, 2.4, 0, DECK + 1.755)], m="dvw_clad"), put(c, W, P.container, [(12.4, -1.3, 0, DECK + 4.35), (18.6, 2.6, 0, DECK + 1.755)], m="clad_rust"), put(c, W, P.container, [(12, -3.4, 0, 2.2), (20, 2.6, 0, 2.2), (28, -3.2, 0, 2.2), (-14, 3.4, 0, 2.2)], m="clad_blue"), put(c, W, P.container, [(12, -3.4, 0, 4.8), (-3, -3.3, 0, 2.2), (-20, -3.4, 0, 2.2)], m="clad_rust")
     put(c, W, P.pallet, [(-9, 1.4, 0, 2.2), (-7.4, 1.6, 8, 2.2), (24, -3.8, 0, 2.2), (1.4, 3.6, 4, 2.2)], load=3), put(c, W, P.drum, [(-24.6, 3.9, 0, 2.2), (-24.0, 4.2, 0, 2.2), (32.6, 3.6, 0, 2.2), (33.0, 4.3, 0, 2.2)], m="rusty"), put(c, W, P.reel, [(33.8, -5.6, 90, DECK)])
     put(c, M, P.container, [(-30, 17.6, 0), (-23.6, 17.6, 0)], m="dvw_clad"), put(c, M, P.container, [(-27, 17.6, 0, 2.6)], m="clad_rust"), put(c, M, P.reel, [(-17, 17.6, 10), (-15.2, 17.8, -20)]), put(c, M, P.pipes, [(-6, 17.8, 0), (6, -17.8, 0)]), put(c, M, P.drum, [(1, 17.6, 0), (1.7, 17.9, 0), (1.2, 18.3, 0)], m="rusty"), put(c, M, P.crate, [(-34, -17.6, 6), (-32.9, -17.8, -5), (-33.4, -17.7, 20, .9)]), put(c, M, P.pallet, [(-14, -17.8, 0), (-12.4, -17.7, 0)], load=2)
     s.rect(M, 29.4, 15.2, 41, 19.2, "lawn"), s.rect(M, 14, -19.2, 40, -16.2, "lawn")

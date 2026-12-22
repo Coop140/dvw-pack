@@ -781,7 +781,7 @@ def table(mb, w=1.6, d=.9):
 
 
 def sofa(mb, w=2.0, m="canvas_tan"):
-    mb.box(-w / 2, -.42, .08, w / 2, .42, .40, m), mb.box(-w / 2, .22, .40, w / 2, .45, .85, m)
+    mb.box(-w / 2 + .06, -.36, 0, w / 2 - .06, .36, .08, "trim_dark", skip="zZ"), mb.box(-w / 2, -.42, .08, w / 2, .42, .40, m), mb.box(-w / 2, .22, .40, w / 2, .45, .85, m)
     for x in (-w / 2, w / 2 - .18):
         mb.box(x, -.42, .40, x + .18, .42, .62, m)
     n = max(1, round((w - .36) / .8))
@@ -887,7 +887,7 @@ def reception(mb, w=5):
 
 
 def kitchen_run(mb, w=3.0, m="trim_white"):
-    mb.box(-w / 2, 0, .1, w / 2, .58, .87, m), mb.box(-w / 2 - .01, -.02, .87, w / 2 + .01, .6, .91, "tile_wall"), mb.box(-w / 2, .27, 1.45, w / 2 - .7, .6, 2.15, m)
+    mb.box(-w / 2 + .01, .05, 0, w / 2 - .01, .57, .1, "trim_dark", skip="zZ"), mb.box(-w / 2, 0, .1, w / 2, .58, .87, m), mb.box(-w / 2 - .01, -.02, .87, w / 2 + .01, .6, .91, "tile_wall"), mb.box(-w / 2, .27, 1.45, w / 2 - .7, .6, 2.15, m)
     for i in range(int(w / .6)):
         x = -w / 2 + i * .6
         mb.box(x + .01, -.015, .13, x + .59, 0, .84, m), mb.box(x + .22, -.03, .78, x + .38, -.015, .8, "alu")

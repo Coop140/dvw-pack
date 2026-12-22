@@ -102,12 +102,12 @@ def hotel():
     fl = [floor("Ground floor", 0, 4.0, g)]
     for k in range(1, 5):
         p = Part()
-        p.r("Corridor", 0, Y1, 48.9, Y2, "hall", "carpet").w("Corridor", "W", 1, 1.2, .5, 2.1).w("Corridor", "E", 1, 1.2, .5, 2.1)
+        p.r("Corridor", 0, Y1, 48.9, Y2, "hall", "carpet", "dark").w("Corridor", "W", 1, 1.2, .5, 2.1).w("Corridor", "E", 1, 1.2, .5, 2.1)
         top = {"top": True} if k == 4 else {}
         p.r("Stair W", 0, Y2, 3.0, D, "stair", stair=ST(near=2.0, **top)).r("Stair E", 45.9, Y2, 48.9, D, "stair", stair=ST(near=2.0, first="l"))
         p.d("Corridor", "Stair W", x=1.5).d("Corridor", "Stair E", x=47.4, hinge="hi")
         p.w("Stair W", "N", 1, 1.2, .9, 2.1).w("Stair E", "N", 1, 1.2, .9, 2.1)
-        p.r("Lift lobby", 22.5, Y2, 26.4, 12.05, floor="carpet").open(("Corridor", "Lift lobby"))
+        p.r("Lift lobby", 22.5, Y2, 26.4, 12.05, floor="carpet", wall="dark").open(("Corridor", "Lift lobby"))
         p.r("Lift 1", 22.5, 12.05, 24.45, 14.25, "shaft").r("Lift 2", 24.45, 12.05, 26.4, 14.25, "shaft").r("Riser", 22.5, 14.25, 26.4, D, "shaft")
         p.d("Lift lobby", "Lift 1", leaf="lift", w=1.1, h=2.1).d("Lift lobby", "Lift 2", leaf="lift", w=1.1, h=2.1)
         p.r("Housekeeping", 26.4, Y2, 30.3, D).d("Housekeeping", "Corridor", x=28.3).w("Housekeeping", "N", 1, 1.2)
