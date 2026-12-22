@@ -1,6 +1,8 @@
 # Live Training (DVW 3.0 Training Facility, north-west plot)
 
-Build spec for the Blender build of the Live Training area, 272 x 617 m.
+**Version 2 is in [`v2/`](v2/README.md)**: every lane is a real kind of place with full floor plans, not approved yet. The files here are version 1, the block model it grew from.
+
+Build spec for the first Blender build of the Live Training area, 272 x 617 m.
 
 - `live_training_spec.json`: approved layout (Cooper, 21 Dec 2026). 11 lanes, roads (all gravel), every entry/exit gate, driveway paths and 151 building shells with centre, size, floors, turn and door side.
   Units are metres; x = east, z = south from the plot's north-west corner. In Blender use X = x, Y = -z.

@@ -291,6 +291,21 @@ def screen_mat(name, path, glow=1.6):
 MESHES = {}
 
 
+def _board(lo, hi):
+    """UVs for a single sawn board: the grain runs along its length and the whole board shows one plank of the texture."""
+    d = [b - a for a, b in zip(lo, hi)]
+    thin, wide, long = sorted(range(3), key=lambda i: d[i])
+    if d[wide] > .30 or d[long] < 2 * d[wide]:
+        return lambda pts, k: None                     # a panel: keep the planks as they are
+    h = int(abs(lo[0] * 31.7 + lo[1] * 17.3 + lo[2] * 57.1) * 50)
+    u, v, z = (h % 8 + .5) * .2, h % 13 * .37, min(1, .17 / d[wide])
+
+    def uv(pts, k):                                    # k = the axis the face looks along
+        a, b = (wide, long) if k == thin else (thin, long) if k == wide else (wide, thin)
+        return [(u + (p[a] - (lo[a] + hi[a]) / 2) * z, v + p[b]) for p in pts]
+    return uv
+
+
 class MB:
     """Collects faces and turns them into one mesh. UVs are in metres on each face's own plane."""
 
@@ -335,18 +350,25 @@ class MB:
             y0, y1 = y1, y0
         if z1 < z0:
             z0, z1 = z1, z0
+        uv = _board((x0, y0, z0), (x1, y1, z1)) if MATS.get(m, " ")[0] == "planks" else lambda pts, k: None
         if "x" not in skip:
-            s.face([(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)], m)
+            q = [(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)]
+            s.face(q, m, uv=uv(q, 0))
         if "X" not in skip:
-            s.face([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], m)
+            q = [(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)]
+            s.face(q, m, uv=uv(q, 0))
         if "y" not in skip:
-            s.face([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], m)
+            q = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)]
+            s.face(q, m, uv=uv(q, 1))
         if "Y" not in skip:
-            s.face([(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)], m)
+            q = [(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)]
+            s.face(q, m, uv=uv(q, 1))
         if "z" not in skip:
-            s.face([(x0, y1, z0), (x1, y1, z0), (x1, y0, z0), (x0, y0, z0)], m)
+            q = [(x0, y1, z0), (x1, y1, z0), (x1, y0, z0), (x0, y0, z0)]
+            s.face(q, m, uv=uv(q, 2))
         if "Z" not in skip:
-            s.face([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], top or m)
+            q = [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+            s.face(q, top or m, uv=None if top else uv(q, 2))
 
     def cbox(s, cx, cy, z0, w, d, h, m, **k):
         s.box(cx - w / 2, cy - d / 2, z0, cx + w / 2, cy + d / 2, z0 + h, m, **k)
