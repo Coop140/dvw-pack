@@ -106,9 +106,11 @@ def dirt(n=2048):
     col = ramp(a * .5 + b * .5, (116, 94, 70), (142, 119, 91), (165, 143, 113))
     col *= (.88 + .24 * f)[..., None]
     hgt = b * .5 + f * .10
-    for cnt, cov, amp, sd in ((16000, .20, .10, 14), (3000, .10, .22, 15)):
-        c, hh, m = stones(n, n, cnt, sd, cov, [(150, 136, 116), (120, 108, 92), (168, 156, 138)], amp)
-        col = mix(col, c, m * .9)
+    bury = ss(.36, .60, noise(n, n, 17, 24, 420, .9))                  # stones sit half in the dust, so none is a clean disc
+    for cnt, cov, amp, sd in ((26000, .16, .08, 14), (5200, .07, .16, 15), (1100, .03, .26, 16)):     # grit and a few small stones, dusty
+        c, hh, m = stones(n, n, cnt, sd, cov, [(138, 118, 92), (122, 104, 81), (148, 129, 102), (110, 96, 78)], amp)
+        m, hh = m * bury, hh * bury
+        col = mix(col, c * (.9 + .2 * f[..., None]), m * .8)
         hgt = hgt + hh * .6
     return col, hgt, 1.6
 
