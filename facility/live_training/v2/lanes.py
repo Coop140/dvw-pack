@@ -429,7 +429,7 @@ def lane05(s, c):
     s.road(M, [(-36, -10.5), (-28, -10.6), (-18, -10.95), (0, -10.95), (18, -10.95), (28, -10.6), (33.0, -6), (34.0, 2), (33.4, 11), (28, 15.4), (16, 15.6), (-10, 15.4), (-24, 13), (-30, 10.8), (-36, 10.5)], 4.6)
     s.rect(M, 20.5, 11.4, 31.5, 14, "gravel"), s.rect(M, -3, -8.6, 16, -6, "conc"), s.rect(M, -18, -8.0, 31, -6, "conc"), s.rect(M, -25.6, -6, -18, 3.6, "conc")
     style = dict(ext=lambda k, g, r: "dvw_stone" if k == 0 else "dvw_panel" if k < 5 else "dvw_clad", trim="dvw_trim", frame="dvw_trim", door="flush", out_door=lambda o, k: "glazed" if o.a == "Lobby" else "steel",
-                 roof="dvw_roof", parapet=1.0, coping="dvw_trim", lit=.78, floors={"woodfloor": "wood_floor", "gloss": "dvw_gloss"}, **{**HOME, "walls": {"dark": "render_char", "plaster": "drywall"}})
+                 roof="dvw_roof", parapet=1.0, coping="dvw_trim", lit=.78, own_light=("Corridor",), floors={"woodfloor": "wood_floor", "gloss": "dvw_gloss"}, **{**HOME, "walls": {"dark": "drywall_dark", "plaster": "drywall"}})
     W = house(s, c, M, plan, style, TR(-18, -6, .15), .15)
     X = [0, 3.0] + [3.0 + 3.9 * i for i in range(1, 12)] + [48.9]
     mb = MB()
@@ -474,13 +474,21 @@ def lane05(s, c):
     add(lt.mesh("L05_lobby"), "L05_lobby", c, W)
     for x, y, d in ((17.1, 6.5, 0), (17.3, 1.65, 180), (31.8, 1.65, 180)):
         P.place(P.rug, c, W, x, y, 0, 0, w=3.9, d=2.3, m="cloth_dark"), P.place(P.lounge, c, W, x, y, .024, d, m="canvas_tan")
-    # room numbers and a small light at every guest room, all the way down the corridors
+    # guest floors: wood ceiling between two lines of light, thin lines in the carpet, a number and a small light at every room
+    co = MB()
+    co.box(.15, 7.69, 2.70, 48.75, 9.66, 2.74, "cedar")
+    for y in (7.635, 9.715):
+        D.strip(co, (.2, y, 2.72), (48.7, y, 2.72), .05)
+    for y in (7.86, 9.46):
+        co.box(.6, y, 0, 48.3, y + .03, .006, "canvas_tan", skip="z")
+    hall = co.mesh("L05_corridor")
     for f in plan.floors[1:]:
+        add(hall, "L05_corridor", c, W @ TR(0, 0, f.z))
         rooms = [(d, (d.a if d.b == "Corridor" else d.b).split()[-1]) for d in f.doors if "Corridor" in (d.a, d.b) and "Entry " in d.a + d.b]
         for d, no in rooms:
             n = (0, -1) if d.seg.c > 8.7 else (0, 1)
             near = min((o.at - d.at for o, _ in rooms if o is not d and o.seg.c == d.seg.c), key=abs)
-            x = next(q for q in ((d.at - .77, d.at + .77) if near > 0 else (d.at + .77, d.at - .77)) if .4 < q < 48.5)      # away from the next door, except at the ends
+            x = next(q for q in ((d.at - .90, d.at + .90) if near > 0 else (d.at + .90, d.at - .90)) if .4 < q < 48.5)      # away from the next door, except at the ends
             T = W @ face((x, d.seg.c + n[1] * d.seg.t / 2), n, f.z)
             D.plate(c, T @ TR(0, 0, 1.55, 0, .5), 0, 0, 0, 0, no), D.sconce(c, T, 0, 0, 1.92)
     # outside

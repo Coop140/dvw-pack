@@ -1,7 +1,9 @@
 """Draws the blueprint sheets (PNG + SVG) and writes the JSON for every building.
 
-python sheets.py <out_dir>      one sheet per building, one panel per floor, all to scale, and one map for the Mock Town
+python sheets.py <out_dir>      one sheet per building, one panel per floor, all to scale; for the Mock Town one map
+                                and a set of sheets with the floors of all its buildings
 """
+import glob
 import json
 import math
 import os
@@ -81,8 +83,8 @@ def pieces(key):
     return body
 
 
-def panel(c, plan, k, ox, oy, S):
-    """One floor. ox, oy is the pixel of the building's south-west corner."""
+def panel(c, plan, k, ox, oy, S, brief=False):
+    """One floor. ox, oy is the pixel of the building's south-west corner. brief: small panel, short words."""
     f = plan.floors[k]
     x0, y0, x1, y1 = plan.box
     X = lambda x, y, bx=x0, by=y0: (ox + (x - bx) * S, oy - (y - by) * S)
@@ -156,7 +158,8 @@ def panel(c, plan, k, ox, oy, S):
         sz = max(9, int(S * .30))
         m = Q(n["near"] + n["run"] + n["far"] / 2, 0) if n["dog"] else Q(n["near"] + n["run"] / 2, 0)
         if n["dog"]:
-            c.text(m[0], m[1], f"{up if st else 'Down'} {n['rise'] * n['n']:.1f} m, {n['n']} steps", sz, ORANGE)
+            way = up if st else "Down"
+            c.text(m[0], m[1], way if brief else f"{way} {n['rise'] * n['n']:.1f} m, {n['n']} steps", sz, ORANGE)
     for r in f.rooms.values():
         if r.kind == "stair" or r.name.startswith("Lift ") and r.kind == "shaft":
             continue
@@ -182,7 +185,19 @@ def panel(c, plan, k, ox, oy, S):
     c.line([(a[0], a[1] + 22), (b[0], b[1] + 22)], DIM), c.text((a[0] + b[0]) / 2, a[1] + 34, f"{x1 - x0:.1f} m", dm, DIM)
     a, b = X(x0, y0), X(x0, y1)
     c.line([(a[0] - 18, a[1]), (b[0] - 18, b[1])], DIM), c.text(a[0] - 24, (a[1] + b[1]) / 2, f"{y1 - y0:.1f}", dm, DIM, anchor="rm")
-    c.text(X(x0, y1)[0], X(x0, y1)[1] - 26, f"{f.name.rstrip('*')}  -  floor at {f.z:+.2f} m, {f.h:.2f} m to the next level", max(12, min(17, int(S * .5))), WHITE, True, "lm")
+    name = f.name.rstrip("*")
+    c.text(X(x0, y1)[0], X(x0, y1)[1] - 26, name if brief else f"{name}  -  floor at {f.z:+.2f} m, {f.h:.2f} m to the next level", max(12, min(17, int(S * .5))), WHITE, True, "lm")
+
+
+def legend(c, S):
+    """Scale bar and colours along the bottom edge. Returns where the free space starts."""
+    y = c.h - 46
+    c.line([(40, y), (40 + 5 * S, y)], WHITE, 3), c.text(46 + 5 * S, y, "5 m", 13, anchor="lm")
+    x = 100 + 5 * S
+    for col, t in ((WHITE, "outside wall"), ("#c3ccd2", "wood wall"), (GLASS, "window"), (ORANGE, "door and swing, stairs"), (EDGE, "furniture")):
+        c.line([(x, y), (x + 22, y)], col, 4), c.text(x + 28, y, t, 13, DIM, anchor="lm")
+        x += 46 + c.width(t, 13)
+    return x + 10, y
 
 
 def sheet(plan, out, checks):
@@ -201,16 +216,41 @@ def sheet(plan, out, checks):
         c.text(40, 92, plan.note, 14, DIM, anchor="lm")
     for k in range(n):
         panel(c, plan, k, 90 + (k % cols) * pw, 100 + (k // cols + 1) * ph - 70, S)
-    y = h - 46
-    c.line([(40, y), (40 + 5 * S, y)], WHITE, 3), c.text(46 + 5 * S, y, "5 m", 13, anchor="lm")
-    x = 100 + 5 * S
-    for col, t in ((WHITE, "outside wall"), ("#c3ccd2", "wood wall"), (GLASS, "window"), (ORANGE, "door and swing, stairs"), (EDGE, "furniture")):
-        c.line([(x, y), (x + 22, y)], col, 4), c.text(x + 28, y, t, 13, DIM, anchor="lm")
-        x += 46 + c.width(t, 13)
-    c.text(x + 10, y, checks, 13, DIM, anchor="lm")
+    x, y = legend(c, S)
+    c.text(x, y, checks, 13, DIM, anchor="lm")
     nx = w - 50
     c.poly([(nx, 26), (nx - 9, 54), (nx, 47), (nx + 9, 54)], WHITE), c.text(nx, 68, "N", 14, WHITE, True)
     c.save(os.path.join(out, f"{plan.name}_blueprint_v2"))
+
+
+def town_book(houses, out, S=22, W=2600, H=1500):
+    """Every Mock Town building on its own with all its floors, at one scale, as many to a sheet as fit."""
+    pages, x, y, tall = [[]], 40, 110, 0
+    for n, h in enumerate(houses, 1):
+        x0, y0, x1, y1 = h.plan.box
+        pw, ph = (x1 - x0) * S + 74, (y1 - y0) * S + 132
+        w = max(pw * len(h.plan.floors), 200)
+        if x + w > W - 20:
+            x, y, tall = 40, y + tall, 0
+        if y + ph > H - 60:
+            pages.append([])
+            x, y, tall = 40, 110, 0
+        pages[-1].append((n, h, x, y, pw, ph))
+        x, tall = x + w + 20, max(tall, ph)
+    for old in glob.glob(os.path.join(out, "L01_buildings_*")):
+        os.remove(old)
+    for q in pages:
+        a, b = q[0][0], q[-1][0]
+        c = Canvas(W, int(max(y + ph for *_, y, _, ph in q)) + 70)
+        c.text(40, 36, f"Lane 1 - Mock Town, buildings {a:03d} to {b:03d}", 28, WHITE, True, "lm")
+        c.text(40, 68, "blueprint v2   not approved yet   grid 1 m   numbers as on the town map   north is not up here: the map shows how each building is turned", 14, DIM, anchor="lm")
+        for n, h, x, y, pw, ph in q:
+            title = f"{n:03d}" + (f"  {h.kind.capitalize()}" if h.seed is None else "")
+            c.text(x + 40, y + 14, title, 20, WHITE, True, "lm")
+            for k in range(len(h.plan.floors)):
+                panel(c, h.plan, k, x + 40 + k * pw, y + ph - 58, S, brief=True)
+        legend(c, S)
+        c.save(os.path.join(out, f"L01_buildings_{a:03d}_to_{b:03d}_blueprint_v2"))
 
 
 def town_sheet(out, S=15):
@@ -254,6 +294,7 @@ def town_sheet(out, S=15):
     c.save(os.path.join(out, "L01_mock_town_blueprint_v2"))
     with open(os.path.join(out, "L01_mock_town_blueprint_v2.json"), "w") as f:
         json.dump({"building": "Lane 1 - Mock Town", "version": 2, "approved": False, "houses": data}, f, separators=(",", ":"))
+    town_book(t.houses, out)
 
 
 def main(out, only=()):

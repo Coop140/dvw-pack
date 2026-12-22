@@ -191,11 +191,14 @@ def mud(n=2048):
         q = (int(x + np.cos(t) * l), int(y + np.sin(t) * l))
         cv2.line(u8, (int(x), int(y)), q, (206, 184, 146) if rng.random() < .7 else (118, 94, 68), 1, cv2.LINE_AA)
         cv2.line(straw, (int(x), int(y)), q, 255, 1)
-    e, _, i = cells(n, n, 90, 55)
-    warp = noise(n, n, 56, 6, 200, 1.0)
-    crack = ss(.035, .0, e + (warp - .5) * .10) * ss(.52, .66, noise(n, n, 57, 1, 5, 1.2))
-    col = u8 / 255. * (1 - .42 * crack)[..., None]
-    return col, b * .75 + f * .08 + straw / 255. * .05 - crack * .5, 1.7
+    crack = 0                                          # thin shrinkage cracks that wander, in patches: a few long ones, more fine ones
+    for k, (count, bend, width, dark, lo) in enumerate(((60, 150, .010, .50, .50), (420, 70, .022, .26, .54))):
+        yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+        yy, xx = [(q + (noise(n, n, 200 + 2 * k + j, 2, 70, 1.75) - .5) * bend).astype(np.float32) % n for j, q in enumerate((yy, xx))]
+        e = cv2.remap(cells(n, n, count, 55 + k)[0].astype(np.float32), xx, yy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        crack = np.maximum(crack, dark * ss(width, 0, e) * ss(lo, lo + .16, noise(n, n, 210 + k, 1, 6, 1.2)))
+    col = u8 / 255. * (1 - crack)[..., None]
+    return col, b * .75 + f * .08 + straw / 255. * .05 - crack * .6, 1.7
 
 
 def stucco(n=1024):

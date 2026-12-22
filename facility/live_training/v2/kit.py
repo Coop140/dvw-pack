@@ -69,7 +69,7 @@ DARK = {
     "mud_wall": ("mud", "#5F5345", .96, 1, .45, 0), "mud_light": ("mud", "#6B5E4E", .96, 1, .45, 0), "mud_dark": ("mud", "#4C4238", .96, 1, .35, 0), "mud_roof": ("mud", "#544D44", .97, 1, 0, 0),
     "cpanel": ("panel", "#5F6061", .86, 1, .55, 0), "cpanel_dark": ("panel", "#3F4144", .84, 1, .45, 0), "cpanel_light": ("panel", "#7B7B78", .86, 1, .6, 0),
     "plaster": ("stucco", "#8E8A82", .9, .5, 0, 0), "plaster_dark": ("stucco", "#1D1C1F", .8, .5, 0, 0), "ceiling": ("stucco", "#A29F98", .92, .4, 0, 0), "tile_wall": ("tile", "#9C9B97", .4, .8, 0, 0), "steel_wall": ("paint", "#7E8280", .5, 1, 0, 0),
-    "veneer": ("planks", "#6A533C", .5, .35, .05, 0), "drywall": (None, "#A5A096", .92, 0, 0, 0), "ceil_white": (None, "#C2BEB4", .92, 0, 0, 0),
+    "veneer": ("planks", "#6A533C", .5, .35, .05, 0), "drywall": (None, "#A5A096", .92, 0, 0, 0), "drywall_dark": (None, "#46484B", .88, 0, 0, 0), "ceil_white": (None, "#DDDAD2", .92, 0, 0, 0),
     "tile_floor": ("tile", "#5F5E5B", .3, .8, 0, 0), "wood_floor": ("woodfloor", "#5C4634", .42, 1, 0, 0), "carpet": ("carpet", "#3B3A3D", .95, 1, 0, 0), "carpet_grey": ("carpet", "#565A5E", .95, 1, 0, 0), "steel_floor": ("rust", "#44474A", .55, 1, 0, .2),
     "shingle_grey": ("shingle", "#4A4C4F", .95, 1, 0, 0), "shingle_brown": ("shingle", "#3F3730", .95, 1, 0, 0), "shingle_dark": ("shingle", "#303133", .95, 1, 0, 0), "claytile": ("claytile", "#3D2E27", .85, 1, 0, 0),
     "zinc": ("corrugated", "#55585B", .5, 1, .5, .25), "clad_white": ("corrugated", "#6F7173", .55, 1, .2, 0), "clad_rust": ("corrugated", "#5A3E30", .78, 1, .7, 0), "clad_green": ("corrugated", "#39433C", .5, 1, .4, 0), "clad_blue": ("corrugated", "#2E3B49", .5, 1, .35, 0), "clad_grey": ("corrugated", "#55585B", .5, 1, .4, 0),

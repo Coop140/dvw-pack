@@ -240,7 +240,7 @@ def pick(v, *k):
 # ---- the building ------------------------------------------------------------------------
 def build(plan, style, c, M=None, seed=0):
     """style keys: ext (material or f(level, seg, room)), trim, door, out_door, frame, parapet, wall (house walls),
-    curtains, coping, stair_mat, ceiling, windows(kind, level), skirting (material), round_lamps, lit_rooms (names)"""
+    curtains, coping, stair_mat, ceiling, windows(kind, level), skirting (material), round_lamps, lit_rooms (names), own_light (names: rooms that get no ceiling lamp here)"""
     M = M or Matrix.Identity(4)
     ext, trim = style.get("ext", "stucco_white"), style.get("trim", "trim_white")
     rg = rng(plan.name, seed)
@@ -342,7 +342,7 @@ def build(plan, style, c, M=None, seed=0):
                 zc = f.z + f.h - SLAB
                 mb.face([(x0, y0, zc), (x1, y0, zc), (x1, y1, zc), (x0, y1, zc)], style.get("under_ceiling", "dvw_conc") if under else style.get("ceiling", "ceiling"), (0, 0, -1))
             lit = style.get("lit", 0)
-            if lit and not up and r.kind != "open" and not (r.h and not under) and (r.kind in ("hall",) or under or rg.random() < lit or r.name in style.get("lit_rooms", ())):
+            if lit and r.name not in style.get("own_light", ()) and not up and r.kind != "open" and not (r.h and not under) and (r.kind in ("hall",) or under or rg.random() < lit or r.name in style.get("lit_rooms", ())):
                 zc, lm = f.z + f.h - SLAB, style.get("lamp", "line_light" if under or r.kind == "hall" else "room_light")
                 W_, L_ = sorted((x1 - x0, y1 - y0))
                 n = 1 if L_ < 4 else max(1, round(L_ / 3.4))
