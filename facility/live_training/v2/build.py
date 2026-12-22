@@ -76,6 +76,14 @@ def air(n):
     return dict(lane=n, pos=(e * r * .55, -r * .78, r * .62), look=(0, -d * .04, 0), lens=28, mode="day")
 
 
+def view(q, s):
+    """Where the camera of a picture stands and looks in the whole area, and its lens."""
+    M = SG.lane_matrix(q["lane"]) if q.get("lane") else I
+    if q.get("plan"):
+        M = next(p[1] for p in s.prints if p[0] == q["plan"])
+    return tuple(M @ Vector(q["pos"])), tuple(M @ Vector(q["look"])), q.get("lens", 28)
+
+
 def save(path):
     """Saves the scene with its textures in a tex folder beside it and relative paths, so the folder can be moved."""
     tex = os.path.join(os.path.dirname(path), "tex")
@@ -132,16 +140,18 @@ def main():
     if a.check:
         check_build.run(a.check, s)
         say("checked", a.check)
+    w, h = (int(v) for v in a.size.split("x"))
     if a.save:
+        for name, q in SHOTS.items():                   # the file opens in daylight and has a camera for every picture
+            if q.get("lane", 0) in (0, *info):
+                render.camera(*view(q, s), name="cam_" + name)
+        render.mode("day", w, h, a.samples)
+        render.camera(*view(SHOTS["site_day"], s), name="cam_site_day")
         save(os.path.abspath(a.save))
         say("saved", a.save)
-    w, h = (int(v) for v in a.size.split("x"))
     for name, q in shots.items():
-        M = SG.lane_matrix(q["lane"]) if q.get("lane") else I
-        if q.get("plan"):
-            M = M @ next(m for nm, m, _ in [(p[0], SG.lane_matrix(q["lane"]).inverted() @ p[1], 0) for p in s.prints] if nm == q["plan"])
         render.mode(a.mode or q.get("mode", "dusk"), w, h, q.get("samples", a.samples), **q.get("light", {}))
-        render.camera(tuple(M @ Vector(q["pos"])), tuple(M @ Vector(q["look"])), q.get("lens", 28))
+        render.camera(*view(q, s))
         f = os.path.join(a.pics or a.out, name + (("_" + a.mode) if a.mode else "") + ".jpg")
         render.shoot(f)
         say("shot", f)

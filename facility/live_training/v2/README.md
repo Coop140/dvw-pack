@@ -36,10 +36,12 @@ python build.py --out out --lanes 5 --shots 05_front,05_lobby --size 1600x900 --
 
 Set `LT_TEX` to keep the textures in another folder than `tex`.
 
+The saved file opens in daylight and has one camera for every picture (`cam_01_plaza` and so on). Keep the `tex` folder it writes beside it.
+
 ## For the game export
 
 - Doors are `door_slot_*`: put the game door there, 1.00 x 2.30 m. Nothing else has "door" or "leaf" in its name.
-- The collection `backdrop` (treetops and hills far away) is only there for the pictures. Do not export it.
+- The collection `backdrop` (treetops and hills far away), the cameras and the sun are only there for the pictures. Do not export them.
 - Trees in Blender are stand-ins. `blueprints/tree_spots.json` lists every tree position (`build.py` writes it to its out folder), so the game's own trees can go there.
 - Colors in `kit.py` are plain daylight estimates of the picked materials. Colors set with `Material.SetColor` came out too strong in the game before, so check them there first.
 - Run `check_build.py` through `--check` before any export. Flicker, name, glass and floating faults must be 0.
